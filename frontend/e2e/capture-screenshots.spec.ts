@@ -6,9 +6,7 @@
 //     CAPTURE_SCREENSHOTS=1 npx playwright test e2e/capture-screenshots.spec.ts \
 //       --project=desktop-chromium
 //
-// It lives in e2e/ deliberately rather than as a standalone script, because
-// global-setup already boots the tiered backend AND mints tier tokens. Driving
-// the real app is the point: a screenshot assembled by hand drifts from the
+// It lives in e2e/ so it drives the real app: a screenshot assembled by hand drifts from the
 // product the moment the product changes, and the whole reason this repo has a
 // discrepancy log is claims that stopped matching the thing they described.
 //
@@ -17,7 +15,6 @@
 // nobody could match to a surface without opening all seventeen.
 import path from "node:path";
 import { mkdirSync } from "node:fs";
-import { mintedTokens } from "./helpers";
 import { expect, test } from "@playwright/test";
 
 const CAPTURE = !!process.env.CAPTURE_SCREENSHOTS;
@@ -29,16 +26,12 @@ test.beforeAll(() => {
   mkdirSync(OUT, { recursive: true });
 });
 
-/** Land past the first-run ceremony, with an optional entitlement. */
-async function enter(page: import("@playwright/test").Page, token?: string) {
-  await page.addInitScript(
-    ([t]) => {
-      localStorage.setItem("aae.ceremony_shown", "1");
-      localStorage.setItem("aae.privacy_ack", "1");
-      if (t) localStorage.setItem("aae.entitlement", t as string);
-    },
-    [token ?? ""],
-  );
+/** Land past the first-run ceremony. */
+async function enter(page: import("@playwright/test").Page) {
+  await page.addInitScript(() => {
+    localStorage.setItem("aae.ceremony_shown", "1");
+    localStorage.setItem("aae.privacy_ack", "1");
+  });
   await page.goto("/");
   await expect(page.locator(".wheel-area svg").first()).toBeVisible({ timeout: 30_000 });
   // Let the wheel finish drawing — a half-rendered chart is a bad advert.
@@ -69,7 +62,7 @@ async function chapter(page: import("@playwright/test").Page, ch: string, name: 
   await shot(page, name);
 }
 
-test("capture: the free tier, as a first-time visitor meets it", async ({ page }) => {
+test("capture: the threshold, as a first-time visitor meets it", async ({ page }) => {
   // Deliberately NOT past the threshold — this is the first thing anyone sees,
   // and E-1's whole argument is that the live sky does the arguing.
   await page.goto("/");
@@ -84,7 +77,7 @@ test("capture: the free tier, as a first-time visitor meets it", async ({ page }
   await shot(page, "02-ceremony-birth-entry");
 });
 
-test("capture: the chart and the chapters, free tier", async ({ page }) => {
+test("capture: the chart and the chapters", async ({ page }) => {
   await enter(page);
   await wheelShot(page, "03-chart-wheel");
   await chapter(page, "II", "04-reading-arcana");
@@ -111,26 +104,17 @@ test("capture: the birthplace picker — offline gazetteer + vendored map", asyn
   await shot(page, "09-birthplace-offline-gazetteer");
 });
 
-test("capture: the premium surfaces, on an oracle entitlement", async ({ page }) => {
-  const { oracle } = mintedTokens();
-  test.skip(!oracle, "no oracle token — global-setup could not mint one");
-  await enter(page, oracle);
-  await wheelShot(page, "10-oracle-tier-chart");
-  await chapter(page, "II", "11-oracle-reading-surface");
+test("capture: study, studio and the Resonarium", async ({ page }) => {
+  await enter(page);
   await chapter(page, "VI", "12-study-course-and-path");
   await chapter(page, "VII", "13-studio-deck-art");
-});
-
-test("capture: the pricing surface", async ({ page }) => {
-  await enter(page);
-  await page.locator(`.dial-node[data-ch="VIII"]`).click();
+  await page.locator('.dial-node[data-ch="V"]').click();
+  await expect(page.getByRole("button", { name: "▶ Play time" })).toBeEnabled({ timeout: 20_000 });
+  await page.waitForTimeout(700);
+  await page.locator(".reso-stage").screenshot({ path: path.join(OUT, "17-resonarium-torus.png") });
+  await page.getByLabel("Shape").selectOption("dial");
   await page.waitForTimeout(500);
-  const buy = page.getByRole("button", { name: /support|unlock/i }).first();
-  if (await buy.count()) {
-    await buy.click();
-    await page.waitForTimeout(700);
-  }
-  await shot(page, "14-pricing-and-support");
+  await page.locator(".reso-stage").screenshot({ path: path.join(OUT, "18-resonarium-dial.png") });
 });
 
 test("capture: mobile viewport", async ({ browser }) => {

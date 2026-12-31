@@ -2,76 +2,65 @@
 
 <p align="center"><i>Read the sky. Draw the cards. Know your timing.</i></p>
 
-<p align="center">A free astrology and tarot app that does the math: birth charts, transits, tarot and timing, computed from real planetary positions. Your birth details draw the chart and are then let go. They are <b>never written to a database or a log</b>.</p>
+<p align="center">
+  <img src="docs/screenshots/17-resonarium-torus.png" alt="The Resonarium as a 4D torus inside a bronze zodiac rim" width="44%">
+  &nbsp;
+  <img src="docs/screenshots/18-resonarium-dial.png" alt="The Resonarium as a flat dial: birth chart inside, today's planets outside" width="44%">
+</p>
+
+<p align="center">A free astrology and tarot app that works out your real chart, then lets you watch and hear it move.<br>
+No payments, no accounts, no ads. It works offline.</p>
 
 <p align="center"><a href="https://github.com/9x25dillon/aA_BLood_riTE/actions/workflows/ci.yml"><img src="https://github.com/9x25dillon/aA_BLood_riTE/actions/workflows/ci.yml/badge.svg" alt="CI"></a></p>
 
-Blood Rite was called Astra Arcana, and grew out of
-[astro_caster](https://github.com/9x25dillon/astro_caster). "Astra" is still the
-voice of the readings. Every feature is free: no payments, tiers, accounts or
-keys.
+## What's inside
 
----
+The app is a dial of eight chapters.
 
-## What it looks like
+| Chapter | What you do there |
+|---|---|
+| **I · Chart** | See your birth chart: planets, houses, angles and aspects. Tap anything for its meaning |
+| **II · Reading** | Draw tarot weighted by your chart. Every card says why it came up |
+| **III · Timing** | Look ahead: transits, eclipses, progressions and solar returns. Export to your calendar |
+| **IV · Relations** | Compare two people: synastry, composite, Davison and a tarot spread for two |
+| **V · Depths** | Play the Resonarium. Explore harmonics, midpoints, fixed stars and the Hebrew letters on the torus |
+| **VI · Study** | Follow a learning path through your own cards, or compose a course |
+| **VII · Studio** | Write art prompts for your own deck |
+| **VIII · Library** | Keep readings and a journal on your device. Export them as an encrypted vault |
 
-<p align="center">
-  <img src="docs/screenshots/01-threshold-first-visit.png" alt="A first visit: the live sky, computed now — no account, nothing to dismiss" width="90%">
-</p>
-
-<p align="center"><i>A first visit lands on the real sky over you, computed live. No account, no sign-up, nothing to dismiss.</i></p>
+You will also find gematria, sigils, Life Path, natal arcana and a card for each day.
 
 | | |
 |---|---|
-| ![The natal chart wheel](docs/screenshots/03-chart-wheel.png) | ![Reading — natal arcana and the oracle](docs/screenshots/04-reading-arcana.png) |
-| **Chapter I · Chart**: the wheel, aspects, patterns and dignities. | **Chapter II · Reading** — the natal arcana signature, tarot draws, the Oracle report. |
-| ![Timing — forecast, returns, eclipses](docs/screenshots/05-timing-forecast.png) | ![The Library — shelf, journal, vault](docs/screenshots/08-library-shelf-journal-vault.png) |
-| **Chapter III · Timing** — transits, a sixty-day forecast, returns and eclipses. | **Chapter VIII · Library** — your shelf, journal and vault, all exportable. |
-| ![Study — learning path and the Course](docs/screenshots/12-study-course-and-path.png) | ![Studio — deck art and plates](docs/screenshots/13-studio-deck-art.png) |
-| **Chapter VI · Study** — the constellation learning path and the Course. | **Chapter VII · Studio** — deck-art prompts and rendered plates. |
+| ![The birth chart wheel](docs/screenshots/03-chart-wheel.png) | ![A tarot reading](docs/screenshots/04-reading-arcana.png) |
+| ![Upcoming transits](docs/screenshots/05-timing-forecast.png) | ![The Engine Room, home of the Resonarium](docs/screenshots/07-depths.png) |
 
 <p align="center">
-  <img src="docs/screenshots/09-birthplace-offline-gazetteer.png" alt="The birthplace picker: an offline gazetteer and a vendored world outline" width="70%">
-</p>
-
-<p align="center"><i>The birthplace picker searches <b>69,577 cities on your device</b> against a vendored GeoNames extract, over a Natural Earth outline. Choosing where you were born makes <b>zero network requests</b> — enforced by <code>e2e/no-external.spec.ts</code>.</i></p>
-
-<p align="center">
-  <img src="docs/screenshots/15-mobile-chart.png" alt="The observatory on a phone" width="30%">
+  <img src="docs/screenshots/15-mobile-chart.png" alt="The chart on a phone" width="30%">
   &nbsp;&nbsp;
   <img src="docs/screenshots/16-mobile-reading.png" alt="A reading on a phone" width="30%">
 </p>
 
-<p align="center"><i>Installable as a PWA, and the deterministic half keeps working in airplane mode.</i></p>
+### The Resonarium
 
-<sub>These screenshots predate the Blood Rite redesign, so colors and names differ. To retake them from the running app: <code>cd frontend && CAPTURE_SCREENSHOTS=1 npx playwright test e2e/capture-screenshots.spec.ts --project=desktop-chromium</code>.</sub>
+Your birth chart holds still while today's planets turn against it, on a 4D torus
+or a flat bronze dial. Press play, drag to any date, or jump to the next exact
+aspect.
 
----
-
-## What you can do
-
-- **Cast your birth chart.** Every planet, house, angle and aspect on a live wheel. Hover or tap anything for its meaning.
-- **Watch your sky move.** The **Resonarium** (chapter V, Depths) sets today's planets turning against your birth chart, on a 4D torus or a flat bronze dial. You hear it too: your birth planets hold a chord, the moving planets glide over it, and a bell marks each exact aspect.
-- **Draw tarot from your own chart.** Your placements weight every card. A seed makes each draw repeatable, and each card says why it came up.
-- **See what is coming.** Day-by-day transits, eclipses that touch your chart, progressions and solar returns. Forecasts export to your calendar.
-- **Read relationships.** Synastry, composite and Davison charts, plus a tarot spread for two.
-- **Go deeper.** Harmonics, midpoint trees, fixed stars, the Hebrew letters on the torus, gematria, sigils, Life Path and natal arcana.
-- **Get a written reading.** The Oracle report, Personal Report and Course are open to everyone. See [Written readings](#written-readings).
-- **Keep your work.** Readings and journal entries stay in a library on your device. Export them as an encrypted vault.
+The sound comes from the chart. A planet's position sets its pitch, one octave
+per 180° of zodiac, so every major aspect is a musical interval: a sextile is a
+major third, a square a tritone, a trine a minor sixth. Your birth planets hold a
+chord, the moving planets glide over it, and a bell marks each exact aspect.
 
 > Astrology and tarot here are **mirrors for reflection, not predictions of the
-> future.** Nothing Astra produces is a life sentence. It is a life poem.
+> future.** Nothing here is a life sentence. It is a life poem.
 
----
+## Your privacy
 
-## What makes it different
-
-- **Private.** By default the server computes your chart, so your birth details travel to it over an encrypted connection. It holds them in memory for that one computation and keeps nothing. A test (`test_no_birth_data_reaches_the_log_stream`) fails the build if they ever reach a log. Questions are not kept either. Telemetry is anonymous counters.
-- **Works offline.** With no signal or server, charts, tarot, forecasts, relationships, timing and eclipses are computed on your device. You can install it as a web app or an Android app.
-- **Checked twice.** The math exists in Python and in TypeScript. Tests on every change hold the two to the same saved answers.
-- **The sound comes from the chart.** A planet's position sets its pitch: `110 · 2^(λ/180)` Hz, one octave per 180°. So 15° of zodiac is one semitone and each major aspect is a musical interval: a sextile is a major third, a square a tritone, a trine a minor sixth, an opposition an octave.
-
----
+- **Birth details are never saved on the server.** By default it computes your chart over an encrypted connection, then forgets the details. A test fails the build if they ever reach a log.
+- **Offline, everything is worked out on your device:** charts, tarot, timing and relationships.
+- **Finding your birthplace makes no network request.** 69,577 cities ship with the app.
+- **Usage counts are anonymous.** They never include your chart or your questions.
 
 ## Quick start
 
@@ -98,8 +87,6 @@ rate limits or telemetry; it refuses to run in production.
 | `make clean` | Delete build output |
 
 To host it, see [`DEPLOY.md`](DEPLOY.md).
-
----
 
 ## How it is built
 
@@ -136,8 +123,6 @@ The chart and tarot engines never use AI, and Blood draws visuals only.
 match within a set tolerance, because the two use different astronomy libraries.
 Never edit `parity/` or loosen a tolerance to make a test pass.
 
----
-
 ## Written readings
 
 The chart, cards and timing never need AI. For longer prose there are three ways:
@@ -153,8 +138,6 @@ the art prompts work everywhere.
 
 [`docs/chatgpt-plan.md`](docs/chatgpt-plan.md) covers using a ChatGPT plan inside
 the app. That is research, not a feature yet.
-
----
 
 ## Settings
 
@@ -173,13 +156,17 @@ All optional for local use. Put them in `backend/.env`, which git ignores.
 
 `/api/health` shows which AI is in use.
 
----
-
 ## Contributing
 
 Work on a branch and open a pull request. CI runs the unit tests, the parity
 check, the browser tests, a secret scan and CodeQL. The Blood job also runs but
 may fail without blocking. [`CLAUDE.md`](CLAUDE.md) lists the project rules.
+
+## Where it came from
+
+Blood Rite was called Astra Arcana and grew out of
+[astro_caster](https://github.com/9x25dillon/astro_caster). "Astra" is still the
+voice of the readings.
 
 ## License
 
