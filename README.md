@@ -1,4 +1,4 @@
-> **This repo is the open edition of Astra Arcana.** Every feature is free, there
+> **This repo is the open edition of Blood Rite, formerly Astra Arcana.** Every feature is free, there
 > are no payments, accounts or keys, and readings can be written by the AI app you
 > already use. It started from [astro_caster](https://github.com/9x25dillon/astro_caster).
 > Text further down that mentions tiers, Stripe or the tome describes that earlier

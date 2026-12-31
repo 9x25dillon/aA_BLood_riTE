@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Astra — the Celestial Observatory</title>
+<title>Blood Rite: birth charts and tarot</title>
 <meta name="description" content="Natal astrology, tarot and predictive timing, computed to arc-second precision. The mathematics is free forever and runs in your browser. Your birthplace never leaves your device.">
 
 <!--
@@ -30,7 +30,7 @@
       server's full set verbatim, or the test fails.
 -->
 
-<meta property="og:title" content="Astra — the Celestial Observatory">
+<meta property="og:title" content="Blood Rite: birth charts and tarot">
 <meta property="og:description" content="A fortune-telling app that actually does the math. Everything in it is free; readings written for you are made to order.">
 <meta property="og:image" content="img/01-threshold-first-visit.png">
 <meta property="og:type" content="website">
@@ -40,9 +40,9 @@
     /* The engraved observatory's palette (frontend/src/observatory.css), so the
        door and the room match: green-black obsidian, brass rules, vitriol for
        anything computed, parchment for the reading. */
-    --bg:#080d0c; --panel:#0c1210; --gold:#c5a66b; --gold-soft:#ddc393;
-    --gold-bright:#f3dfb5; --ink:#b1ac98; --rule:#465044; --amethyst:#8bc5ad;
-    --ion:#8bc5ad; --text:#ece4d2;
+    --bg:#0c0814; --panel:#17112b; --gold:#d2ab62; --gold-soft:#e6cb95;
+    --gold-bright:#f7e6bf; --ink:#b9aec4; --rule:#4b3c7c; --amethyst:#a9a4ff;
+    --ion:#a9a4ff; --text:#f1e6d8;
     --serif: "Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
   }
   *{box-sizing:border-box}
@@ -83,7 +83,7 @@
     font-size:16px; border:1px solid var(--gold); transition:transform .12s ease;
   }
   .btn:hover{transform:translateY(-1px)}
-  .btn-primary{background:linear-gradient(180deg,var(--gold-soft),var(--gold)); color:#191400; font-weight:600}
+  .btn-primary{background:linear-gradient(180deg,#bb1f3d,#a3142f); color:#fff3ea; font-weight:600}
   .btn-ghost{color:var(--gold-soft); border-color:var(--rule)}
   .btn-sm{padding:9px 16px; font-size:14.5px; margin:4px 8px 4px 0}
   .cta-note{font-size:13.5px; color:var(--ink); margin-top:10px}
@@ -112,11 +112,11 @@
   th,td{padding:13px 12px; text-align:left; border-bottom:1px solid var(--rule); vertical-align:top}
   th{color:var(--gold); font-weight:600; font-size:13px; letter-spacing:.09em; text-transform:uppercase}
   .price{color:var(--gold-bright); font-weight:600; white-space:nowrap}
-  .free-row td{background:#0c121055}
+  .free-row td{background:#17112b88}
 
   blockquote{
     margin:0; padding:22px 26px; border-left:2px solid var(--amethyst);
-    background:#0c121088; border-radius:0 10px 10px 0; font-style:italic;
+    background:#17112baa; border-radius:0 10px 10px 0; font-style:italic;
     color:var(--text); font-size:17.5px;
   }
   .attest{color:var(--ion); font-size:14px; margin-top:14px}
@@ -131,7 +131,7 @@
 <div class="wrap">
 
 <header>
-  <div class="mark">☿ Astra</div>
+  <div class="mark">Blood Rite</div>
   <h1>The Celestial Observatory</h1>
   <p class="tagline">Read the sky. Draw the cards. Know your timing.</p>
   <p class="lede">
@@ -147,7 +147,7 @@
 </header>
 
 <figure>
-  <img src="img/01-threshold-first-visit.png" alt="Astra on first visit: the live sky computed now, with the chart wheel, birth-data panel and detail column" width="1280" height="720">
+  <img src="img/01-threshold-first-visit.png" alt="Blood Rite on first visit: the live sky computed now, with the chart wheel, birth-data panel and detail column" width="1280" height="720">
   <figcaption>A first visit lands on the real sky above you, computed live — not a stock chart, and not a form to fill in first.</figcaption>
 </figure>
 
@@ -184,7 +184,7 @@
       <h2>Your birthplace never leaves your device</h2>
       <p class="sub">
         Most astrology apps send the place you were born to a geocoding service and
-        the map you're looking at to a tile CDN. Astra used to as well. It doesn't now.
+        the map you're looking at to a tile CDN. Blood Rite used to as well. It doesn't now.
       </p>
       <p>
         Searching for where you were born runs against <strong>69,577 cities stored
@@ -302,7 +302,7 @@
 <section>
   <div class="two">
     <figure style="margin:0; max-width:300px">
-      <img src="img/15-mobile-chart.png" alt="Astra running on a phone" width="390" height="844">
+      <img src="img/15-mobile-chart.png" alt="Blood Rite running on a phone" width="390" height="844">
     </figure>
     <div>
       <h2>It works with the network unplugged</h2>
@@ -466,7 +466,7 @@
     <a href="https://github.com/9x25dillon/astro_caster">Source</a>
   </p>
   <p style="margin-top:14px">
-    Astra is free software under the <strong>GNU Affero General Public Licence v3</strong> —
+    Blood Rite is free software under the <strong>GNU Affero General Public Licence v3</strong> —
     the source above is the source that runs here. Positions computed with the
     Swiss Ephemeris. Places © GeoNames (CC BY 4.0); world outline from Natural
     Earth (public domain).

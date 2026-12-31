@@ -265,6 +265,11 @@ export const useStore = create<AstroState>((set, get) => ({
   setBirth: (b) =>
     set((s) => {
       const birth = { ...s.birth, ...b };
+      // Typing over the date, time or place makes it somebody's chart, so the
+      // "right now" label cannot stay on it. House system and zodiac can change.
+      const moved = (["year", "month", "day", "hour", "minute", "tz_offset", "lat", "lng"] as const)
+        .some((k) => birth[k] !== s.birth[k]);
+      if (moved && b.label === undefined && birth.label === SKY_LABEL) birth.label = "";
       return { birth, isCurrentSky: birth.label === SKY_LABEL };
     }),
   setLens: (lens) => { set({ lens }); trackEvent("lens_changed", { lens }); },

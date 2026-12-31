@@ -297,7 +297,7 @@ def _spawn(coro) -> None:
 async def root():
     """Friendly pointer for anyone who opens the API port in a browser."""
     return {
-        "service": "Astra — Celestial Observatory API",
+        "service": "Blood Rite API",
         "api_version": API_VERSION,
         "app": "http://127.0.0.1:5173",
         "docs": "/docs",
@@ -1144,7 +1144,7 @@ async def arcana_calendar(req: ArcanaCalendarRequest):
         )
         signature = TAROT.build_natal_arcana_signature(req.chart)
         cards = TAROT.daily_arcana_from_events(events, start.isoformat(), days, signature)
-        ics = CAL.build_ics(cards, kind=req.kind, calendar_name="Astra Arcana")
+        ics = CAL.build_ics(cards, kind=req.kind, calendar_name="Blood Rite")
     except Exception as exc:
         raise _client_error("arcana calendar failed", exc)
     filename = f"astra-arcana-{start.isoformat()}.ics"

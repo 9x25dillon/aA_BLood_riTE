@@ -112,6 +112,8 @@ export async function shelfSaveOracle(entry: Omit<ShelfEntry, "savedAt" | "updat
       updatedAt: now,
     })
   );
+  // A new reading gets its wax seal (components/Rite.tsx listens).
+  if (!existing && typeof window !== "undefined") window.dispatchEvent(new Event("rite:sealed"));
 }
 
 /** Attach the deluxe Personal Report to its session's entry. */
@@ -223,7 +225,7 @@ export async function journalMarkdown(): Promise<string> {
     l.push(e);
     bySeed.set(e.seed, l);
   }
-  const parts: string[] = ["# Astra Arcana — Journal", ""];
+  const parts: string[] = ["# Blood Rite: Journal", ""];
   for (const [seed, list] of bySeed) {
     const q = list.find((e) => e.question)?.question;
     parts.push(`## ${list[0].createdAt.slice(0, 10)}${q ? ` — *${q}*` : ""}`);

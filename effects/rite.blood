@@ -1,0 +1,439 @@
+/// Blood Rite's visual effects. Decoration only: nothing here feeds the chart
+/// or tarot engines. The page owns all memory and passes slices in, so the
+/// module allocates nothing and imports nothing.
+namespace rite
+
+// ── Fluid: ink in water, and candle smoke ──────────────────────────────────
+// Ten n*n planes in one slice: u v a b | u0 v0 a0 b0 | pressure divergence.
+// a and b are two dyes, so crimson and indigo can fold into each other.
+
+fn at(p: [f32], base: u64, n: u64, x: f32, y: f32) -> f32 {
+    let top = (n - 1).to_f32() - 0.001
+    let cx = std.f32.min(std.f32.max(x, 0.0), top)
+    let cy = std.f32.min(std.f32.max(y, 0.0), top)
+    let ix = cx.to_u64()
+    let iy = cy.to_u64()
+    let fx = cx - ix.to_f32()
+    let fy = cy - iy.to_f32()
+    let i = base + iy * n + ix
+    let upper = p[i] + (p[i + 1] - p[i]) * fx
+    let lower = p[i + n] + (p[i + n + 1] - p[i + n]) * fx
+    upper + (lower - upper) * fy
+}
+
+/// One step. `lift` > 0 sinks the dye like ink, < 0 raises it like smoke.
+@export("rite_fluid")
+pub fn fluid(mut p: [f32], size: u32, t: f32, dt: f32, lift: f32, fade: f32) -> u32 {
+    let n = size.to_u64()
+    let c = n * n
+    if n < 8 || p.len() < c * 10 { return 0 }
+    let h = dt * n.to_f32()
+    let i: u64 = 0
+    while i < c * 4 {
+        p[c * 4 + i] = p[i]
+        i += 1
+    }
+    // Carry velocity and dye along the flow, with a slow swirl as the current.
+    let y: u64 = 1
+    while y < n - 1 {
+        let wy = y.to_f32() / n.to_f32()
+        let sy = std.f32.sin(wy * 7.0 + t * 0.31)
+        let cy = std.f32.cos(wy * 5.0 - t * 0.23)
+        let x: u64 = 1
+        while x < n - 1 {
+            let k = y * n + x
+            let wx = x.to_f32() / n.to_f32()
+            let bx = x.to_f32() - p[c * 4 + k] * h
+            let by = y.to_f32() - p[c * 5 + k] * h
+            let da = at(p, c * 6, n, bx, by) * fade
+            let db = at(p, c * 7, n, bx, by) * fade
+            p[c * 2 + k] = da
+            p[c * 3 + k] = db
+            let push = sy * (0.5 - std.f32.abs(wx - 0.5)) * 0.09
+            p[k] = at(p, c * 4, n, bx, by) * 0.992 + push * dt
+            p[c + k] = at(p, c * 5, n, bx, by) * 0.992 + ((da + db) * lift + cy * (wx - 0.5) * 0.09) * dt
+            x += 1
+        }
+        y += 1
+    }
+    // Make the flow divergence-free. This is what curls it into tendrils.
+    y = 1
+    while y < n - 1 {
+        let x: u64 = 1
+        while x < n - 1 {
+            let k = y * n + x
+            p[c * 9 + k] = (p[k + 1] - p[k - 1] + p[c + k + n] - p[c + k - n]) * -0.5
+            x += 1
+        }
+        y += 1
+    }
+    let pass: u32 = 0
+    while pass < 12 {
+        y = 1
+        while y < n - 1 {
+            let x: u64 = 1
+            while x < n - 1 {
+                let k = c * 8 + y * n + x
+                p[k] = (p[k + c] + p[k - 1] + p[k + 1] + p[k - n] + p[k + n]) * 0.25
+                x += 1
+            }
+            y += 1
+        }
+        pass += 1
+    }
+    y = 1
+    while y < n - 1 {
+        let x: u64 = 1
+        while x < n - 1 {
+            let k = y * n + x
+            p[k] = p[k] - (p[c * 8 + k + 1] - p[c * 8 + k - 1]) * 0.5
+            p[c + k] = p[c + k] - (p[c * 8 + k + n] - p[c * 8 + k - n]) * 0.5
+            x += 1
+        }
+        y += 1
+    }
+    size
+}
+
+/// Add dye and a push around (x, y), both 0..1. A finger uses this too.
+@export("rite_drop")
+pub fn drop(mut p: [f32], size: u32, x: f32, y: f32, radius: f32, a: f32, b: f32, vx: f32, vy: f32) -> u32 {
+    let n = size.to_u64()
+    let c = n * n
+    if n < 8 || p.len() < c * 10 { return 0 }
+    let j: u64 = 1
+    while j < n - 1 {
+        let dy = j.to_f32() / n.to_f32() - y
+        let i: u64 = 1
+        while i < n - 1 {
+            let dx = i.to_f32() / n.to_f32() - x
+            let d = (dx * dx + dy * dy) / (radius * radius)
+            if d < 4.0 {
+                let w = std.f32.exp(-d * 1.6)
+                let k = j * n + i
+                p[c * 2 + k] = std.f32.min(p[c * 2 + k] + a * w, 1.6)
+                p[c * 3 + k] = std.f32.min(p[c * 3 + k] + b * w, 1.6)
+                p[k] = p[k] + vx * w
+                p[c + k] = p[c + k] + vy * w
+            }
+            i += 1
+        }
+        j += 1
+    }
+    size
+}
+
+fn byte(x: f32) -> u8 {
+    std.f32.min(std.f32.max(x, 0.0), 255.0).to_u8()
+}
+
+/// Turn the two dyes into pixels, each with its own color.
+@export("rite_paint")
+pub fn paint(p: [f32], mut px: [u8], size: u32, r1: f32, g1: f32, b1: f32, r2: f32, g2: f32, b2: f32, strength: f32) -> u32 {
+    let n = size.to_u64()
+    let c = n * n
+    if p.len() < c * 10 || px.len() < c * 4 { return 0 }
+    let i: u64 = 0
+    while i < c {
+        let a = p[c * 2 + i]
+        let b = p[c * 3 + i]
+        let sum = a + b + 0.0001
+        px[i * 4] = byte((r1 * a + r2 * b) / sum)
+        px[i * 4 + 1] = byte((g1 * a + g2 * b) / sum)
+        px[i * 4 + 2] = byte((b1 * a + b2 * b) / sum)
+        px[i * 4 + 3] = byte((1.0 - std.f32.exp(-sum * 1.7)) * 255.0 * strength)
+        i += 1
+    }
+    size
+}
+
+// ── Embers ─────────────────────────────────────────────────────────────────
+// Six floats each: x, y, vx, vy, age, seed. x and y are 0..1, y grows downward.
+
+@export("rite_embers")
+pub fn embers(mut p: [f32], t: f32, dt: f32, fx: f32, fy: f32, force: f32) -> u32 {
+    let n = p.len() / 6
+    let i: u64 = 0
+    while i < n {
+        let o = i * 6
+        let seed = p[o + 5]
+        p[o + 4] = p[o + 4] + dt * (0.10 + 0.10 * std.f32.fract(seed * 7.13))
+        if p[o + 4] >= 1.0 || p[o + 1] < -0.05 {
+            // Relight from one of the two candles.
+            let side: f32 = if std.f32.fract(seed * 3.7) < 0.5 { 0.10 } else { 0.90 }
+            p[o] = side + (std.f32.fract(seed * 91.7 + t) - 0.5) * 0.10
+            p[o + 1] = 1.02
+            p[o + 2] = 0.0
+            p[o + 3] = -0.05 - 0.07 * std.f32.fract(seed * 17.3)
+            p[o + 4] = 0.0
+        }
+        let sway = std.f32.sin(t * (0.7 + std.f32.fract(seed * 5.1)) + seed * 40.0) * 0.05
+        let dx = p[o] - fx
+        let dy = p[o + 1] - fy
+        let d = dx * dx + dy * dy + 0.004
+        let near = force * 0.0022 / d
+        p[o + 2] = p[o + 2] * 0.97 + (sway + dx * near * 4.0) * dt
+        p[o + 3] = p[o + 3] * 0.995 + (dy * near * 4.0 - 0.012) * dt
+        p[o] = p[o] + p[o + 2] * dt
+        p[o + 1] = p[o + 1] + p[o + 3] * dt
+        i += 1
+    }
+    n.to_u32()
+}
+
+// ── The Sun, and light through the window ──────────────────────────────────
+
+/// Sun altitude and azimuth in degrees (azimuth from north, clockwise), good to
+/// about a fifth of a degree. Only aims the light on the page; charts use the
+/// real ephemeris.
+@export("rite_sun")
+pub fn sun(mut out: [f32], days: f64, lat: f64, lng: f64) -> u32 {
+    if out.len() < 2 { return 0 }
+    let rad = 0.017453292519943295
+    let g = (357.529 + 0.98560028 * days) * rad
+    let lon = (280.459 + 0.98564736 * days + 1.915 * std.f64.sin(g) + 0.020 * std.f64.sin(2.0 * g)) * rad
+    let tilt = (23.439 - 0.00000036 * days) * rad
+    let ra = std.f64.atan2(std.f64.cos(tilt) * std.f64.sin(lon), std.f64.cos(lon))
+    let dec = std.f64.asin(std.f64.sin(tilt) * std.f64.sin(lon))
+    let hour = (280.46061837 + 360.98564736629 * days + lng) * rad - ra
+    let la = lat * rad
+    let alt = std.f64.asin(std.f64.sin(la) * std.f64.sin(dec) + std.f64.cos(la) * std.f64.cos(dec) * std.f64.cos(hour))
+    let az = std.f64.atan2(-std.f64.sin(hour), std.f64.tan(dec) * std.f64.cos(la) - std.f64.sin(la) * std.f64.cos(hour))
+    out[0] = (alt / rad).to_f32()
+    out[1] = std.f64.rem_euclid(az / rad, 360.0).to_f32()
+    1
+}
+
+/// The rose window's shape: 1 inside glass, 0 on lead or outside.
+fn glass(r: f32, a: f32, soft: f32) -> f32 {
+    let sector = std.f32.abs(std.f32.fract(a * 12.0 / std.f32.TAU) - 0.5) * 2.0
+    let lead = 1.0 - std.f32.smoothstep(0.86 - soft, 0.98 + soft * 0.4, sector)
+    let ring = std.f32.smoothstep(0.80 - soft * 0.4, 0.86 + soft * 0.4, r) * (1.0 - std.f32.smoothstep(0.97 - soft, 1.0 + soft, r))
+    let bell = 1.0 - std.f32.pow(std.f32.min(std.f32.abs(r - 0.52) / 0.28, 1.0), 2.6)
+    let petal = std.f32.smoothstep(0.0, 0.16 + soft, bell - sector * 0.75)
+    let hub = 1.0 - std.f32.smoothstep(0.13 - soft * 0.4, 0.17 + soft * 0.4, r)
+    std.f32.max(std.f32.max(ring * lead, petal), hub)
+}
+
+/// Colored light thrown across the page. A low Sun stretches it, a high Sun
+/// pulls it in, and azimuth decides the side it falls on. After sunset the
+/// same window lets in a faint indigo moonlight.
+@export("rite_light")
+pub fn light(mut px: [u8], size: u32, alt: f32, az: f32) -> u32 {
+    let n = size.to_u64()
+    if px.len() < n * n * 4 { return 0 }
+    let day = std.f32.smoothstep(-6.0, 12.0, alt)
+    let low = 1.0 - std.f32.min(std.f32.max(alt, 0.0) / 60.0, 1.0)
+    let turn = az * std.f32.PI / 180.0
+    let side = std.f32.sin(turn)
+    let stretch = 1.0 + low * 0.9
+    let soft = 0.05 + low * 0.10
+    let y: u64 = 0
+    while y < n {
+        let v = y.to_f32() / n.to_f32() * 2.0 - 1.0
+        let x: u64 = 0
+        while x < n {
+            let u = x.to_f32() / n.to_f32() * 2.0 - 1.0
+            // Light falls away from the Sun and leans as it goes down the page.
+            let wx = (u + side * (0.28 + low * 0.30) * (v + 0.4)) * 1.18
+            let wy = (v + 0.12) * 1.18 / stretch * 1.35
+            let r = std.f32.hypot(wx, wy)
+            let a = std.f32.atan2(wy, wx) + std.f32.PI
+            let lit = if r < 1.2 { glass(r, a + turn * 0.25, soft) } else { 0.0 }
+            // Six crimson panes and six indigo, blending where the light softens.
+            let hue = std.f32.cos((a + turn * 0.25) * 6.0 + std.f32.HALF_PI)
+            let warm = std.f32.smoothstep(-0.35, 0.35, hue)
+            let red = 90.0 + 150.0 * warm * day
+            let green = 72.0 - 30.0 * warm * day
+            let blue = 235.0 - 165.0 * warm * day
+            let k = (y * n + x) * 4
+            px[k] = byte(red)
+            px[k + 1] = byte(green)
+            px[k + 2] = byte(blue)
+            px[k + 3] = byte(lit * (1.0 - std.f32.smoothstep(0.2, 1.1, r) * 0.65) * (70.0 + 185.0 * day))
+            x += 1
+        }
+        y += 1
+    }
+    size
+}
+
+// ── Wax seal ───────────────────────────────────────────────────────────────
+
+/// Height of the wax at a point. `pour` 0..1 spreads it, `press` 0..1 stamps it.
+fn wax_height(x: f32, y: f32, pour: f32, press: f32) -> f32 {
+    let r = std.f32.hypot(x, y)
+    let a = std.f32.atan2(y, x)
+    let edge = (0.70 + 0.045 * std.f32.sin(a * 3.0 + 0.7) + 0.035 * std.f32.sin(a * 5.0 + 2.1) + 0.02 * std.f32.sin(a * 9.0)) * pour
+    let body = 1.0 - std.f32.smoothstep(edge - 0.17, edge, r)
+    if body <= 0.0 { return 0.0 }
+    let h = body * 0.30
+    if press > 0.0 {
+        // The die: a flat field, a raised ring, and a single drop.
+        let field = 1.0 - std.f32.smoothstep(0.46, 0.52, r)
+        let ring = 1.0 - std.f32.smoothstep(0.012, 0.03, std.f32.abs(r - 0.40))
+        let bead = 1.0 - std.f32.smoothstep(0.015, 0.035, std.f32.hypot(std.f32.fract(a * 24.0 / std.f32.TAU) - 0.5, 0.0) * 0.10 + std.f32.abs(r - 0.335))
+        let dy = y - 0.06
+        let taper = std.f32.max(0.0, 0.17 + std.f32.min(dy, 0.0) * 0.52)
+        let round = std.f32.hypot(x, std.f32.max(dy, 0.0)) - taper
+        let tear = if dy > -0.33 { 1.0 - std.f32.smoothstep(-0.02, 0.015, round) } else { 0.0 }
+        h = h - field * 0.13 * press + std.f32.max(std.f32.max(ring, bead * 0.7), tear) * 0.09 * press
+    }
+    h
+}
+
+@export("rite_wax")
+pub fn wax(mut px: [u8], size: u32, pour: f32, press: f32) -> u32 {
+    let n = size.to_u64()
+    if px.len() < n * n * 4 { return 0 }
+    let step = 2.0 / n.to_f32()
+    let y: u64 = 0
+    while y < n {
+        let v = y.to_f32() * step - 1.0
+        let x: u64 = 0
+        while x < n {
+            let u = x.to_f32() * step - 1.0
+            let k = (y * n + x) * 4
+            let h = wax_height(u, v, pour, press)
+            if h <= 0.0 {
+                px[k + 3] = 0
+            } else {
+                let gx = (wax_height(u + step, v, pour, press) - h) / step
+                let gy = (wax_height(u, v + step, pour, press) - h) / step
+                let len = std.f32.sqrt(gx * gx + gy * gy + 1.0)
+                let lit = std.f32.max((gx * 0.52 + gy * 0.60 + 0.61) / len, 0.0)
+                let shine = std.f32.pow(std.f32.max((gx * 0.34 + gy * 0.40 + 0.85) / len, 0.0), 38.0)
+                px[k] = byte(38.0 + 158.0 * lit + 120.0 * shine)
+                px[k + 1] = byte(4.0 + 22.0 * lit + 105.0 * shine)
+                px[k + 2] = byte(12.0 + 44.0 * lit + 105.0 * shine)
+                px[k + 3] = byte(h * 255.0 / 0.035)
+            }
+            x += 1
+        }
+        y += 1
+    }
+    size
+}
+
+// ── Ink soaking through a card ─────────────────────────────────────────────
+
+fn grain(x: f32, y: f32, seed: f32) -> f32 {
+    std.f32.fract(std.f32.sin(x * 12.9898 + y * 78.233 + seed * 3.11) * 43758.547)
+}
+
+fn noise(x: f32, y: f32, seed: f32) -> f32 {
+    let ix = std.f32.floor(x)
+    let iy = std.f32.floor(y)
+    let fx = std.f32.smoothstep(0.0, 1.0, x - ix)
+    let fy = std.f32.smoothstep(0.0, 1.0, y - iy)
+    let top = std.f32.lerp(grain(ix, iy, seed), grain(ix + 1.0, iy, seed), fx)
+    let low = std.f32.lerp(grain(ix, iy + 1.0, seed), grain(ix + 1.0, iy + 1.0, seed), fx)
+    std.f32.lerp(top, low, fy)
+}
+
+/// When the ink reaches each point, 0..1. Computed once per card.
+@export("rite_soak_seed")
+pub fn soak_seed(mut f: [f32], size: u32, seed: f32) -> u32 {
+    let n = size.to_u64()
+    if f.len() < n * n { return 0 }
+    let y: u64 = 0
+    while y < n {
+        let v = y.to_f32() / n.to_f32()
+        let x: u64 = 0
+        while x < n {
+            let u = x.to_f32() / n.to_f32()
+            let far = std.f32.hypot(u - 0.5, v - 0.5) / 0.7072
+            let rough = noise(u * 4.0, v * 4.0, seed) * 0.55 + noise(u * 9.0, v * 9.0, seed + 5.0) * 0.30 + noise(u * 21.0, v * 21.0, seed + 9.0) * 0.15
+            f[y * n + x] = far * 0.55 + rough * 0.45
+            x += 1
+        }
+        y += 1
+    }
+    size
+}
+
+/// Bare vellum ahead of the ink, a wet dark rim, and clear behind it.
+@export("rite_soak")
+pub fn soak(f: [f32], mut px: [u8], size: u32, progress: f32) -> u32 {
+    let n = size.to_u64()
+    let c = n * n
+    if f.len() < c || px.len() < c * 4 { return 0 }
+    let front = progress * 1.25 - 0.12
+    let i: u64 = 0
+    while i < c {
+        let d = f[i] - front
+        let paper = std.f32.smoothstep(0.0, 0.10, d)
+        let k = i * 4
+        px[k] = byte(std.f32.lerp(58.0, 234.0, paper))
+        px[k + 1] = byte(std.f32.lerp(6.0, 217.0, paper))
+        px[k + 2] = byte(std.f32.lerp(26.0, 194.0, paper))
+        px[k + 3] = byte(std.f32.smoothstep(-0.11, 0.01, d) * 255.0)
+        i += 1
+    }
+    size
+}
+
+/// Never called by the page. The build keeps only what the root reaches.
+@export("rite_root")
+pub fn root(flag: u32) -> u32 {
+    if flag == 7 {
+        let f: [f32; 6] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        let b: [u8; 4] = [0, 0, 0, 0]
+        let _ = fluid(mut f, 0, 0.0, 0.0, 0.0, 0.0)
+        let _ = drop(mut f, 0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+        let _ = paint(f, mut b, 0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+        let _ = embers(mut f, 0.0, 0.0, 0.0, 0.0, 0.0)
+        let _ = sun(mut f, 0.0, 0.0, 0.0)
+        let _ = light(mut b, 0, 0.0, 0.0)
+        let _ = wax(mut b, 0, 0.0, 0.0)
+        let _ = soak_seed(mut f, 0, 0.0)
+        let _ = soak(f, mut b, 0, 0.0)
+    }
+    flag
+}
+
+test "the Sun is where an almanac puts it" {
+    let out: [f32; 2] = [0.0, 0.0]
+    // Greenwich, 20 March 2025, 12:07 UTC: solar noon on the equinox, due south.
+    let _ = sun(mut out, 9210.00486, 51.4769, 0.0)
+    assert std.f32.abs(out[0] - 38.6) < 0.4
+    assert std.f32.abs(out[1] - 180.0) < 1.0
+    // Same place at midnight: well below the horizon.
+    let _ = sun(mut out, 9210.50486, 51.4769, 0.0)
+    assert out[0] < -35.0
+}
+
+test "ink front moves from bare vellum to a clear card" {
+    let f: [f32; 64] = [0.0; 64]
+    let px: [u8; 256] = [0; 256]
+    let _ = soak_seed(mut f, 8, 1.0)
+    let _ = soak(f, mut px, 8, 0.0)
+    assert px[3] == 255
+    let _ = soak(f, mut px, 8, 1.0)
+    assert px[36 * 4 + 3] == 0
+}
+
+test "wax is empty before the pour and solid after" {
+    let px: [u8; 1024] = [0; 1024]
+    let _ = wax(mut px, 16, 0.0, 0.0)
+    assert px[(8 * 16 + 8) * 4 + 3] == 0
+    let _ = wax(mut px, 16, 1.0, 1.0)
+    assert px[(8 * 16 + 8) * 4 + 3] == 255
+    assert px[3] == 0
+}
+
+test "a drop spreads and fades but never blows up" {
+    let p: [f32; 2560] = [0.0; 2560]
+    let _ = drop(mut p, 16, 0.5, 0.3, 0.15, 1.0, 0.0, 0.0, 0.4)
+    let i: u32 = 0
+    while i < 400 {
+        let _ = fluid(mut p, 16, 0.0, 0.033, 0.5, 0.99)
+        i += 1
+    }
+    let k: u64 = 0
+    while k < 2560 {
+        assert std.f32.is_finite(p[k])
+        assert std.f32.abs(p[k]) < 10.0
+        k += 1
+    }
+}

@@ -63,7 +63,7 @@ export const CardPlate: React.FC<{
       onClick={(e) => { e.stopPropagation(); onRender(); }}
       disabled={rendering}
       title={`Render a plate for ${cardName} — kept on this device`}
-      style={{ margin: "6px auto", display: "block", fontSize: "0.72rem" }}
+      style={{ margin: "6px auto", display: "block", fontSize: "var(--fs-label)" }}
     >
       {rendering ? "Painting…" : "✶ Render this card"}
     </button>

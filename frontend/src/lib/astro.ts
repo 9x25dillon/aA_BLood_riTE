@@ -110,10 +110,32 @@ export const PLANET_INFLUENCE: Record<string, string> = {
 
 // Element colour key, used by the zodiac ring tinting + radar.
 export const ELEMENT_COLORS: Record<string, string> = {
-  Fire: "#b0432e",
-  Earth: "#6b8e23",
-  Air: "#c9a84c",
-  Water: "#2e6e8e",
+  Fire: "#ff7486",
+  Earth: "#d2ab62",
+  Air: "#cbc8ff",
+  Water: "#8f89ff",
+};
+
+/** The engines give each aspect a color for a neutral page. On crimson and indigo
+ *  glass those sink, so the screen wears these instead. The data is unchanged. */
+const ASPECT_INK: Record<string, string> = {
+  "#c9a84c": "#f0cf8c", // conjunction
+  "#b03a2e": "#ff7486", // opposition, square
+  "#2e86c1": "#9d97ff", // trine
+  "#48a999": "#d6d3ff", // sextile
+  "#8e7cc3": "#d59be8", // quincunx
+  "#7d6608": "#d2ab62", // semisextile
+  "#a04000": "#ff9d6b", // semisquare, sesquiquadrate
+};
+export const aspectInk = (color: string | undefined): string =>
+  ASPECT_INK[(color ?? "").toLowerCase()] ?? color ?? "#d2ab62";
+
+/** The same four elements as stained glass: too dark for text, rich as a fill. */
+export const ELEMENT_GLASS: Record<string, string> = {
+  Fire: "#a3142f",
+  Earth: "#6e1238",
+  Air: "#3b2f8f",
+  Water: "#2a2170",
 };
 
 export const ELEMENT_OF_SIGN_INDEX = (i: number): string =>

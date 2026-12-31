@@ -201,7 +201,7 @@ export const RelationshipModal: React.FC = () => {
                 <div className="arc-reading">
                   <div className="arc-interp">
                     <div className="arc-interp-head">Bond card</div>
-                    <span className="arc-chip" style={{ fontSize: 15 }}>✦ {tarot.spread.bond_card}</span>
+                    <span className="arc-chip" style={{ fontSize: "var(--fs-ui)" }}>✦ {tarot.spread.bond_card}</span>
                   </div>
                   <p className="arc-themes" style={{ marginTop: 12 }}>
                     <b>Shared themes:</b> {tarot.spread.shared_themes.join(", ") || "none"}

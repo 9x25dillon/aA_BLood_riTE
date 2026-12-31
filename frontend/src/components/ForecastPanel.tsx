@@ -3,6 +3,7 @@
 // no ✕; Esc and the dial navigate home via the App shell. onHome is kept as
 // real navigation: jumping to a date or asking Astra returns to chapter I,
 // where the wheel and the margin's answer are visible.
+import { aspectInk } from "../lib/astro";
 import React, { useEffect, useState } from "react";
 import { useStore, PLACEHOLDER_BIRTH } from "../store/useStore";
 import { fetchForecast, localForecast, localToday, type ForecastEvent } from "../api/client";
@@ -123,18 +124,18 @@ const EventCard: React.FC<{
   return (
     <div
       className={`fc-event fc-event--${ev.significance} fc-event--${ev.type} ${isToday ? "fc-event--today" : ""}`}
-      style={{ borderLeftColor: ev.color }}
+      style={{ borderLeftColor: aspectInk(ev.color) }}
     >
       <div className="fc-event-header" onClick={() => { setOpen((o) => !o); publish(); }}>
         <span className="fc-event-date">{formatDate(ev.date)}</span>
         <span className="fc-event-sig" title={ev.significance}
-              style={{ color: ev.color }}>{SIG_BADGE[ev.significance]}</span>
+              style={{ color: aspectInk(ev.color) }}>{SIG_BADGE[ev.significance]}</span>
         <span className="fc-event-glyphs">
-          <span style={{ color: ev.color }}>{ev.glyph}</span>
+          <span style={{ color: aspectInk(ev.color) }}>{ev.glyph}</span>
           {ev.aspect && (
             <>
               <span className="fc-asp">{ev.aspect[0]}</span>
-              <span style={{ color: ev.target_glyph ? ev.color : undefined }}>
+              <span style={{ color: ev.target_glyph ? aspectInk(ev.color) : undefined }}>
                 {ev.target_glyph}
               </span>
             </>
@@ -248,13 +249,13 @@ export const ForecastPanel: React.FC<{ onHome: () => void }> = ({ onHome }) => {
 
   const exportTxt = () => {
     if (!events) return;
-    const lines = [`Astra · Forecast — next ${days} days`, "=".repeat(44), ""];
+    const lines = [`Blood Rite forecast: next ${days} days`, "=".repeat(44), ""];
     for (const ev of visible) {
       lines.push(`${formatDate(ev.date)}  ${ev.summary}`);
       if (ev.meaning) lines.push(`  ${ev.meaning}`);
       lines.push("");
     }
-    lines.push(`Generated ${new Date().toLocaleString()} by Astra`);
+    lines.push(`Generated ${new Date().toLocaleString()} by Blood Rite`);
     const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -266,7 +267,7 @@ export const ForecastPanel: React.FC<{ onHome: () => void }> = ({ onHome }) => {
     if (!events) return;
     const esc = (s: string) => s.replace(/[,;\\]/g, (c) => `\\${c}`).replace(/\n/g, "\\n");
     const stamp = new Date().toISOString().replace(/[-:.]/g, "").slice(0, 15) + "Z";
-    const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Astra//Forecast//EN", "CALSCALE:GREGORIAN"];
+    const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Blood Rite//Forecast//EN", "CALSCALE:GREGORIAN"];
     for (const ev of visible) {
       const uid = `astra-${ev.date}-${ev.planet}-${ev.type}@aae`;
       lines.push(

@@ -3,7 +3,7 @@
 // pattern, plus the Astra reflective interpretation and navigational suggestions.
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "../store/useStore";
-import { formatPos, ORDINAL, glyphText } from "../lib/astro";
+import { aspectInk, formatPos, ORDINAL, glyphText } from "../lib/astro";
 import { PLANET_METAL, MODALITY_PRINCIPLE } from "../lib/alchemy";
 import { ElementSigil, PrincipleSigil } from "./AlchemySigil";
 import { useSpeech } from "../lib/speech";
@@ -145,7 +145,7 @@ function renderBody(body: string): React.ReactNode {
     return (
       <div key={i} className="interp-subsection">
         <h3 className="interp-subsection-title"
-            style={{ margin: "10px 0 4px", fontSize: "0.9rem", color: "var(--gold-soft)" }}>
+            style={{ margin: "10px 0 4px", fontSize: "var(--fs-ui)", color: "var(--gold-soft)" }}>
           {renderInline(title)}
         </h3>
         {rest && renderInline(rest)}
@@ -327,7 +327,7 @@ export const DetailPanel: React.FC = () => {
   const renderMarginBody = (m: NonNullable<typeof margin>) => (
     <div className="margin-note-body">
       {m.body?.map((b, i) => (
-        <p key={i} style={{ fontSize: 14, lineHeight: 1.5 }}>{b}</p>
+        <p key={i} style={{ fontSize: "var(--fs-ui)", lineHeight: 1.5 }}>{b}</p>
       ))}
       {m.action && <p className="arc-drawn-act">✦ {m.action}</p>}
     </div>
@@ -406,7 +406,7 @@ export const DetailPanel: React.FC = () => {
           })()}
           {related.length > 0 && (
             <>
-              <div style={{ marginTop: 10, color: "var(--gold)", fontSize: 13 }}>Aspects</div>
+              <div style={{ marginTop: 10, color: "var(--gold)", fontSize: "var(--fs-label)" }}>Aspects</div>
               {related.map((a, i) => {
                 const other = a.p1 === p.id ? a.p2 : a.p1;
                 return (
@@ -415,7 +415,7 @@ export const DetailPanel: React.FC = () => {
                     className="aspect-line-item"
                     onClick={() => select({ type: "aspect", id: `${a.p1}|${a.p2}|${a.type}` })}
                   >
-                    <GlossaryTooltip term={a.type}><span style={{ color: a.color }}>{a.type}</span></GlossaryTooltip> {other} · orb {a.orb}°{" "}
+                    <GlossaryTooltip term={a.type}><span style={{ color: aspectInk(a.color) }}>{a.type}</span></GlossaryTooltip> {other} · orb {a.orb}°{" "}
                     {a.applying == null ? "·" : a.applying ? "↗" : "↘"}
                   </div>
                 );
@@ -454,7 +454,7 @@ export const DetailPanel: React.FC = () => {
       if (!a) return null;
       return (
         <>
-          <h3 style={{ color: a.color }}><GlossaryTooltip term={a.type}>{a.type}</GlossaryTooltip></h3>
+          <h3 style={{ color: aspectInk(a.color) }}><GlossaryTooltip term={a.type}>{a.type}</GlossaryTooltip></h3>
           <p className="muted">
             {a.p1} – {a.p2}
           </p>
@@ -474,7 +474,7 @@ export const DetailPanel: React.FC = () => {
         <>
           <h3>{pt.type}</h3>
           <p className="muted">{pt.planets.join(" · ")}</p>
-          <p style={{ fontSize: 14, lineHeight: 1.5 }}>{pt.description}</p>
+          <p style={{ fontSize: "var(--fs-ui)", lineHeight: 1.5 }}>{pt.description}</p>
         </>
       );
     }
@@ -694,7 +694,7 @@ export const DetailPanel: React.FC = () => {
           {!aiStreaming && (
             <button
               className="ghost"
-              style={{ fontSize: 11, padding: "3px 10px", width: "auto", marginTop: 8 }}
+              style={{ fontSize: "var(--fs-label)", padding: "3px 10px", width: "auto", marginTop: 8 }}
               onClick={exportReading}
               title="Download this reading as a text file"
             >

@@ -1,4 +1,5 @@
 // components/TransitSlider.tsx — scrub a date to drive the transit overlay.
+import { aspectInk } from "../lib/astro";
 import React, { useEffect, useRef } from "react";
 import { useStore } from "../store/useStore";
 import { toDatetimeLocal } from "../lib/datetime";
@@ -98,7 +99,7 @@ export const TransitSlider: React.FC = () => {
         <div className="timeline-aspects">
           {transit.aspects_to_natal.slice(0, 6).map((a, i) => (
             <span key={i}>
-              <span style={{ color: a.color }}>{a.type}</span> {a.p1.replace("t:", "")}→{a.p2}{" "}
+              <span style={{ color: aspectInk(a.color) }}>{a.type}</span> {a.p1.replace("t:", "")}→{a.p2}{" "}
               <span className="muted">({a.orb}°)</span>
             </span>
           ))}

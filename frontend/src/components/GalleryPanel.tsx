@@ -51,12 +51,12 @@ export const GalleryPanel: React.FC = () => {
 
       {plates.length > 0 && (
         <div className="gal-deck-bar" style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", margin: "8px 0" }}>
-          <span className="muted" style={{ fontSize: 12 }}>
+          <span className="muted" style={{ fontSize: "var(--fs-label)" }}>
             {plates.length} of 78 cards collected
           </span>
           <button
             className="ghost gal-press-deck"
-            style={{ width: "auto", fontSize: 12, padding: "4px 12px" }}
+            style={{ width: "auto", fontSize: "var(--fs-label)", padding: "4px 12px" }}
             onClick={() => {
               const n = pressDeck(plates);
               setMsg(n ? `pressing ${n} cards…` : "no cards yet");
@@ -67,17 +67,17 @@ export const GalleryPanel: React.FC = () => {
           </button>
           <button
             className="ghost gal-deck-manifest"
-            style={{ width: "auto", fontSize: 12, padding: "4px 12px" }}
+            style={{ width: "auto", fontSize: "var(--fs-label)", padding: "4px 12px" }}
             onClick={() => downloadDeckManifest(plates)}
           >
             ↓ Deck manifest
           </button>
-          {msg && <span className="muted" style={{ fontSize: 11 }}>{msg}</span>}
+          {msg && <span className="muted" style={{ fontSize: "var(--fs-label)" }}>{msg}</span>}
         </div>
       )}
 
       {items.length === 0 && (
-        <p className="muted" style={{ fontSize: 12 }}>
+        <p className="muted" style={{ fontSize: "var(--fs-label)" }}>
           Nothing rendered yet — paint a plate in the Studio (chapter VII) and
           it lands here.
         </p>
@@ -85,7 +85,7 @@ export const GalleryPanel: React.FC = () => {
 
       {groups.map(([kind, list]) => (
         <section key={kind} className="gal-group">
-          <h3 className="gal-group-title" style={{ fontSize: 13, margin: "12px 0 6px" }}>
+          <h3 className="gal-group-title" style={{ fontSize: "var(--fs-label)", margin: "12px 0 6px" }}>
             {KIND_LABEL[kind]} <span className="muted">· {list.length}</span>
           </h3>
           <div
@@ -101,18 +101,18 @@ export const GalleryPanel: React.FC = () => {
                   loading="lazy"
                   style={{ width: "100%", aspectRatio: "2.75 / 4.75", objectFit: "cover", borderRadius: 4, border: "1px solid var(--glass-lo, #3a3730)" }}
                 />
-                <figcaption style={{ fontSize: 9, textAlign: "center", marginTop: 2, opacity: 0.8 }}>
+                <figcaption style={{ fontSize: "var(--fs-label)", textAlign: "center", marginTop: 2, opacity: 0.8 }}>
                   {it.title}
                 </figcaption>
                 <div style={{ display: "flex", gap: 4, justifyContent: "center", marginTop: 2 }}>
                   <button
                     className="gal-dl" title="Download this image"
-                    style={{ fontSize: 10, padding: "1px 6px", width: "auto" }}
+                    style={{ fontSize: "var(--fs-label)", padding: "1px 6px", width: "auto" }}
                     onClick={() => downloadItem(it)}
                   >↓</button>
                   <button
                     className="gal-del" title="Remove from the Gallery"
-                    style={{ fontSize: 10, padding: "1px 6px", width: "auto" }}
+                    style={{ fontSize: "var(--fs-label)", padding: "1px 6px", width: "auto" }}
                     onClick={async () => {
                       if (!window.confirm(`Remove "${it.title}" from the Gallery?`)) return;
                       await galleryDelete(it.id);

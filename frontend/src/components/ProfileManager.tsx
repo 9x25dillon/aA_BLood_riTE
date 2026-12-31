@@ -107,10 +107,10 @@ export const ProfileManager: React.FC<{ onLoad?: () => void }> = ({ onLoad }) =>
             onKeyDown={(e) => e.key === "Enter" && save()}
             autoFocus
           />
-          <button className="primary" style={{ width: "auto", padding: "6px 10px", fontSize: 12 }} onClick={save}>
+          <button className="primary" style={{ width: "auto", padding: "6px 10px", fontSize: "var(--fs-label)" }} onClick={save}>
             Save
           </button>
-          <button className="ghost" style={{ width: "auto", padding: "6px 8px", fontSize: 12 }} onClick={() => setSaving(false)}>
+          <button className="ghost" style={{ width: "auto", padding: "6px 8px", fontSize: "var(--fs-label)" }} onClick={() => setSaving(false)}>
             ✕
           </button>
         </div>
@@ -118,20 +118,20 @@ export const ProfileManager: React.FC<{ onLoad?: () => void }> = ({ onLoad }) =>
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
           <button
             className="ghost"
-            style={{ fontSize: 12, padding: "4px 10px", width: "auto" }}
+            style={{ fontSize: "var(--fs-label)", padding: "4px 10px", width: "auto" }}
             onClick={() => { setSaveName(birth.label || ""); setSaving(true); }}
           >
             ↑ Save current chart
           </button>
           <button
             className="ghost"
-            style={{ fontSize: 12, padding: "4px 10px", width: "auto" }}
+            style={{ fontSize: "var(--fs-label)", padding: "4px 10px", width: "auto" }}
             title="Share this chart as a self-contained link (no data leaves the link)"
             onClick={share}
           >
             ⇪ Share
           </button>
-          {shareMsg && <span className="muted" style={{ fontSize: 11 }}>{shareMsg}</span>}
+          {shareMsg && <span className="muted" style={{ fontSize: "var(--fs-label)" }}>{shareMsg}</span>}
         </div>
       )}
 
@@ -153,7 +153,7 @@ export const ProfileManager: React.FC<{ onLoad?: () => void }> = ({ onLoad }) =>
                   }}
                   onBlur={() => commitEdit(p.id)}
                   onClick={(e) => e.stopPropagation()}
-                  style={{ flex: 1, fontSize: 12 }}
+                  style={{ flex: 1, fontSize: "var(--fs-label)" }}
                 />
               ) : (
                 <div className="profile-item-name"
@@ -174,7 +174,7 @@ export const ProfileManager: React.FC<{ onLoad?: () => void }> = ({ onLoad }) =>
       )}
 
       {profiles.length === 0 && !saving && (
-        <p className="muted" style={{ fontSize: 12, marginTop: 6 }}>
+        <p className="muted" style={{ fontSize: "var(--fs-label)", marginTop: 6 }}>
           No saved charts yet. Cast a chart and save it here.
         </p>
       )}

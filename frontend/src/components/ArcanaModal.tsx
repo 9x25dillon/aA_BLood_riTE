@@ -707,7 +707,7 @@ export const ArcanaModal: React.FC<{
     <div className="arcana-modal">
         <div className="arcana-header">
           <div>
-            <h2 className="arcana-title">✶ Astra Arcana</h2>
+            <h2 className="arcana-title">✶ The Cards</h2>
             <p className="arcana-sub">
               Your chart is the geometry of arrival. The cards are mirrors for translating
               it into action, beauty, and self-knowledge.
@@ -868,9 +868,9 @@ export const ArcanaModal: React.FC<{
                         />
                         <p className="arc-drawn-meaning">{c.meaning}</p>
                         {c.weight_sources.length > 0 && (
-                          <div className="arc-why" style={{ marginTop: 6, fontSize: "0.72rem", opacity: 0.78 }}
+                          <div className="arc-why" style={{ marginTop: 6, fontSize: "var(--fs-label)", opacity: 0.78 }}
                                title="Why this card was likely — from the actual draw weights">
-                            <div style={{ textTransform: "uppercase", letterSpacing: "0.08em", fontSize: "0.6rem", opacity: 0.7 }}>why this card</div>
+                            <div style={{ textTransform: "uppercase", letterSpacing: "0.08em", fontSize: "var(--fs-label)", opacity: 0.7 }}>why this card</div>
                             <ul style={{ margin: "2px 0 0", paddingLeft: 14 }}>
                               {c.weight_sources.map((w, i) => (
                                 <li key={i}>{w.label}{w.weight ? ` (+${w.weight.toFixed(2)})` : ""}</li>
@@ -921,7 +921,7 @@ export const ArcanaModal: React.FC<{
                     <button className={`arc-draw-btn ${oracleLoading ? "is-live" : ""}`} onClick={loadOracleReport} disabled={oracleLoading}>
                       {oracleLoading ? "Consulting the Oracle… (this can take a minute)" : "✧ Generate Oracle Report"}
                     </button>
-                    <span style={{ opacity: 0.7, fontSize: "0.78rem" }}>
+                    <span style={{ opacity: 0.7, fontSize: "var(--fs-label)" }}>
                       The observatory's deepest reading: a long-form synthesis
                       of your signature, spread, and learning path. Uses
                       the spread, lineage, and question above.
@@ -957,13 +957,13 @@ export const ArcanaModal: React.FC<{
                     {/* Provenance, because a reading that reappears without
                         explanation is unsettling — and because "where did this come from?" must have a visible answer. */}
                     {restoredAt && (
-                      <p className="muted" style={{ fontSize: "0.74rem", margin: "4px 0 0" }}>
+                      <p className="muted" style={{ fontSize: "var(--fs-label)", margin: "4px 0 0" }}>
                         ✦ Restored from your saved readings — this session was kept on{" "}
                         {new Date(restoredAt).toLocaleString()}.
                       </p>
                     )}
 
-                    <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", margin: "6px 0 10px", fontSize: "0.75rem", opacity: 0.8 }}>
+                    <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", margin: "6px 0 10px", fontSize: "var(--fs-label)", opacity: 0.8 }}>
                       <span>
                         seed&nbsp;
                         <code style={{ userSelect: "all", wordBreak: "break-all" }}>{oracle.seed}</code>
@@ -993,7 +993,7 @@ export const ArcanaModal: React.FC<{
                     <div className="arc-personal" style={{ marginTop: 14, paddingTop: 12, borderTop: "1px dashed rgba(255,255,255,0.18)" }}>
                       {!personal && (
                         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                          <span style={{ opacity: 0.7, fontSize: "0.78rem" }}>
+                          <span style={{ opacity: 0.7, fontSize: "var(--fs-label)" }}>
                             <b>Personal Report</b>: this session expanded into a full report
                             (natal deep-dive, tarot layout, career and relationship notes,
                             practices, appendix) that you can save as a PDF.
@@ -1026,13 +1026,13 @@ export const ArcanaModal: React.FC<{
                               </span>
                             )}
                           </div>
-                          <p style={{ fontSize: "0.75rem", opacity: 0.75, margin: "4px 0 8px" }}>
+                          <p style={{ fontSize: "var(--fs-label)", opacity: 0.75, margin: "4px 0 8px" }}>
                             Compiled from your Oracle session of {personal.oracle_date} · seed{" "}
                             <code style={{ userSelect: "all" }}>{personal.short_seed || personal.seed.slice(0, 12)}</code>
                           </p>
 
                           {/* Top-level part preview — the full render is the PDF pipeline's job. */}
-                          <div style={{ maxHeight: 320, overflowY: "auto", fontSize: "0.82rem" }}>
+                          <div style={{ maxHeight: 320, overflowY: "auto", fontSize: "var(--fs-ui)" }}>
                             {personal.report_markdown.split(/\n(?=# )/g).map((part, i) => {
                               const nl = part.indexOf("\n");
                               const title = part.startsWith("# ") ? part.slice(2, nl === -1 ? undefined : nl) : "Preamble";
@@ -1083,7 +1083,7 @@ export const ArcanaModal: React.FC<{
             <div className="arc-transit">
               {forecast && forecast.cards.length > 0 && (
                 <div className="arc-cal-export" style={{ display: "flex", gap: 8, marginBottom: 10, alignItems: "center" }}>
-                  <span style={{ opacity: 0.75, fontSize: "0.8rem" }}>Export to calendar (.ics):</span>
+                  <span style={{ opacity: 0.75, fontSize: "var(--fs-label)" }}>Export to calendar (.ics):</span>
                   <button className="ghost" onClick={() => exportCalendar("ritual")}>✦ Rituals</button>
                   <button className="ghost" onClick={() => exportCalendar("journal")}>✎ Journal prompts</button>
                 </div>
@@ -1163,7 +1163,7 @@ export const ArcanaModal: React.FC<{
                   {/* ── The Course — Fable-written curriculum over this path ── */}
                   <hr style={{ opacity: 0.2, margin: "14px 0" }} />
                   <div className="arc-course">
-                    <div style={{ opacity: 0.7, fontSize: "0.8rem", marginBottom: 6 }}>
+                    <div style={{ opacity: 0.7, fontSize: "var(--fs-label)", marginBottom: 6 }}>
                       The Course — your path, taught. Claude Fable 5 writes a personal
                       curriculum over these steps (works offline as a
                       deterministic study guide).
@@ -1214,7 +1214,7 @@ export const ArcanaModal: React.FC<{
                   </div>
 
                   <hr style={{ opacity: 0.2, margin: "14px 0" }} />
-                  <div style={{ opacity: 0.7, fontSize: "0.8rem", marginBottom: 6 }}>Archetype reference</div>
+                  <div style={{ opacity: 0.7, fontSize: "var(--fs-label)", marginBottom: 6 }}>Archetype reference</div>
                 </div>
               )}
               {CLASSROOM.map((l) => (
@@ -1254,7 +1254,7 @@ export const ArcanaModal: React.FC<{
 
               {/* ── Deck-art prompts (Phase 4) — deterministic, prompt-only ── */}
               <hr style={{ opacity: 0.2, margin: "16px 0" }} />
-              <div style={{ opacity: 0.7, fontSize: "0.8rem", marginBottom: 6 }}>
+              <div style={{ opacity: 0.7, fontSize: "var(--fs-label)", marginBottom: 6 }}>
                 Deck-art prompts — art-direction briefs from your chart, for the image tool of your choice
               </div>
               <div className="arc-draw-controls">
@@ -1287,7 +1287,7 @@ export const ArcanaModal: React.FC<{
               </div>
               {deckArt && (
                 <div className="arc-deck-art">
-                  <div style={{ opacity: 0.75, fontSize: "0.8rem", margin: "8px 0" }}>
+                  <div style={{ opacity: 0.75, fontSize: "var(--fs-label)", margin: "8px 0" }}>
                     {deckArt.lineage} · {deckArt.prompts.length} prompt{deckArt.prompts.length === 1 ? "" : "s"}
                   </div>
                   {deckArt.prompts.map((p) => (
@@ -1307,7 +1307,7 @@ export const ArcanaModal: React.FC<{
                       {p.natal_context && (
                         <p className="arc-drawn-act" style={{ margin: "4px 0 0" }}>✦ {p.natal_context}</p>
                       )}
-                      <p style={{ opacity: 0.6, fontSize: "0.72rem", margin: "4px 0 0" }}>
+                      <p style={{ opacity: 0.6, fontSize: "var(--fs-label)", margin: "4px 0 0" }}>
                         avoid: {p.negative_prompt}
                       </p>
                       {plates[p.card.id] && (
@@ -1319,7 +1319,7 @@ export const ArcanaModal: React.FC<{
                                      border: "1px solid var(--amethyst, #7a5cc4)" }}
                           />
                           <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 4 }}>
-                            <span style={{ opacity: 0.6, fontSize: "0.72rem" }}>
+                            <span style={{ opacity: 0.6, fontSize: "var(--fs-label)" }}>
                               {plates[p.card.id].model} · {plates[p.card.id].size} · {plates[p.card.id].quality}
                             </span>
                             <button className="ghost arc-copy" onClick={() => downloadPlate(plates[p.card.id])}>

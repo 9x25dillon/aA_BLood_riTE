@@ -1,4 +1,5 @@
 // ManifestationAvatar.tsx — procedural SVG avatar built from chart data.
+import { aspectInk } from "../lib/astro";
 import React, { useMemo } from "react";
 import type { ChartResponse } from "../types";
 import type { SoulProfile } from "../lib/archetypes";
@@ -98,7 +99,7 @@ export const ManifestationAvatar: React.FC<Props> = ({ chart, profile, size = SI
           if (!p1 || !p2) return null;
           const [x1, y1] = xy(PLANET_R, lonAngle(p1.longitude));
           const [x2, y2] = xy(PLANET_R, lonAngle(p2.longitude));
-          return { x1, y1, x2, y2, color: a.color, key: `${a.p1}-${a.p2}-${a.type}` };
+          return { x1, y1, x2, y2, color: aspectInk(a.color), key: `${a.p1}-${a.p2}-${a.type}` };
         })
         .filter(Boolean),
     [chart, visiblePlanets]
@@ -171,7 +172,7 @@ export const ManifestationAvatar: React.FC<Props> = ({ chart, profile, size = SI
       {webLines.map((l) => l && (
         <line key={l.key}
           x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2}
-          stroke={l.color} strokeWidth="0.7" opacity="0.25"
+          stroke={aspectInk(l.color)} strokeWidth="0.7" opacity="0.25"
         />
       ))}
 
@@ -201,7 +202,7 @@ export const ManifestationAvatar: React.FC<Props> = ({ chart, profile, size = SI
 
       {/* Inner sanctum */}
       <circle cx={CX} cy={CY} r={INNER_R + 6} fill={`url(#${id}-core)`} />
-      <circle cx={CX} cy={CY} r={INNER_R + 2} fill="rgba(11,11,15,0.75)" />
+      <circle cx={CX} cy={CY} r={INNER_R + 2} fill="rgba(var(--night-rgb), 0.75)" />
       <circle cx={CX} cy={CY} r={INNER_R} fill="none"
         stroke={c1} strokeWidth="1" opacity="0.55"
         filter={`url(#${id}-glow)`}

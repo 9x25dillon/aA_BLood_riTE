@@ -124,7 +124,7 @@ export const WorldMap: React.FC<Props> = ({ lat, lng, onPick, height = 180 }) =>
         )}
       </svg>
       {failed && (
-        <p style={{ fontSize: 10, color: "var(--danger)", margin: "2px 6px 0" }}>
+        <p style={{ fontSize: "var(--fs-label)", color: "var(--danger)", margin: "2px 6px 0" }}>
           Map outline unavailable — coordinates and search still work.
         </p>
       )}

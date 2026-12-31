@@ -112,8 +112,8 @@ export function chromaticSplit(beatHz: number): number {
  *  are what a real chromatic aberration leaves at an edge, and because they sit
  *  either side of the parchment gold this app is otherwise built from — the
  *  chart's own data stays gold and legible between them. */
-export const CHANNEL_A = "#4fe3f0";
-export const CHANNEL_B = "#ff5ad0";
+export const CHANNEL_A = "#a9a4ff";
+export const CHANNEL_B = "#ff6b80";
 
 /**
  * The three passes a split glyph is drawn in: two offset channels, then the

@@ -19,7 +19,7 @@ export const Starfield: React.FC = () => {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let rafId = 0;
+    let timer = 0;
     let stars: Star[] = [];
 
     const seed = (w: number, h: number) => {
@@ -60,14 +60,14 @@ export const Starfield: React.FC = () => {
         // Core star dot
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(228,215,185,${op.toFixed(3)})`;
+        ctx.fillStyle = `rgba(222,214,240,${op.toFixed(3)})`;
         ctx.fill();
 
         // Soft halo for bright stars only
         if (s.r >= 1.5) {
           const grad = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 6);
-          grad.addColorStop(0, `rgba(201,180,140,${(op * 0.3).toFixed(3)})`);
-          grad.addColorStop(1, "rgba(201,180,140,0)");
+          grad.addColorStop(0, `rgba(169,164,255,${(op * 0.3).toFixed(3)})`);
+          grad.addColorStop(1, "rgba(169,164,255,0)");
           ctx.beginPath();
           ctx.arc(s.x, s.y, s.r * 6, 0, Math.PI * 2);
           ctx.fillStyle = grad;
@@ -75,14 +75,16 @@ export const Starfield: React.FC = () => {
         }
       }
 
-      t += 0.013;
-      if (!motion.matches && !document.hidden) rafId = requestAnimationFrame(draw);
+      // Twelve frames a second is plenty for a twinkle. At sixty, this full-screen
+      // canvas alone doubled the app's idle CPU use on a phone.
+      t += 0.065;
+      if (!motion.matches && !document.hidden) timer = window.setTimeout(draw, 83);
     };
 
     // Canvas motion must honor the same preference as CSS, including changes
     // made while the app is open. Hidden documents do no decorative work.
     const restart = () => {
-      cancelAnimationFrame(rafId);
+      window.clearTimeout(timer);
       if (!document.hidden) draw();
     };
 
@@ -92,7 +94,7 @@ export const Starfield: React.FC = () => {
     document.addEventListener("visibilitychange", restart);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      window.clearTimeout(timer);
       window.removeEventListener("resize", resize);
       motion.removeEventListener("change", restart);
       document.removeEventListener("visibilitychange", restart);

@@ -79,9 +79,9 @@ export const InstallPrompt: React.FC = () => {
   if (dismissed) return null;
   if (deferred) {
     return (
-      <div className="install-prompt" role="dialog" aria-label="Install Astra">
+      <div className="install-prompt" role="dialog" aria-label="Install Blood Rite">
         <span className="install-glyph" aria-hidden>☤</span>
-        <span className="install-copy">Install Astra for offline access on your home screen.</span>
+        <span className="install-copy">Install Blood Rite for offline access on your home screen.</span>
         <button className="install-btn" onClick={install}>Install</button>
         <button className="install-x" onClick={dismiss} aria-label="Dismiss">×</button>
       </div>
@@ -89,10 +89,10 @@ export const InstallPrompt: React.FC = () => {
   }
   if (showIosHint) {
     return (
-      <div className="install-prompt" role="dialog" aria-label="Add Astra to Home Screen">
+      <div className="install-prompt" role="dialog" aria-label="Add Blood Rite to Home Screen">
         <span className="install-glyph" aria-hidden>☤</span>
         <span className="install-copy">
-          Add Astra to your Home Screen: tap <b>Share</b> <span aria-hidden>⬆</span> then
+          Add Blood Rite to your Home Screen: tap <b>Share</b> <span aria-hidden>⬆</span> then
           {" "}<b>Add to Home Screen</b>.
         </span>
         <button className="install-x" onClick={dismiss} aria-label="Dismiss">×</button>
