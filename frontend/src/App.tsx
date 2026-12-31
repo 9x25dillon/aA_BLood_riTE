@@ -311,8 +311,14 @@ export const App: React.FC = () => {
         className="primary ask-jump"
         onClick={() => {
           const box = document.getElementById("margin-ask");
-          box?.scrollIntoView({ block: "center" });
-          box?.focus({ preventScroll: true });
+          if (!box) return;
+          const center = () => box.scrollIntoView({ block: "center" });
+          center();
+          box.focus({ preventScroll: true });
+          // The phone keyboard shrinks the screen a moment later, which would
+          // leave the box underneath it. Center again while it slides in.
+          window.addEventListener("resize", center);
+          window.setTimeout(() => window.removeEventListener("resize", center), 1500);
         }}
       >
         ✦ Ask

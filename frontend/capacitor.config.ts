@@ -33,7 +33,9 @@ const config: CapacitorConfig = {
     // It is also what keeps reader-mode honest — a shell that could fetch a
     // remote bundle could be given a purchase UI after review, so the absence
     // of that capability is the actual guarantee, not a promise in a README.
-    webContentsDebuggingEnabled: false,
+    //
+    // Off unless asked for. `make apk` asks, because it only makes debug builds.
+    webContentsDebuggingEnabled: process.env.ASTRA_WEBVIEW_DEBUG === "1",
   },
 
   server: {

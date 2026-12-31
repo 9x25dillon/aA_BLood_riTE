@@ -15,6 +15,7 @@
 // the report can inject markup into the print document.
 
 import { buildChaosData, chaosToSVGPath } from "./sigil";
+import { printHtml } from "./device";
 import { PLANET_METAL, MODALITY_PRINCIPLE } from "./alchemy";
 
 const CSS = `
@@ -525,12 +526,5 @@ export function reportToPrintHtml(markdown: string, opts: PrintOptions = {}): st
 /** Open the styled document in a new window and invoke the print dialog.
  *  Returns false when the popup was blocked (caller shows a hint). */
 export function printReport(markdown: string, opts: PrintOptions = {}): boolean {
-  const w = window.open("", "_blank");
-  if (!w) return false;
-  w.document.write(reportToPrintHtml(markdown, opts));
-  w.document.close();
-  w.focus();
-  // Give the new document a tick to layout before the dialog opens.
-  w.setTimeout(() => w.print(), 250);
-  return true;
+  return printHtml(reportToPrintHtml(markdown, opts), opts.title ?? "Astra Arcana report");
 }

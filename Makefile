@@ -109,11 +109,12 @@ apk: $(FRONT) $(CORE) ## Debug APK: make apk API_BASE=https://host/api/v1
 	@[ -n "$(API_BASE)" ] || { echo "Set API_BASE to a backend the phone can reach, e.g. make apk API_BASE=https://host/api/v1"; exit 1; }
 	@"$(JDK21)/bin/java" -version 2>&1 | grep -q 'version "21' || { echo "JDK 21 not found. Run: make apk JDK21=/path/to/jdk21"; exit 1; }
 	@[ -d "$(ANDROID_SDK)/platforms/android-36" ] || { echo "Android SDK 36 not found in $(ANDROID_SDK). Set ANDROID_SDK."; exit 1; }
-	cd frontend && VITE_READER_MODE=1 VITE_API_BASE="$(API_BASE)" npm run build && npx cap sync android
+	cd frontend && VITE_READER_MODE=1 VITE_API_BASE="$(API_BASE)" npm run build && ASTRA_WEBVIEW_DEBUG=1 npx cap sync android
 	cd frontend/android && JAVA_HOME="$(JDK21)" ANDROID_HOME="$(ANDROID_SDK)" sh ./gradlew --no-daemon assembleDebug
 	@ls -lh frontend/android/app/build/outputs/apk/debug/*.apk
 
 # Not part of `test` or `build`: Blood is pre-alpha and the app does not use it.
+blood: export PATH := $(PATH):$(HOME)/.blood/bin
 blood: ## Test the Blood tarot prototype (needs Blood 0.0.28)
 	@command -v blood >/dev/null || { echo "Blood is not installed. This prototype needs version $(BLOOD_VERSION)."; exit 1; }
 	@blood --version 2>&1 | grep -qF "$(BLOOD_VERSION)" || { echo "Need Blood $(BLOOD_VERSION), found: $$(blood --version 2>&1 | head -1)"; exit 1; }

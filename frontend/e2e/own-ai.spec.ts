@@ -18,4 +18,8 @@ test("on a phone, Ask jumps to the question box", async ({ page, isMobile }) => 
   await page.getByRole("button", { name: "✦ Ask", exact: true }).click();
   await expect(page.locator("#margin-ask")).toBeFocused();
   await expect(page.locator("#margin-ask")).toBeInViewport();
+  // The on-screen keyboard shrinks the view after the tap.
+  const { width, height } = page.viewportSize()!;
+  await page.setViewportSize({ width, height: Math.round(height * 0.45) });
+  await expect(page.locator("#margin-ask")).toBeInViewport({ ratio: 1 });
 });

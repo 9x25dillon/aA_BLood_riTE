@@ -10,6 +10,7 @@
 // window needs no network. Mirrors printReport's window.open→write→print path.
 
 import type { GalleryItem } from "./bookshelf";
+import { printHtml } from "./device";
 
 // Standard tarot card trim (a hair larger than poker) — 2.75in × 4.75in.
 const CARD_W = "2.75in";
@@ -76,11 +77,7 @@ function deckToHtml(plates: GalleryItem[]): string {
 export function pressDeck(plates: GalleryItem[]): number {
   const cards = plates.filter((p) => p.kind === "plate" && p.data);
   if (!cards.length) return 0;
-  const w = window.open("", "_blank");
-  if (!w) return cards.length; // popup blocked — caller surfaces it
-  w.document.write(deckToHtml(cards));
-  w.document.close();
-  w.setTimeout(() => w.print(), 300);
+  printHtml(deckToHtml(cards), "Astra deck proof sheet");
   return cards.length;
 }
 
