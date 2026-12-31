@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Astra</string>
-    <string name="title_activity_main">Astra</string>
+    <string name="app_name">Blood Rite</string>
+    <string name="title_activity_main">Blood Rite</string>
     <string name="package_name">com.astraarcana.observatory</string>
     <string name="custom_url_scheme">com.astraarcana.observatory</string>
     <string name="widget_description">Your chart wheel, with the day\'s card beneath it.</string>

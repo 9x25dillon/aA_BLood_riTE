@@ -39,7 +39,7 @@ const LifePathSection: React.FC<{ profile: SoulProfile | null }> = ({ profile })
           <div className="lp-tagline">"{data.tagline}"</div>
           <div className="lp-keywords">
             {data.keywords.map((k) => (
-              <span key={k} className="chip" style={{ fontSize: 11 }}>{k}</span>
+              <span key={k} className="chip" style={{ fontSize: "var(--fs-label)" }}>{k}</span>
             ))}
           </div>
         </div>
@@ -68,7 +68,7 @@ const LifePathSection: React.FC<{ profile: SoulProfile | null }> = ({ profile })
         <div className="soul-section" style={{ marginTop: 16 }}>
           <h3 className="soul-section-label">Resonance · Numerology × Astrology</h3>
           <div className="lp-resonance" style={{ borderColor: `${c1}44` }}>
-            <span style={{ color: c1, fontSize: 11, display: "block", marginBottom: 6, letterSpacing: "0.06em" }}>
+            <span style={{ color: c1, fontSize: "var(--fs-label)", display: "block", marginBottom: 6, letterSpacing: "0.06em" }}>
               LIFE PATH {lpNum} × {profile?.archetype?.toUpperCase()}
             </span>
             {resonance}
@@ -76,7 +76,7 @@ const LifePathSection: React.FC<{ profile: SoulProfile | null }> = ({ profile })
         </div>
       )}
 
-      <p className="muted" style={{ fontSize: 11, marginTop: 14 }}>
+      <p className="muted" style={{ fontSize: "var(--fs-label)", marginTop: 14 }}>
         Computed from {birth.day}/{birth.month}/{birth.year} · Pythagorean reduction
         {(lpNum === 11 || lpNum === 22 || lpNum === 33) ? " · Master Number preserved" : ""}
       </p>
@@ -183,7 +183,7 @@ const SigilSection: React.FC<{ profile: SoulProfile | null }> = ({ profile }) =>
       {/* Chaos options */}
       {method === "chaos" && chaosData && (
         <div style={{ display: "flex", gap: 14, marginBottom: 10 }}>
-          <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--ink)", cursor: "pointer" }}>
+          <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "var(--fs-label)", color: "var(--ink)", cursor: "pointer" }}>
             <input type="checkbox" checked={showLetters} onChange={(e) => setShowLetters(e.target.checked)} />
             show letters
           </label>
@@ -191,7 +191,7 @@ const SigilSection: React.FC<{ profile: SoulProfile | null }> = ({ profile }) =>
       )}
       {method === "kamea" && kameaData && (
         <div style={{ display: "flex", gap: 14, marginBottom: 10 }}>
-          <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--ink)", cursor: "pointer" }}>
+          <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "var(--fs-label)", color: "var(--ink)", cursor: "pointer" }}>
             <input type="checkbox" checked={showGrid} onChange={(e) => setShowGrid(e.target.checked)} />
             show grid
           </label>
@@ -245,23 +245,23 @@ const SigilSection: React.FC<{ profile: SoulProfile | null }> = ({ profile }) =>
 
       {text.trim().length >= 2 && (
         <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-          <button className="ghost" onClick={downloadSVG} style={{ fontSize: 12, padding: "5px 12px", width: "auto" }}>
+          <button className="ghost" onClick={downloadSVG} style={{ fontSize: "var(--fs-label)", padding: "5px 12px", width: "auto" }}>
             ↓ Download SVG
           </button>
           {method === "kamea" && kameaData && (
-            <span className="muted" style={{ fontSize: 11, alignSelf: "center" }}>
+            <span className="muted" style={{ fontSize: "var(--fs-label)", alignSelf: "center" }}>
               {square?.planet} square · {kameaData.sequence.length} nodes
             </span>
           )}
           {method === "chaos" && chaosData && (
-            <span className="muted" style={{ fontSize: 11, alignSelf: "center" }}>
+            <span className="muted" style={{ fontSize: "var(--fs-label)", alignSelf: "center" }}>
               {chaosData.letters.length} letters · {chaosData.sequence.length} nodes
             </span>
           )}
         </div>
       )}
 
-      <p className="muted" style={{ fontSize: 11, marginTop: 8 }}>
+      <p className="muted" style={{ fontSize: "var(--fs-label)", marginTop: 8 }}>
         {method === "chaos"
           ? "Chaos method: vowels removed, unique consonants arranged in a circle, connected in the order they appear in your intention."
           : `Kamea method: each letter maps to a number (A=1…Z=26) reduced to the ${square?.planet} square range, then traced as a path through the ${square?.size}×${square?.size} magic square (sum=${square?.sum}).`}
@@ -293,7 +293,7 @@ const ChaosLayer: React.FC<{ data: ChaosData; color: string; showLetters: boolea
         const [x, y] = ptXY(i);
         return (
           <g key={l} className="sigil-letter-in" style={{ animationDelay: `${i * 0.04}s` }}>
-            <circle cx={x} cy={y} r={11} fill="rgba(11,11,15,0.8)" stroke={color} strokeWidth="0.4" opacity="0.3" />
+            <circle cx={x} cy={y} r={11} fill="rgba(var(--night-rgb), 0.8)" stroke={color} strokeWidth="0.4" opacity="0.3" />
             <text x={x} y={y + 5} textAnchor="middle" fontSize="11"
               fill={color} opacity="0.45" fontFamily="EB Garamond, serif">{l}</text>
           </g>

@@ -141,8 +141,8 @@ export const ChartHologram: React.FC<Props> = ({
 
     // 1 · the surface itself, on sign cusps — the ground the rest sits on
     for (let g = 0; g < 360; g += 30) {
-      stroke(circle(torusTheta(g, ascendant), "theta", 40), "#8bc5ad", 0.7, 0.20);
-      stroke(circle(g, "phi", 40), "#8bc5ad", 0.7, 0.13);
+      stroke(circle(torusTheta(g, ascendant), "theta", 40), "#6f68c9", 0.7, 0.20);
+      stroke(circle(g, "phi", 40), "#6f68c9", 0.7, 0.13);
     }
 
     // 2 · the aspect circles — the diagonals whose shadows are the wheel's
@@ -155,7 +155,7 @@ export const ChartHologram: React.FC<Props> = ({
           const a = (i / 96) * 360;
           pts.push([a, a - t]);
         }
-        stroke(pts, "#c9a84c", 0.8, 0.26);
+        stroke(pts, "#d2ab62", 0.8, 0.26);
       }
     }
 
@@ -173,7 +173,7 @@ export const ChartHologram: React.FC<Props> = ({
     // degree — it is the whole alignment argument, and the thing a reader can
     // check against the wheel above it. A parallel is the same fact on the axis
     // this chart does not have, so it stays as depth rather than as a claim.
-    for (const l of natalLines(positions, () => "#e0c578", false)) {
+    for (const l of natalLines(positions, () => "#e6cb95", false)) {
       const isFocus = !!focusId && l.label.startsWith(focusId);
       const meridian = l.axis === "theta";
       const base = meridian ? 0.66 : 0.14;
@@ -186,7 +186,7 @@ export const ChartHologram: React.FC<Props> = ({
         stroke(pts, CHANNEL_A, width, alpha * 0.5, -d, -d * 0.4);
         stroke(pts, CHANNEL_B, width, alpha * 0.5, d, d * 0.4);
       }
-      stroke(pts, isFocus ? "#f2dca0" : "#e0c578", width, alpha);
+      stroke(pts, isFocus ? "#f7e6bf" : "#e6cb95", width, alpha);
     }
 
     ctx.globalAlpha = 1;

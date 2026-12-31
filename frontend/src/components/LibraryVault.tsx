@@ -20,7 +20,7 @@ export const LibraryVault: React.FC = () => {
       <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
         <button
           className="ghost vault-export"
-          style={{ width: "auto", fontSize: 12, padding: "4px 12px" }}
+          style={{ width: "auto", fontSize: "var(--fs-label)", padding: "4px 12px" }}
           title="Download ALL local observatory data as one file"
           onClick={async () => {
             const n = await downloadVault();
@@ -32,7 +32,7 @@ export const LibraryVault: React.FC = () => {
         </button>
         <button
           className="ghost vault-import"
-          style={{ width: "auto", fontSize: 12, padding: "4px 12px" }}
+          style={{ width: "auto", fontSize: "var(--fs-label)", padding: "4px 12px" }}
           title="Restore a previously exported vault file (overwrites matching local data, then reloads)"
           onClick={() => fileRef.current?.click()}
         >
@@ -58,7 +58,7 @@ export const LibraryVault: React.FC = () => {
             }
           }}
         />
-        {msg && <span className="muted" style={{ fontSize: 11 }}>{msg}</span>}
+        {msg && <span className="muted" style={{ fontSize: "var(--fs-label)" }}>{msg}</span>}
       </div>
 
 

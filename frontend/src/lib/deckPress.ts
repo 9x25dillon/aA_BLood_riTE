@@ -41,7 +41,7 @@ function deckToHtml(plates: GalleryItem[]): string {
     )
     .join("");
   return `<!doctype html><html><head><meta charset="utf-8" />
-  <title>Astra — The Deck</title>
+  <title>Blood Rite: The Deck</title>
   <style>
     @page { size: 8.5in 11in; margin: 0.5in; }
     * { box-sizing: border-box; }
@@ -61,7 +61,7 @@ function deckToHtml(plates: GalleryItem[]): string {
   <body>
     <section class="cover">
       <h1>The Deck</h1>
-      <p>Astra — collected plates</p>
+      <p>Blood Rite, collected plates</p>
       <p>${plates.length} of 78 cards · pressed ${new Date().toISOString().slice(0, 10)}</p>
       <p style="margin-top:0.4in; font-size:10pt; color:#8a7d63">
         Save as PDF at 8.5×11in, margins default, background graphics ON.
@@ -77,7 +77,7 @@ function deckToHtml(plates: GalleryItem[]): string {
 export function pressDeck(plates: GalleryItem[]): number {
   const cards = plates.filter((p) => p.kind === "plate" && p.data);
   if (!cards.length) return 0;
-  printHtml(deckToHtml(cards), "Astra deck proof sheet");
+  printHtml(deckToHtml(cards), "Blood Rite deck proof sheet");
   return cards.length;
 }
 

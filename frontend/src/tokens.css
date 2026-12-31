@@ -1,0 +1,108 @@
+/* tokens.css: the one place Blood Rite's colors, type and spacing are set.
+ *
+ * Crimson acts (the main button on a screen), indigo rests (backgrounds and
+ * whatever is selected), brass draws fine lines and planet symbols.
+ * The names (--gold, --ion, ...) predate the redesign and are used in several
+ * hundred places; the comments say what each one means now. */
+:root {
+  color-scheme: dark;
+
+  /* Raw triples, for transparent tints: rgba(var(--brass-rgb), 0.3) */
+  --night-rgb: 12, 8, 20;
+  --panel-rgb: 23, 17, 43;
+  --indigo-rgb: 59, 47, 143;
+  --crimson-rgb: 163, 20, 47;
+  --brass-rgb: 210, 171, 98;
+  --peri-rgb: 169, 164, 255;
+  --rose-rgb: 255, 130, 146;
+  --bone-rgb: 241, 230, 216;
+
+  --crimson: #a3142f;
+  --crimson-hi: #bb1f3d;
+  --indigo: #3b2f8f;
+  --raised: #231a44;
+  --vellum: #ead9c2;
+  --vellum-hi: #f3e7d5;
+  --vellum-ink: #24121c;
+
+  --void: #0c0814;            /* night, the page */
+  --obsidian: #0f0a1b;        /* inputs and wells */
+  --obsidian-2: #17112b;      /* panels */
+  --obsidian-3: #231a44;      /* raised cards */
+  --gold: #d2ab62;            /* brass */
+  --gold-soft: #e6cb95;
+  --gold-bright: #f7e6bf;
+  --gold-deep: #9a7637;
+  --copper: #ff8292;          /* rose: crimson, but readable as text */
+  --parchment: #f1e6d8;       /* bone: body text */
+  --sepia: #dccfdd;           /* secondary text */
+  --ink: #b9aec4;             /* ash: muted text */
+  --rule: #4b3c7c;            /* panel lines */
+  --danger: #ff9d8c;
+  --harmonious: #a9a4ff;
+  --amethyst: #a9a4ff;        /* periwinkle: links and the esoteric surfaces */
+  --amethyst-soft: #cbc8ff;
+  --ion: #a9a4ff;             /* live computation */
+  --ion-soft: #6f68c9;
+  --glass-hi: rgba(27, 20, 52, 0.96);
+  --glass-lo: rgba(16, 11, 30, 0.96);
+  --scanline: linear-gradient(transparent, transparent);
+
+  /* Type. Sizes are rem so "Large text" can scale the whole app at once.
+     Nothing outside the chart itself is smaller than --fs-label (15px).
+     EB Garamond and Fell are served from /fonts with no network request. */
+  --serif: "EB Garamond", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  --display: "IM Fell Double Pica", "EB Garamond", "Palatino Linotype", Georgia, serif;
+  --blackletter: "Grenze Gotisch", "IM Fell Double Pica", Georgia, serif;
+  --mono: var(--serif);
+  --fs-label: 0.9375rem;
+  --fs-ui: 1.0625rem;
+  --fs-read: 1.1875rem;
+  --fs-sub: 1.4375rem;
+  --fs-title: 2rem;
+  --type-label: var(--fs-label);
+  --type-body: var(--fs-ui);
+  --type-heading: clamp(1.75rem, 3vw, 2.6rem);
+
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  --elevation-1: 0 10px 28px rgba(0, 0, 0, 0.4), inset 0 1px rgba(var(--brass-rgb), 0.14);
+  --elevation-2: 0 24px 80px rgba(0, 0, 0, 0.55), inset 0 1px rgba(var(--brass-rgb), 0.18);
+  --glow-gold: 0 0 24px rgba(var(--crimson-rgb), 0.28);
+  --glow-gold-strong: 0 0 40px rgba(var(--crimson-rgb), 0.4);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-orbit: cubic-bezier(.22, .61, .36, 1);
+}
+
+/* Settings > Large text. */
+:root[data-large-text] { font-size: 118.75%; }
+
+/* Reading pages: vellum with dark ink. The tokens are re-pointed for
+   everything inside, so a component needs no second set of rules. */
+.threshold, .arc-interp, .interp, .shelf-body {
+  --void: #fff8ec;
+  --obsidian: #f6ecdd;
+  --obsidian-2: #f3e7d5;
+  --obsidian-3: #f3e7d5;
+  --parchment: #24121c;
+  --sepia: #3d2231;
+  --ink: #5a3b4b;
+  --gold: #8a1028;
+  --gold-soft: #8a1028;
+  --gold-bright: #6d0b1f;
+  --copper: #8a1028;
+  --danger: #8a1028;
+  --amethyst: #3b2f8f;
+  --amethyst-soft: #3b2f8f;
+  --harmonious: #3b2f8f;
+  --ion: #3b2f8f;
+  --ion-soft: #6f68c9;
+  --rule: #bfa58b;
+}

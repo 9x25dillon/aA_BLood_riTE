@@ -251,7 +251,7 @@ export const CeremonyModal: React.FC<Props> = ({ onClose }) => {
                   the first of a doubled hour, moved a nonexistent one forward,
                   or fell back to local mean time — says so in plain words. */}
               {zone && (
-                <p className="dim" style={{ fontSize: 11, margin: "6px 0 0" }}>
+                <p className="dim" style={{ fontSize: "var(--fs-label)", margin: "6px 0 0" }}>
                   {resolution?.note
                     ? resolution.note
                     : `Resolved from ${zone} for ${draft.year} — historical rules included.`}
@@ -260,7 +260,7 @@ export const CeremonyModal: React.FC<Props> = ({ onClose }) => {
                       {" "}
                       <button
                         className="ghost"
-                        style={{ width: "auto", padding: "1px 7px", fontSize: 11 }}
+                        style={{ width: "auto", padding: "1px 7px", fontSize: "var(--fs-label)" }}
                         onClick={() => { setZone(null); set({ tz_offset: resolution.zoneAlternativeHours! }); }}
                       >
                         use {resolution.zoneAlternativeHours >= 0 ? "+" : ""}
@@ -341,14 +341,14 @@ export const CeremonyModal: React.FC<Props> = ({ onClose }) => {
               </div>
               <button
                 className="ghost"
-                style={{ fontSize: 12, padding: "4px 10px", width: "auto", marginTop: 4 }}
+                style={{ fontSize: "var(--fs-label)", padding: "4px 10px", width: "auto", marginTop: 4 }}
                 onClick={() => setShowMap((v) => !v)}
               >
                 {showMap ? "▲ hide map" : "⊕ pick on map"}
               </button>
               {showMap && (
                 <div style={{ marginTop: 10 }}>
-                  <React.Suspense fallback={<p className="dim" style={{ fontSize: 12 }}>summoning map…</p>}>
+                  <React.Suspense fallback={<p className="dim" style={{ fontSize: "var(--fs-label)" }}>summoning map…</p>}>
                     <LocationPicker
                       lat={draft.lat}
                       lng={draft.lng}

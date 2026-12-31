@@ -83,7 +83,7 @@ export async function shareBirth(birth: BirthInput): Promise<"shared" | "copied"
   const nav = navigator as Navigator & { share?: (d: ShareData) => Promise<void> };
   if (nav.share) {
     try {
-      await nav.share({ title: `Astra — ${label}`, text: "My natal chart in Astra", url });
+      await nav.share({ title: `Blood Rite: ${label}`, text: "My natal chart in Blood Rite", url });
       return "shared";
     } catch (e) {
       // AbortError = user closed the sheet; don't then silently copy behind them.

@@ -3,7 +3,7 @@
 // Turns the deluxe edition's PDF-ready markdown into a styled, paginated
 // document and opens the browser's print dialog ("Save as PDF"). Design tokens
 // are lifted from docs/design/Astro_Arcana_Report_Design_Mock.html (the visual
-// contract): Georgia serif, cream #F8F4E9, ink #1A0F33, amethyst #2C1654,
+// contract): Georgia serif, cream #F8F4E9, ink #24121c, amethyst #8a1028,
 // gold #C9A84C, Cinzel-style part headers, gold pull-quotes.
 //
 // Privacy invariant: the {{BIRTH_INFO}} placeholder is filled HERE, in the
@@ -22,29 +22,29 @@ const CSS = `
   @page { size: 8.5in 11in; margin: 0.6in 0.75in; }
   * { box-sizing: border-box; }
   body { font-family: Georgia, "EB Garamond", serif; line-height: 1.6;
-         color: #1A0F33; background: #F8F4E9; margin: 0 auto; max-width: 8.5in; }
+         color: #24121c; background: #F8F4E9; margin: 0 auto; max-width: 8.5in; }
   .page { page-break-after: always; padding: 0.4in; min-height: 9.5in; background: #FAF6EE; }
   .page:last-child { page-break-after: auto; }
   .cover { display: flex; flex-direction: column; align-items: center; justify-content: center;
            text-align: center; color: #F8F4E9;
-           background: linear-gradient(180deg, #0D0620 0%, #1A0F33 55%, #2C1654 100%); }
+           background: linear-gradient(180deg, #0c0814 0%, #24121c 55%, #8a1028 100%); }
   .cover h2, .cover h3 { color: #F8F4E9; border: none; }
   .cover .meta { color: #C9A84C; font-style: italic; margin: 0.35rem 0; }
   .cover-art { width: 100%; max-width: 5.4in; margin: 0 auto 0.5rem; display: block; }
   h1 { font-family: "Cinzel", Georgia, serif; font-size: 2rem; letter-spacing: 2px;
-       color: #2C1654; margin: 0.3rem 0 0.8rem; }
+       color: #8a1028; margin: 0.3rem 0 0.8rem; }
   .page h1::after { content: "✦ ✧ ✦"; display: block; text-align: center;
        color: #C9A84C; font-size: 0.72rem; letter-spacing: 9px; margin-top: 0.25rem; }
   .cover h1 { color: #F8F4E9; font-size: 2.4rem; }
-  h2 { font-family: "Cinzel", Georgia, serif; font-size: 1.25rem; color: #2C1654;
+  h2 { font-family: "Cinzel", Georgia, serif; font-size: 1.25rem; color: #8a1028;
        border-bottom: 1px solid #C9A84C; padding-bottom: 0.2rem; margin-top: 1.2rem; }
-  h3 { font-size: 1.02rem; color: #2C1654; margin: 0.9rem 0 0.3rem; }
+  h3 { font-size: 1.02rem; color: #8a1028; margin: 0.9rem 0 0.3rem; }
   blockquote { font-style: italic; border-left: 3px solid #C9A84C; padding-left: 0.8rem;
-               margin: 0.8rem 0; color: #2C1654; }
+               margin: 0.8rem 0; color: #8a1028; }
   ul { margin: 0.4rem 0 0.8rem; padding-left: 1.3rem; }
   li { margin: 0.15rem 0; }
   p { margin: 0.5rem 0; }
-  b { color: #2C1654; }
+  b { color: #8a1028; }
   .sigil-slot { width: 340px; height: 340px; margin: 1.2rem auto; border: 1px solid #C9A84C;
                 border-radius: 50%; display: flex; align-items: center; justify-content: center; }
   .sigil-slot svg { width: 92%; height: 92%; }
@@ -63,15 +63,15 @@ const CSS = `
                 line-height: 1.35; break-inside: avoid;
                 box-shadow: inset 0 0 0 3px #FAF6EE, inset 0 0 0 4px rgba(201,168,76,0.45); }
   .tarot-card .plate-glyph { font-family: "Cinzel", Georgia, serif; font-size: 1.35rem;
-                             color: #2C1654; line-height: 1.2; min-height: 1.7rem; }
+                             color: #8a1028; line-height: 1.2; min-height: 1.7rem; }
   .tarot-card .plate-glyph.rev { display: inline-block; transform: rotate(180deg); }
   .tarot-card .pos { font-family: "Cinzel", Georgia, serif; font-size: 0.64rem;
-                     letter-spacing: 1.6px; text-transform: uppercase; color: #2C1654;
+                     letter-spacing: 1.6px; text-transform: uppercase; color: #8a1028;
                      margin-top: 0.25rem; }
   .tarot-card .label { font-size: 0.68rem; color: #4A5A4A; font-style: italic; margin-top: 0.1rem; }
   .tarot-card .label .rev-tag { color: #7A2F2F; }
   .tarot-card .echo { font-size: 0.62rem; color: #6B5B2E; margin-top: 0.28rem; }
-  .tarot-card .kw { font-size: 0.6rem; letter-spacing: 0.5px; color: #2C1654;
+  .tarot-card .kw { font-size: 0.6rem; letter-spacing: 0.5px; color: #8a1028;
                     opacity: 0.75; margin-top: 0.26rem; font-style: italic; }
   /* Two-column research layout (mock page 3) — used for the plate readings */
   .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.1rem; margin: 0.7rem 0; }
@@ -80,14 +80,14 @@ const CSS = `
   /* Alchemical correspondences appendix */
   .alch-table { width: 100%; border-collapse: collapse; margin: 0.8rem 0 0.4rem; font-size: 0.86rem; }
   .alch-table th { font-family: "Cinzel", Georgia, serif; font-size: 0.72rem; letter-spacing: 2px;
-                   text-transform: uppercase; color: #2C1654; text-align: left;
+                   text-transform: uppercase; color: #8a1028; text-align: left;
                    border-bottom: 1.5px solid #C9A84C; padding: 0.25rem 0.4rem; }
   .alch-table td { border-bottom: 1px solid rgba(201,168,76,0.35); padding: 0.32rem 0.4rem;
                    vertical-align: top; }
-  .alch-sigil { font-size: 1.05rem; color: #2C1654; }
-  .alch-latin { font-style: italic; color: #6b5a8e; font-size: 0.78rem; }
+  .alch-sigil { font-size: 1.05rem; color: #8a1028; }
+  .alch-latin { font-style: italic; color: #5a3b4b; font-size: 0.78rem; }
   .alch-stage { font-size: 0.68rem; letter-spacing: 1.5px; text-transform: uppercase; color: #8a6d2f; }
-  .alch-motto { font-style: italic; color: #4a3a6e; font-size: 0.8rem; border-bottom: none !important;
+  .alch-motto { font-style: italic; color: #3b2f8f; font-size: 0.8rem; border-bottom: none !important;
                 padding-top: 0 !important; }
   .alch-mark { vertical-align: -0.14em; margin-right: 0.22rem; }
 `;
@@ -257,9 +257,9 @@ export function coverArtSvg(opts: CoverArtOptions = {}): string {
     aria-label="Esoteric frontispiece: your natal constellation around your question's sigil">
     <defs>
       <radialGradient id="tome-void" cx="50%" cy="46%" r="72%">
-        <stop offset="0%" stop-color="#2C1654"/>
-        <stop offset="55%" stop-color="#1A0F33"/>
-        <stop offset="100%" stop-color="#0D0620"/>
+        <stop offset="0%" stop-color="#8a1028"/>
+        <stop offset="55%" stop-color="#24121c"/>
+        <stop offset="100%" stop-color="#0c0814"/>
       </radialGradient>
       <radialGradient id="tome-halo" cx="50%" cy="50%" r="50%">
         <stop offset="0%" stop-color="${gold}" stop-opacity="0.22"/>
@@ -379,7 +379,7 @@ function elementMarkSvg(element: string): string {
   const bar = barred
     ? `<line x1="3" y1="${up ? 7.4 : 4.6}" x2="9" y2="${up ? 7.4 : 4.6}"/>`
     : "";
-  return `<svg class="alch-mark" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#2C1654" stroke-width="1.1" stroke-linejoin="round"><path d="${tri}"/>${bar}</svg>`;
+  return `<svg class="alch-mark" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#8a1028" stroke-width="1.1" stroke-linejoin="round"><path d="${tri}"/>${bar}</svg>`;
 }
 
 /** The appendix page: metals of the reader's own sky. Static correspondence
@@ -519,12 +519,12 @@ export function reportToPrintHtml(markdown: string, opts: PrintOptions = {}): st
   }
   const css = opts.trim === "book" ? CSS + PRESS_CSS : CSS;
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
-<title>${escapeHtml(opts.title ?? "Astra Arcana — Personal Report")}</title>
+<title>${escapeHtml(opts.title ?? "Blood Rite: Personal Report")}</title>
 <style>${css}</style></head><body>${pages.join("\n")}</body></html>`;
 }
 
 /** Open the styled document in a new window and invoke the print dialog.
  *  Returns false when the popup was blocked (caller shows a hint). */
 export function printReport(markdown: string, opts: PrintOptions = {}): boolean {
-  return printHtml(reportToPrintHtml(markdown, opts), opts.title ?? "Astra Arcana report");
+  return printHtml(reportToPrintHtml(markdown, opts), opts.title ?? "Blood Rite report");
 }

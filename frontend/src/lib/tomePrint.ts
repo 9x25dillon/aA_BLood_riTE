@@ -81,7 +81,7 @@ export async function printSessionTome(s: TomeSession): Promise<boolean> {
     lineage: s.lineage,
     birthInfo,
     sigilPhrase: s.question || "astra arcana",
-    title: `Astra Arcana — Personal Report · ${s.oracleDate}`,
+    title: `Blood Rite: Personal Report · ${s.oracleDate}`,
     // Tome frontispiece: the user's own constellation + session star field.
     chartPlanets: chart?.planets.map((p) => ({ id: p.id, longitude: p.longitude })),
     seed: s.seed,

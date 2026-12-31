@@ -28,7 +28,7 @@ public class AstraDevicePlugin extends Plugin {
     @PluginMethod
     public void print(PluginCall call) {
         String html = call.getString("html");
-        String title = call.getString("title", "Astra");
+        String title = call.getString("title", "Blood Rite");
         if (html == null) {
             call.reject("html is required");
             return;

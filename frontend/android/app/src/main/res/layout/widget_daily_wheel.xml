@@ -42,7 +42,7 @@
         android:maxLines="1"
         android:ellipsize="end"
         android:gravity="center"
-        android:textColor="#E8D9A8"
+        android:textColor="#F1E6D8"
         android:textSize="13sp"
         android:textStyle="bold"
         android:text="@string/widget_preview_title" />
@@ -55,7 +55,7 @@
         android:maxLines="2"
         android:ellipsize="end"
         android:gravity="center"
-        android:textColor="#B9AE93"
+        android:textColor="#B9AEC4"
         android:textSize="11sp"
         android:text="@string/widget_preview_caption" />
 

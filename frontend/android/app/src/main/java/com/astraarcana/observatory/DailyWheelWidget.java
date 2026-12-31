@@ -76,10 +76,10 @@ public class DailyWheelWidget extends AppWidgetProvider {
 
         // Before the app has ever run there is nothing to show, and saying so
         // is better than an empty rectangle the reader reads as broken.
-        views.setTextViewText(R.id.widget_title, title != null ? title : "Astra Arcana");
+        views.setTextViewText(R.id.widget_title, title != null ? title : "Blood Rite");
         views.setTextViewText(
                 R.id.widget_caption,
-                caption != null ? caption : "Open Astra to cast your wheel.");
+                caption != null ? caption : "Open Blood Rite to cast your wheel.");
 
         Bitmap wheel = readWheel(context, prefs);
         if (wheel != null) {

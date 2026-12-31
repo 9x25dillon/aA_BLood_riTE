@@ -13,7 +13,7 @@ export interface PathStar {
 }
 
 const W = 640;
-const H = 96;
+const H = 118;
 
 export const ConstellationPath: React.FC<{
   stars: PathStar[];
@@ -53,7 +53,7 @@ export const ConstellationPath: React.FC<{
           <circle className="cp-hit" cx={x(i)} cy={y(i)} r={22} fill="transparent" />
           {s.walked && <circle className="cp-halo" cx={x(i)} cy={y(i)} r={10} />}
           <circle className="cp-core" cx={x(i)} cy={y(i)} r={s.walked ? 5 : 3.5} />
-          <text className="cp-label" x={x(i)} y={y(i) + 24} textAnchor="middle">
+          <text className="cp-label" x={x(i)} y={y(i) + 30} textAnchor="middle">
             {s.name.replace(/^The /, "")}
           </text>
         </g>
