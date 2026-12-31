@@ -389,3 +389,81 @@ button.primary:hover, .arc-draw-btn:hover, .install-btn:hover { background: line
 .wheel-rim-glow, .axis-glow, .seal-ring, .seal-ring-counter, .retro-ring { animation: none; }
 .retro-ring { opacity: 0.85; }
 .heartbeat { display: none; }
+
+/* ── The engine room ─────────────────────────────────────────────────────────
+   The esoteric modules wear one bronze case: a Greek key along the top and
+   bottom, a winged sun from Egypt whose disc is a gear, and riveted plates. */
+.arcana-modal, .soul-modal, .oracle-modal {
+  --key: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='14' fill='none' stroke='%23d2ab62' stroke-width='1.4'%3E%3Cpath d='M0 13h2V2h18v8H8V6h7M20 13H2M20 13h4'/%3E%3C/svg%3E");
+  --rivet: radial-gradient(circle at 35% 30%, #f7e6bf 0 1px, #b98f48 2.5px, #5f4520 5px, transparent 5.5px);
+  background:
+    var(--rivet) left 6px top 24px / 12px 12px no-repeat,
+    var(--rivet) right 6px top 24px / 12px 12px no-repeat,
+    var(--rivet) left 6px bottom 24px / 12px 12px no-repeat,
+    var(--rivet) right 6px bottom 24px / 12px 12px no-repeat,
+    var(--key) center top 4px / 24px 14px repeat-x,
+    var(--key) center bottom 4px / 24px 14px repeat-x,
+    linear-gradient(160deg, #2a1a34, #1a1230 40%, #150d22);
+  border: 2px solid #8d6a33;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px #2b1b10, inset 0 0 60px rgba(var(--brass-rgb), 0.07), var(--elevation-1);
+  padding: 34px 24px;
+}
+.arcana-modal::before, .soul-modal::before, .oracle-modal::before {
+  content: ""; display: block; height: 52px; margin: 0 auto 6px; max-width: 230px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 46' fill='none' stroke='%23d2ab62' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M117 15Q159 4 194 10M117 22Q153 11 180 17M117 29Q145 18 162 24M122 11.0Q124 23.5 127 36.0M128 10.2Q130 22.1 133 34.0M134 9.4Q136 20.7 139 32.0M140 8.7Q142 19.4 145 30.0M146 8.2Q148 18.1 151 28.0M152 7.9Q154 17.0 157 26.0M158 7.8Q160 15.9 163 24.0M164 7.9Q166 15.0 169 22.0M170 8.2Q172 14.1 175 20.0M176 8.7Q178 13.4 181 18.0M182 9.4Q184 12.7 187 16.0M188 10.2Q190 12.1 193 14.0M83 15Q41 4 6 10M83 22Q47 11 20 17M83 29Q55 18 38 24M78 11.0Q76 23.5 73 36.0M72 10.2Q70 22.1 67 34.0M66 9.4Q64 20.7 61 32.0M60 8.7Q58 19.4 55 30.0M54 8.2Q52 18.1 49 28.0M48 7.9Q46 17.0 43 26.0M42 7.8Q40 15.9 37 24.0M36 7.9Q34 15.0 31 22.0M30 8.2Q28 14.1 25 20.0M24 8.7Q22 13.4 19 18.0M18 9.4Q16 12.7 13 16.0M12 10.2Q10 12.1 7 14.0'/%3E%3Cpath d='M115.5 24.0L112.8 26.5L114.3 29.9L110.8 31.2L111.0 35.0L107.2 34.8L105.9 38.3L102.5 36.8L100.0 39.5L97.5 36.8L94.1 38.3L92.8 34.8L89.0 35.0L89.2 31.2L85.7 29.9L87.2 26.5L84.5 24.0L87.2 21.5L85.7 18.1L89.2 16.8L89.0 13.0L92.8 13.2L94.1 9.7L97.5 11.2L100.0 8.5L102.5 11.2L105.9 9.7L107.2 13.2L111.0 13.0L110.8 16.8L114.3 18.1L112.8 21.5z' fill='%23a3142f'/%3E%3Ccircle cx='100' cy='24' r='8'/%3E%3Ccircle cx='100' cy='24' r='2.4' fill='%23f7e6bf'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.arcana-modal .arcana-title { color: var(--gold-bright); }
+.arcana-tab, .oracle-tab {
+  border: 1px solid #8d6a33; border-radius: 3px;
+  background: linear-gradient(180deg, #3a2a35, #21162a);
+  color: var(--gold-soft);
+  box-shadow: inset 0 1px rgba(var(--brass-rgb), 0.25);
+}
+.arcana-tab.is-active, .oracle-tab.active {
+  background: linear-gradient(180deg, #e0bd78, #a67d3c); color: #24121c; border-color: #f0cf8c;
+}
+
+/* A brass rail with a riveted knob, for every slider. */
+input[type="range"] { -webkit-appearance: none; appearance: none; height: 28px; padding: 0; border: 0; background: none; }
+input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(180deg, #5f4520, #cfa65c 60%, #80602d); }
+input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(180deg, #5f4520, #cfa65c 60%, #80602d); }
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 24px; height: 24px; margin-top: -9px; border-radius: 50%;
+  border: 2px solid #f0cf8c; background: radial-gradient(circle, #f7e6bf 0 2px, #7d1027 3px 7px, #a67d3c 8px);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 20px; height: 20px; border-radius: 50%;
+  border: 2px solid #f0cf8c; background: radial-gradient(circle, #f7e6bf 0 2px, #7d1027 3px 7px, #a67d3c 8px);
+}
+
+/* The Field's tones, as the keys of a brass instrument. */
+.arc-draw-btn.drone-key { border-color: #8d6a33; background: linear-gradient(180deg, #3a2a35, #21162a); color: var(--gold-soft); }
+.arc-draw-btn.drone-key.is-active { background: linear-gradient(180deg, #e0bd78, #a67d3c); color: #24121c; }
+
+/* ── The Resonarium ──────────────────────────────────────────────────────── */
+.reso-stage { position: relative; width: min(100%, 640px); aspect-ratio: 1; margin: 0 auto; }
+.reso-stage::before { content: ""; position: absolute; inset: 11%; border-radius: 50%; background: radial-gradient(circle, #1b1238, #0a0612 75%); }
+.reso-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+.reso-canvas:active { cursor: grabbing; }
+.reso-plate { position: absolute; inset: 11.5%; width: 77%; height: 77%; border-radius: 50%; opacity: 0.55; }
+.reso-wait { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--gold-soft); }
+.reso-date { margin: 10px 0 0; text-align: center; font: var(--fs-sub)/1.4 var(--display); }
+.reso-date b { font-weight: 400; color: var(--gold-bright); }
+.reso-date span { color: var(--ink); font-size: var(--fs-ui); margin-left: 8px; }
+.reso-time { display: block; width: min(100%, 640px); margin: 4px auto 12px; }
+.reso-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 14px; }
+.reso-controls button { width: auto; margin: 0; }
+.reso-controls label { display: grid; gap: 4px; flex: 1 1 170px; max-width: 260px; font-size: var(--fs-label); color: var(--ink); }
+.reso-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 8px 28px; margin-top: 8px; }
+.reso-lists h3 { margin: 0 0 4px; font: var(--fs-read)/1.4 var(--display); color: var(--gold); border-bottom: 1px solid rgba(var(--brass-rgb), 0.35); }
+.reso-lists ul { list-style: none; margin: 0; padding: 0; }
+.reso-lists li { padding: 4px 0; }
+.reso-lists small { font-size: var(--fs-label); color: var(--ink); white-space: nowrap; }
+.reso-jump { width: 100%; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.reso-jump:hover { color: var(--gold-bright); }
+.reso-note { color: var(--ink); font-size: var(--fs-label); margin: 10px 0; }
+.reso-help { margin-top: 14px; }
+.reso-help summary { cursor: pointer; color: var(--gold-soft); }
+.timeline-watch { width: 100%; margin: 4px 0; }
+@media (max-width: 720px) { .arcana-modal, .soul-modal, .oracle-modal { padding: 30px 14px; } }

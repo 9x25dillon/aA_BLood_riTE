@@ -165,7 +165,7 @@ export const FieldPanel: React.FC = () => {
         {voices.map((v, i) => (
           <button
             key={v.key}
-            className={`arc-draw-btn ${solo === i ? "is-active" : ""}`}
+            className={`arc-draw-btn drone-key ${solo === i ? "is-active" : ""}`}
             onClick={() => showVoice(v, i)}
             title={`${v.label} — ${v.hz.toFixed(1)} Hz, mix ${(v.gain * 100).toFixed(0)}%`}
             style={{ opacity: solo === null || solo === i ? 1 : 0.45 }}

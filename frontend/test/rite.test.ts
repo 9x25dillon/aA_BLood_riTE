@@ -9,7 +9,7 @@ test("the effects module needs nothing from the page and exports every effect", 
   const module = await WebAssembly.compile(readFileSync(file));
   assert.deepEqual(WebAssembly.Module.imports(module), []);
   const names = WebAssembly.Module.exports(module).map((e) => e.name);
-  for (const fn of ["fluid", "drop", "paint", "embers", "sun", "light", "wax", "soak_seed", "soak"]) {
+  for (const fn of ["fluid", "drop", "paint", "embers", "sun", "light", "wax", "soak_seed", "soak", "plate"]) {
     assert.ok(names.includes(`rite_${fn}`), `rite_${fn} is missing: run make effects`);
   }
 });

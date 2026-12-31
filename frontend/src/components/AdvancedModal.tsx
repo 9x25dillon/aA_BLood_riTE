@@ -12,16 +12,17 @@ import { shelveReading } from "../lib/shelveDoc";
 import type { DocChapter } from "../lib/bookshelf";
 import { TorusPanel } from "./TorusPanel";
 import { FieldPanel } from "./FieldPanel";
+import { Resonarium } from "./Resonarium";
 import { AudioSession } from "../lib/audioSession";
 import { TORUS_BUS } from "../lib/torusAudio";
 import { FIELD_BUS } from "../lib/fieldAudio";
 
-type Tab = "harmonics" | "midpoints" | "stars" | "torus" | "field";
+type Tab = "resonarium" | "harmonics" | "midpoints" | "stars" | "torus" | "field";
 
 export const AdvancedModal: React.FC = () => {
   const birth = useStore((s) => s.birth);
   const setMargin = useStore((s) => s.setMargin);   // R-2: publish selections to the margin glass
-  const [tab, setTab] = useState<Tab>("harmonics");
+  const [tab, setTab] = useState<Tab>("resonarium");
   // The two sounding tabs stay MOUNTED once opened, hidden rather than
   // destroyed, so their audio survives a switch. Unmounting ran each panel's
   // cleanup, which stopped its instrument and — once the last bus went — closed
@@ -29,13 +30,18 @@ export const AdvancedModal: React.FC = () => {
   // wait for the fade, and the context reads `closed`; the Field then builds a
   // SECOND one. There is nothing to crossfade between two contexts, so the
   // crossfade has to begin by not throwing one of them away.
-  const [visited, setVisited] = useState<Set<Tab>>(() => new Set<Tab>(["harmonics"]));
+  const [visited, setVisited] = useState<Set<Tab>>(() => new Set<Tab>(["resonarium"]));
   useEffect(() => { setVisited((v) => (v.has(tab) ? v : new Set(v).add(tab))); }, [tab]);
 
   // Blend the two instruments toward whichever tab is showing. Equal-power, on
   // the session's one clock — and a no-op until something is actually sounding,
   // which is why it can run on every tab change without gating.
+  // The Resonarium plays alone: it is taken down on leaving, and the other two
+  // go quiet (not off) while it shows.
   useEffect(() => {
+    if (tab === "resonarium") {
+      for (const b of [TORUS_BUS, FIELD_BUS]) AudioSession.active()?.fadeBus(b, 0, 0.45);
+    }
     if (tab !== "torus" && tab !== "field") return;
     AudioSession.active()?.blend(TORUS_BUS, FIELD_BUS, tab === "field" ? 1 : 0, 0.45);
   }, [tab]);
@@ -74,13 +80,13 @@ export const AdvancedModal: React.FC = () => {
     <div className="arcana-modal">
         <div className="arcana-header">
           <div>
-            <h2 className="arcana-title">✴ Advanced Techniques</h2>
-            <p className="arcana-sub">Harmonics, midpoint trees, fixed-star contacts, the torus of pairs, and the chart sounding whole — symbolic lenses.</p>
+            <h2 className="arcana-title">The Engine Room</h2>
+            <p className="arcana-sub">Your chart in motion and in sound, with harmonics, midpoints, fixed stars and the torus of pairs. Symbolic lenses.</p>
           </div>
         </div>
 
         <div className="arcana-tabs">
-          {([["harmonics", "Harmonics"], ["midpoints", "Midpoint Tree"], ["stars", "Fixed Stars"], ["torus", "Torus"], ["field", "Field"]] as [Tab, string][])
+          {([["resonarium", "Resonarium"], ["harmonics", "Harmonics"], ["midpoints", "Midpoint Tree"], ["stars", "Fixed Stars"], ["torus", "Torus"], ["field", "Field"]] as [Tab, string][])
             .map(([id, label]) => (
               <button key={id} className={`arcana-tab ${tab === id ? "is-active" : ""}`}
                       onClick={() => setTab(id)}>{label}</button>
@@ -90,6 +96,8 @@ export const AdvancedModal: React.FC = () => {
         <div className="arcana-body">
           {err && <p className="arc-error">{err}</p>}
           {onDevice && <p className="arc-ondevice">☾ offline — computed on your device</p>}
+
+          {tab === "resonarium" && <Resonarium />}
 
           {tab === "harmonics" && (
             <div>

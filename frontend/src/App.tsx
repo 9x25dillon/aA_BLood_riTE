@@ -328,7 +328,7 @@ export const App: React.FC = () => {
         ✦ Ask
       </button>
 
-      {(chapter === "I" || chapter === "III") && <TransitSlider />}
+      {(chapter === "I" || chapter === "III") && <TransitSlider onWatch={() => { openChapter("V"); window.scrollTo(0, 0); }} />}
     </div>
     <InstallPrompt />
     </>

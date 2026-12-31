@@ -1,4 +1,4 @@
-# Deploying Astra with Docker
+# Deploying Blood Rite with Docker
 
 Two stacks are provided:
 
@@ -8,7 +8,7 @@ Two stacks are provided:
 | `docker-compose.dev.yml` | **Vite dev server** on node:20 (hot-reload) | local development |
 
 Both build the **backend** from `backend/Dockerfile` (FastAPI · Python 3.12) and
-persist its SQLite data (`telemetry.db`, `receipts.db`) in the `backend-data`
+persist its SQLite data (`telemetry.db`) in the `backend-data`
 volume. The dev stack additionally sidesteps the "host Node 18 is too old for
 Vite 8" problem by running Node 20 inside a container.
 
@@ -29,13 +29,11 @@ automatically. Key variables:
 | Variable | Meaning | Default |
 |----------|---------|---------|
 | `WEB_PORT` | host port for the web app — same in dev & prod | `5173` |
-| `AAE_ENV` | `development` (boots without a secret) or `production` | `development` |
-| `AAE_SECRET` | HMAC secret — **required in production** | empty |
+| `AAE_ENV` | `development` or `production` (refuses to start if it is unsafe, see "Hardening for real production") | `development` |
 | `AAE_AI_PROVIDER` | `auto` / `ollama` / `openai` / `kgirl` | `auto` |
 | `OLLAMA_HOST` | Ollama endpoint the backend calls | `http://host.docker.internal:11434` |
 | `AAE_OLLAMA_MODEL` | quick model | `qwen2.5:3b` |
-| `AAE_AI_API_KEY` | cloud key (OpenAI-compatible gateway) | empty |
-| `ELEVENLABS_API_KEY` | premium voice | empty |
+| `AAE_AI_API_KEY`, `ELEVENLABS_API_KEY` | paid keys, for local use only. Production refuses to start with one | empty |
 | `SE_EPHE_PATH` | Swiss Ephemeris `.se1` files path | empty (Moshier) |
 
 ### Ollama
@@ -111,11 +109,10 @@ documented at the top of `frontend/nginx.conf`:
 Separate origins also keep the app's "zero off-origin requests" invariant
 (`no-external.spec.ts`) out of reach of anything later added to the pitch.
 
-⚠️ **The apex is load-bearing for a shipped binary.** The signed APK's
-`PURCHASE_URL` is the immutable string `https://astra-arcana.com/#support`,
-which resolves to the anchor above the landing page's pricing table. Serving
-anything else at the apex breaks every installed APK's only route to
-purchasing, and no rebuild can fix the copies already out there.
+⚠️ **Installed apps link to the apex.** Android app 1.0.10 and earlier open
+`https://astra-arcana.com/#support`, and that address cannot be changed in
+copies already installed. Keep the landing page at the apex and keep its
+`#support` anchor.
 
 **DNS (Cloudflare, proxied — the D4 ratified posture):**
 
@@ -217,7 +214,7 @@ Pick one before deploying:
    config and no code change, but traffic between Cloudflare and the origin
    crosses the public internet in clear text. The Hetzner firewall limits *who*
    can reach the origin, not whether the hop is encrypted. Acceptable only as a
-   short bring-up step, and not once real entitlement tokens are in flight.
+   short bring-up step: birth details would cross that hop unencrypted.
 
 ### Two Hetzner facts worth knowing before you buy anything
 
@@ -237,15 +234,17 @@ Pick one before deploying:
 
 ```dotenv
 AAE_ENV=production
-AAE_SECRET=<openssl rand -hex 32>
+AAE_CORS=https://app.example.com,https://localhost
 ```
 
-With `AAE_ENV=production` the backend **fails closed**: it refuses to boot
-without a strong `AAE_SECRET` (and, if `AAE_SIGN_ALGO=ed25519`, without a valid
-`AAE_ED25519_SEED`). Also review, in `backend/main.py` / the app's env:
+With `AAE_ENV=production` the backend refuses to start when:
 
-- `AAE_CORS` — set an explicit origin instead of the `*` dev default.
-- `AAE_ETH_RPC` / `AAE_*_MIN_WEI` — enable real on-chain entitlement checks.
+- a paid AI key is set. Every feature is free, so any visitor could spend it
+- `AAE_DEV_TOKEN` or `AAE_PERSONAL_MODE` is set
+- `AAE_CORS` is missing or `*`
+
+Also:
+
 - Terminate TLS in front (the app already emits HSTS/CSP headers).
 
 ---
@@ -256,7 +255,7 @@ without a strong `AAE_SECRET` (and, if `AAE_SIGN_ALGO=ed25519`, without a valid
 docker compose ps                 # status + health
 docker compose logs -f backend    # follow backend logs
 docker compose down               # stop (keeps the data volume)
-docker compose down -v            # stop AND delete backend-data (telemetry/receipts)
+docker compose down -v            # stop AND delete backend-data (telemetry, and any old receipts)
 ```
 
 Backend data persists in the `backend-data` volume across `up`/`down`. Rebuild
@@ -274,8 +273,8 @@ after dependency changes with `--build`.
 - **Ollama unreachable from the container** — confirm Ollama listens on all
   interfaces (`OLLAMA_HOST=0.0.0.0 ollama serve`) so `host.docker.internal` can
   reach it; on native Linux the `extra_hosts` gateway mapping is what resolves it.
-- **Backend exits immediately in production** — that is the fail-closed guard:
-  set `AAE_SECRET` (and keep `AAE_ENV=production`).
+- **Backend exits immediately in production** — that is the startup guard. The
+  log names the setting to fix.
 - **Port already in use** — change `WEB_PORT` (applies to both dev and prod) or
   the backend `8787:8787` mapping (dev).
 
@@ -288,15 +287,12 @@ first public deploy**.
 
 | Secret | Rotate with | Blast radius |
 |---|---|---|
-| `AAE_SECRET` | `openssl rand -hex 32` → `backend/.env` → restart | Every outstanding HMAC entitlement token dies. Personal mode and `AAE_DEV_TOKEN` survive (separate paths); paying users need re-minted tokens — rotate at a maintenance window and re-issue from the receipts ledger. |
-| `AAE_DEV_TOKEN` | `openssl rand -hex 24` → `backend/.env` → restart | Only your own unlock link (`tools/unlock.py` prints the new one). Never set in production — the boot guard refuses it. |
-| `AAE_ED25519_SEED` | `tools/gen_ed25519_key.py` | Ed25519-signed tokens die; clients embedding the public key need the new one. |
+| `AAE_DEV_TOKEN` | `openssl rand -hex 24` → `backend/.env` → restart | Only your own access to the admin pages. Never set in production: the server refuses to start. |
 | `AAE_ANTHROPIC_API_KEY` | Anthropic console → revoke old, issue new → `dev.py ai set` → `ai check` | None (server-side only). |
 | `AAE_OPENAI_API_KEY` | OpenAI dashboard → revoke old, issue new → `.env` → restart | None (server-side only). |
 | `ELEVENLABS_API_KEY` | ElevenLabs dashboard → `.env` → restart | None. |
 
-After any rotation: restart the backend (env is read at boot), run
-`tools/dev.py smoke` against it, and verify the old value is dead (a request
+After any rotation: restart the backend (env is read at boot) and verify the old value is dead (a request
 bearing it must fail). Secrets live **only** in `backend/.env` (gitignored)
 or the host's secret store — never in images, compose files, or the repo.
 
@@ -312,7 +308,8 @@ at their consoles as part of the pre-deploy sweep.
 All server-side state lives in two places (the browser side is covered by the
 Library's Vault export):
 
-- `backend/data/*.db` — the receipts ledger + telemetry counters
+- `backend/data/*.db` — telemetry counters, plus `receipts.db` on servers that
+  ran the old paid version (keep it: it is the record of past orders)
 - `backend/.env` — the secrets
 
 `backend/tools/backup.py` gathers both into one tar.gz and encrypts it
@@ -363,91 +360,3 @@ byte-identical, and a wrong passphrase correctly rejected on restore
 round-trip + wrong-passphrase check) is wired into CI via
 `tests/test_backup.py`. Re-run the on-host drill after the first staging
 deploy against real production volumes.
-
----
-
-## 8. Stripe payment rail (Phase 4.2)
-
-Cards/subscriptions — the only payment rail (crypto was removed 2026-11-05).
-Unset = the rail 503s and the free tier + offline compilers still serve; **any `AAE_STRIPE_*` key marks
-the deployment public-facing, so the personal-mode interlock refuses to boot
-Edition P with these set** (by design — Stripe means Edition Q).
-
-| Variable | Meaning | Default |
-|---|---|---|
-| `AAE_STRIPE_SECRET_KEY` | `sk_test_…` / `sk_live_…` — enables the rail | empty (503) |
-| `AAE_STRIPE_WEBHOOK_SECRET` | `whsec_…` — verifies webhook signatures | empty (webhook 503) |
-| `AAE_STRIPE_MODE` | `payment` (one-time) or `subscription` | `payment` |
-| `AAE_STRIPE_SUPPORTER_USD` / `AAE_STRIPE_ORACLE_USD` | tier prices | 5 / 15 |
-| `AAE_PUBLIC_URL` | base for success/cancel redirects | `http://127.0.0.1:5173` |
-
-Flow: `POST /api/checkout {tier}` → hosted Stripe URL → user pays → Stripe
-redirects to `?checkout=<session_id>` and fires the webhook. `GET
-/api/checkout/{id}` mints/returns the token on the browser's return (resilient
-to webhook lag); `POST /api/stripe/webhook` is the source of truth
-(`checkout.session.completed` → mint via `relink_ref`; `charge.refunded` /
-`customer.subscription.deleted` → revoke via `ent_revoke_ref`). Webhook
-signatures are verified over the RAW body against `AAE_STRIPE_WEBHOOK_SECRET`
-(hand-rolled per Stripe's scheme; timestamp tolerance 300 s; bad sig → 400).
-
-**Test-mode drill (needs the operator's Stripe test keys):**
-```bash
-# 1. set AAE_STRIPE_SECRET_KEY=sk_test_… ; AAE_ENV=production ; a strong AAE_SECRET
-# 2. forward webhooks locally with the Stripe CLI:
-stripe listen --forward-to http://127.0.0.1:8787/api/stripe/webhook
-#    -> prints the whsec_… -> set AAE_STRIPE_WEBHOOK_SECRET to it, restart
-# 3. trigger events:
-stripe trigger checkout.session.completed
-stripe trigger charge.refunded
-# 4. confirm: GET /api/admin/entitlements shows the mint then the revoke.
-```
-
-### 8.1 Deluxe personal report on the Stripe rail (Phase 4.3)
-
-The deluxe edition is a one-time card purchase bound to ONE Oracle session.
-
-| Variable | Meaning | Default |
-|---|---|---|
-| `AAE_STRIPE_REPORT_USD` | one-time deluxe-report price | 9 |
-
-Flow: `POST /api/personal-report/checkout {seed}` (oracle tier required) →
-hosted Stripe URL → user pays → Stripe redirects to
-`?report_checkout=<session_id>` → `POST /api/personal-report/checkout/claim
-{session_id, seed}` verifies the session is paid and that its metadata
-seed-**hash** matches the presented seed, then mints the report claim token.
-
-**Privacy:** only `sha256(seed)` is sent to Stripe (in session metadata). The
-raw seed ends with the user's question, so it never leaves the observatory;
-the claim is minted server-side against the raw seed the browser still holds.
-
-**Idempotency & binding:** the receipt ledger (`claim_tx`, keyed on the Stripe
-payment reference) binds a payment to its seed on first claim; re-claims for
-the same seed re-mint (browser reload safe), a different seed is refused (409).
-
-**Known limit:** report claims are stateless 30-day client-held tokens, so a
-**refund cannot revoke an already-minted deluxe report**. The webhook ignores report `completed` events by design — the claim is
-bound to the raw seed the webhook never sees. Tier entitlements (§8) remain
-fully refund-revocable.
-
-### 8.2 Customer self-service — cancel / manage a subscription
-
-Every card subscriber can cancel, stop auto-renew, update their card, or
-download invoices **themselves**, with no email to the operator — via Stripe's
-hosted Customer Portal. This is a launch quality bar: subscriptions a customer
-can't leave are not shippable.
-
-- `POST /api/billing/portal {entitlement}` → verifies the token, finds the
-  Stripe customer linked to it (recorded at mint time, keyed by the payment
-  ref), and returns a hosted portal URL to redirect to. 409 when no card
-  subscription is linked (one-time purchases — nothing recurring to
-  cancel); 401 without a valid entitlement; 503 when the rail is unconfigured.
-- The frontend surfaces it as **"Manage or cancel subscription"** in the
-  **☤ Support** panel (visible to supporters).
-- A cancellation returns as `customer.subscription.deleted`, which the webhook
-  (§8) revokes — **access continues until the paid period ends, then drops.**
-
-**One-time operator setup (required for the portal to work):** in the Stripe
-dashboard, **Settings → Billing → Customer portal**, activate it and enable
-"Cancel subscriptions" (+ "Update payment methods", invoices). Test and live
-modes are configured separately. Without this, `billing_portal/sessions`
-returns a configuration error.

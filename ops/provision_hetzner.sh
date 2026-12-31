@@ -255,7 +255,7 @@ fi
 
 # Backups are NOT a create-time flag — they are a separate action, which is
 # exactly how a quoted "+20% for backups" silently becomes no backups at all.
-# +20% of the server price; the box holds the SQLite entitlement/receipt ledger,
+# +20% of the server price; the box may hold receipts.db, the record of past orders,
 # which is the one piece of state here that cannot be rebuilt from the repo.
 bkp=$(api GET "/servers/$srv_id" | jq -r '.server.backup_window // empty')
 if [ -z "$bkp" ]; then

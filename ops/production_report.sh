@@ -80,10 +80,9 @@ cd "$REPO/backend" || exit 1
 "$PY" tools/check_tolerance_ratchet.py >/dev/null 2>&1 && ok "tolerance ratchet"       || bad "a bound widened without an ADR"
 "$PY" -c "import main; assert len([r for r in main.app.routes if r.path.startswith('/api')])>=30" 2>/dev/null \
   && ok "boot smoke — route table intact" || bad "boot smoke — route table shrank"
-# The prod boot guard cannot be exercised here: backend/.env supplies a real
-# AAE_SECRET, so import legitimately succeeds. CI has no .env, which is the
-# only condition under which the guard is meant to fire. Not a local gate.
-note "prod boot guard — CI-only (local backend/.env holds a real AAE_SECRET)"
+# CI proves that production refuses to start with a paid key. It is not repeated
+# here because a local backend/.env may set values of its own.
+note "production startup guard: checked in CI only"
 command -v ruff >/dev/null 2>&1 && { ruff check . >/dev/null 2>&1 && ok "ruff" || bad "ruff"; } \
   || note "ruff not installed locally — CI installs it per-run"
 
@@ -132,7 +131,7 @@ h=$(curl -s --max-time 20 "$APP/api/health")
   || bad "health did not answer ok"
 printf '%s' "$h" | python3 -c 'import sys,json
 d=json.load(sys.stdin); a=d["ai"]
-print(f"        ai={a[\"mode\"]} key={a[\"key_fingerprint\"]} tiers={a[\"tier_models\"]}")' 2>/dev/null
+print(f"        ai={a[\"mode\"]} key={a[\"key_fingerprint\"]}")' 2>/dev/null
 
 # Dating the deploy: a 422 names the SpreadType Literal the running build knows.
 sp=$(curl -sS --max-time 20 -X POST "$APP/api/tarot-reading" -H 'Content-Type: application/json' \
@@ -152,10 +151,10 @@ esac
 
 bundle=$(curl -sS --max-time 20 "$APP/" | grep -oE 'index-[A-Za-z0-9_-]+\.js' | head -1)
 ok "bundle: $bundle"
-# The apex is load-bearing: the signed APK's PURCHASE_URL is the immutable
-# string https://astra-arcana.com/#support. It must not move.
+# Installed Android apps open https://astra-arcana.com/#support, so the landing
+# page must stay at the apex.
 if diff -q <(curl -sS --max-time 20 "$APEX/") "$REPO/landing/index.html" >/dev/null 2>&1; then
-  ok "apex byte-identical to landing/index.html (APK PURCHASE_URL intact)"
+  ok "apex byte-identical to landing/index.html (installed apps' link works)"
 else
   bad "apex DIFFERS from landing/index.html"
 fi
