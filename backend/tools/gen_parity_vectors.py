@@ -16,10 +16,12 @@ Usage (from backend/):
 from __future__ import annotations
 
 import argparse
+import difflib
 import hashlib
 import json
 import os
 import random
+import re
 import sys
 from pathlib import Path
 
@@ -738,6 +740,25 @@ def _render(payload: dict) -> str:
     return json.dumps(payload, indent=1, sort_keys=True) + "\n"
 
 
+# A bare -0.0 value on its own line. -0.0 == 0.0, but which one a zero latitude
+# comes out as varies between machines (the lunar nodes, on CI). Only the sign
+# of an exact zero is ignored; every other byte must still match.
+_NEGATIVE_ZERO = re.compile(r'^(\s*(?:"[^"]*": )?)-0\.0(,?)$', re.MULTILINE)
+
+
+def _comparable(text: str) -> str:
+    return _NEGATIVE_ZERO.sub(r"\g<1>0.0\2", text)
+
+
+def _print_drift(rel: str, committed: str, current: str, limit: int = 60) -> None:
+    diff = list(difflib.unified_diff(
+        committed.splitlines(), current.splitlines(),
+        f"{rel} (committed)", f"{rel} (this machine)", lineterm="", n=1))
+    print("\n".join(diff[:limit]))
+    if len(diff) > limit:
+        print(f"… {len(diff) - limit} more diff lines")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Generate ASTRA-CORE parity vectors")
     ap.add_argument("--check", action="store_true",
@@ -758,14 +779,23 @@ def main() -> None:
     ]
 
     if args.check:
+        # Check every file before failing, and show what moved: "it drifted"
+        # alone cannot tell a last-digit rounding change from a wrong planet.
+        drifted = []
         for path, payload in targets:
             rel = path.relative_to(REPO_ROOT)
             if not path.exists():
                 sys.exit(f"missing {rel} — run without --check to create it")
-            if path.read_text() != _render(payload):
-                sys.exit(f"{rel} drifted from the current backend output — "
-                         "regenerate (and investigate why)")
+            committed = _comparable(path.read_text())
+            current = _comparable(_render(payload))
+            if committed != current:
+                drifted.append(str(rel))
+                _print_drift(str(rel), committed, current)
+                continue
             print(f"ok: {rel} matches")
+        if drifted:
+            sys.exit(f"{', '.join(drifted)} drifted from the current backend "
+                     "output — regenerate (and investigate why)")
         return
 
     PARITY_DIR.mkdir(parents=True, exist_ok=True)

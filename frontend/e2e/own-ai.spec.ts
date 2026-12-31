@@ -15,7 +15,11 @@ test("a reply pasted from the reader's own AI app becomes the reading", async ({
 test("on a phone, Ask jumps to the question box", async ({ page, isMobile }) => {
   test.skip(!isMobile, "phone layout only");
   await page.goto("/");
-  await page.getByRole("button", { name: "✦ Ask" }).click();
+  await page.getByRole("button", { name: "✦ Ask", exact: true }).click();
   await expect(page.locator("#margin-ask")).toBeFocused();
   await expect(page.locator("#margin-ask")).toBeInViewport();
+  // The on-screen keyboard shrinks the view after the tap.
+  const { width, height } = page.viewportSize()!;
+  await page.setViewportSize({ width, height: Math.round(height * 0.45) });
+  await expect(page.locator("#margin-ask")).toBeInViewport({ ratio: 1 });
 });

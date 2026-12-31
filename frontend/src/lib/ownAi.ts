@@ -1,6 +1,7 @@
 // ownAi.ts: prompts for, and hand-off to, an AI app the reader already uses.
 import { Capacitor } from "@capacitor/core";
 import { Share } from "@capacitor/share";
+import { clipboardText } from "./device";
 import type { ChartResponse, Lens, Selection } from "../types";
 import type { TarotReadingResponse } from "../api/client";
 
@@ -72,5 +73,5 @@ export async function copyText(text: string): Promise<boolean> {
   try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
 }
 export async function readClipboard(): Promise<string> {
-  try { return (await navigator.clipboard.readText()).trim(); } catch { return ""; }
+  try { return (await clipboardText()).trim(); } catch { return ""; }
 }

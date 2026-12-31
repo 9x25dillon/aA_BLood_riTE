@@ -1,0 +1,6 @@
+# Reviewed false positives, one fingerprint each (commit:file:rule:line).
+# An old handoff document shows a curl command with a shell variable for the
+# key, not a real key.
+6ec118f29a190748ecdc56eac2eba6b57ce113a6:docs/progress/Hand_off-2026-09-16-claude-opus.md:curl-auth-user:189
+# The first version of this file quoted that same command in a comment.
+777d9c9a9e8f482af919a7bc6b82aa4ce0b5d755:.gitleaksignore:curl-auth-user:2

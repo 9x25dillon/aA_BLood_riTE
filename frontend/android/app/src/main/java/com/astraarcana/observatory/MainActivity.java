@@ -37,6 +37,7 @@ public class MainActivity extends BridgeActivity {
         // this must run BEFORE super.onCreate, which is where the bridge is
         // built and the plugin registry is frozen.
         registerPlugin(AstraWidgetPlugin.class);
+        registerPlugin(AstraDevicePlugin.class);
 
         super.onCreate(savedInstanceState);
 
@@ -44,10 +45,20 @@ public class MainActivity extends BridgeActivity {
         ViewCompat.setOnApplyWindowInsetsListener(content, (view, windowInsets) -> {
             Insets bars = windowInsets.getInsets(
                 WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            // Capacitor already lifts the page above an open keyboard, which
+            // covers the navigation bar.
+            boolean keyboard = windowInsets.isVisible(WindowInsetsCompat.Type.ime());
+            view.setPadding(bars.left, bars.top, bars.right, keyboard ? 0 : bars.bottom);
+            // The bars are handled here, so report them as zero from now on.
+            // WebView 140+ does fill env(safe-area-inset-*) from them, and
+            // passing them through left every margin applied twice.
             // Do NOT return CONSUMED: the keyboard (ime) inset has to keep
             // propagating, or a focused input scrolls under the keyboard.
-            return windowInsets;
+            return new WindowInsetsCompat.Builder(windowInsets)
+                .setInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout(),
+                    Insets.NONE)
+                .build();
         });
     }
 }

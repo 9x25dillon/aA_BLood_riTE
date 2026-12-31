@@ -133,6 +133,7 @@ test("the threshold retires once the wheel is somebody's own chart", async ({ pa
   // A browser that already holds a cast keeps it — and is past the threshold.
   await page.goto("/");
   await expect(page.locator(".threshold")).toBeVisible({ timeout: 20_000 });
+  await page.waitForFunction(() => localStorage.getItem("aae.last_chart") !== null);
 
   await page.evaluate(() => {
     const raw = localStorage.getItem("aae.last_chart");
