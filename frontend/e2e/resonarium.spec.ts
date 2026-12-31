@@ -67,3 +67,29 @@ test("reduced motion opens it still, and nothing plays by itself", async ({ page
   await page.waitForTimeout(500);
   expect(await picture(page)).toBe(first);
 });
+
+test("a birth long ago still plays, and the rim is drawn once", async ({ page }) => {
+  // Past 80 years the timeline ends 20 years from now. That end once crept
+  // forward with the clock, which reset the date and redrew everything.
+  await page.addInitScript(() => {
+    const w = window as unknown as { signs: number };
+    w.signs = 0;
+    const real = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (...a: Parameters<typeof real>) { w.signs++; return real.apply(this, a); };
+  });
+  await open(page);
+  await page.evaluate(async () => {
+    const { useStore } = await import("/src/store/useStore.ts" as string);
+    useStore.setState({ birth: { ...useStore.getState().birth, year: 1879 } });
+  });
+  await expect(page.locator(".reso-date span")).toContainText("age 14");
+  await page.getByLabel("4D motion").selectOption("breathe");
+  await page.getByLabel("Speed").selectOption("365");
+  const year = Number((await date(page)).match(/\d{4}$/)![0]);
+  await page.getByRole("button", { name: "▶ Play time" }).click();
+  await expect.poll(async () => Number((await date(page)).match(/\d{4}$/)![0])).toBeGreaterThan(year + 1);
+  const signs = () => page.evaluate(() => (window as unknown as { signs: number }).signs);
+  const drawn = await signs();
+  await page.waitForTimeout(1500);
+  expect(await signs()).toBe(drawn);
+});

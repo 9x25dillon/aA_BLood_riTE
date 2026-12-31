@@ -65,7 +65,9 @@ export const Resonarium: React.FC = () => {
     d.setUTCHours(birth.hour, birth.minute, 0);
     return toJd(d.getTime()) - birth.tz_offset / 24;
   }, [birth]);
-  const lastJd = Math.max(birthJd + 100 * 365.25, toJd(Date.now()) + 20 * 365.25);
+  // Fixed once: the drawing and the starting date both hang on it, so a value
+  // that crept forward with the clock would restart them at every render.
+  const lastJd = useMemo(() => Math.max(birthJd + 100 * 365.25, toJd(Date.now()) + 20 * 365.25), [birthJd]);
   const clamp = useCallback((t: number) => Math.min(lastJd, Math.max(birthJd, t)), [birthJd, lastJd]);
 
   const [lonAt, setLonAt] = useState<LonAt | null>(null);
@@ -92,7 +94,8 @@ export const Resonarium: React.FC = () => {
   const dirty = useRef(true);
   // The last frame of playback. Cleared by a jump, so nothing rings for the gap.
   const before = useRef<{ jd: number; sky: Body[] } | null>(null);
-  dirty.current = true;
+  // Not on every render: drawing updates the words, which render again.
+  useEffect(() => { dirty.current = true; }, [shape, motion, playing, speed]);
 
   useEffect(() => {
     let gone = false;
@@ -134,7 +137,7 @@ export const Resonarium: React.FC = () => {
     });
     let told = 0;
 
-    const stop = animate(canvas, 30, (t, dt) => {
+    const stop = animate(canvas, 60, (t, dt) => {
       const v = view.current;
       const { playing: go, speed: rate, shape: form, motion: how } = live.current;
       if (go) {

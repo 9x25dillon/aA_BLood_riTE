@@ -36,6 +36,7 @@ function bronze(ctx: CanvasRenderingContext2D, r: number): CanvasGradient {
 /** The part that never moves, so it is drawn once: rim, Greek key, rivets,
  *  sign scale and decans. `R` is the outer radius in real pixels. */
 export function makeBezel(R: number, ascendant: number): HTMLCanvasElement {
+  medallions.clear();   // a new size, or the text face has just loaded
   const c = document.createElement("canvas");
   c.width = c.height = Math.ceil(R * 2);
   const ctx = c.getContext("2d")!;
@@ -120,11 +121,23 @@ const GEARS = [
   { key: "mars", x: 0.16, y: -0.58, r: 0.28, teeth: 32 },
 ];
 
-function label(ctx: CanvasRenderingContext2D, x: number, y: number, key: string, size: number, ink: string, filled: boolean) {
+// Text is the slowest thing a phone draws here, so each planet's medallion is
+// drawn once and stamped after that.
+const medallions = new Map<string, HTMLCanvasElement>();
+function medallion(key: string, size: number, ink: string, filled: boolean): HTMLCanvasElement {
+  const id = `${key} ${size} ${ink} ${filled}`;
+  let c = medallions.get(id);
+  if (c) return c;
+  c = document.createElement("canvas");
+  c.width = c.height = Math.ceil(size * 2.3);
+  const ctx = c.getContext("2d")!;
+  ctx.translate(c.width / 2, c.height / 2);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
   const g = FIELD_GLYPHS[key];
   const word = g.length > 1;
   ctx.beginPath();
-  ctx.arc(x, y, size, 0, TAU);
+  ctx.arc(0, 0, size, 0, TAU);
   ctx.fillStyle = filled ? "#7d1027" : "#0c0814";
   ctx.fill();
   ctx.strokeStyle = ink;
@@ -132,7 +145,13 @@ function label(ctx: CanvasRenderingContext2D, x: number, y: number, key: string,
   ctx.stroke();
   ctx.fillStyle = filled ? "#fff3ea" : ink;
   ctx.font = `${Math.round(size * (word ? 0.82 : 1.35))}px ${word ? '"EB Garamond", serif' : GLYPH_FONT}`;
-  ctx.fillText(word ? g : glyphText(g), x, y + size * 0.06);
+  ctx.fillText(word ? g : glyphText(g), 0, size * 0.06);
+  medallions.set(id, c);
+  return c;
+}
+function label(ctx: CanvasRenderingContext2D, x: number, y: number, key: string, size: number, ink: string, filled: boolean) {
+  const c = medallion(key, size, ink, filled);
+  ctx.drawImage(c, x - c.width / 2, y - c.height / 2);
 }
 
 export function drawScene(ctx: CanvasRenderingContext2D, bezel: HTMLCanvasElement, s: Scene): void {
