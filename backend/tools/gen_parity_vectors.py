@@ -21,6 +21,7 @@ import hashlib
 import json
 import os
 import random
+import re
 import sys
 from pathlib import Path
 
@@ -739,6 +740,16 @@ def _render(payload: dict) -> str:
     return json.dumps(payload, indent=1, sort_keys=True) + "\n"
 
 
+# A bare -0.0 value on its own line. -0.0 == 0.0, but which one a zero latitude
+# comes out as varies between machines (the lunar nodes, on CI). Only the sign
+# of an exact zero is ignored; every other byte must still match.
+_NEGATIVE_ZERO = re.compile(r'^(\s*(?:"[^"]*": )?)-0\.0(,?)$', re.MULTILINE)
+
+
+def _comparable(text: str) -> str:
+    return _NEGATIVE_ZERO.sub(r"\g<1>0.0\2", text)
+
+
 def _print_drift(rel: str, committed: str, current: str, limit: int = 60) -> None:
     diff = list(difflib.unified_diff(
         committed.splitlines(), current.splitlines(),
@@ -775,7 +786,8 @@ def main() -> None:
             rel = path.relative_to(REPO_ROOT)
             if not path.exists():
                 sys.exit(f"missing {rel} — run without --check to create it")
-            committed, current = path.read_text(), _render(payload)
+            committed = _comparable(path.read_text())
+            current = _comparable(_render(payload))
             if committed != current:
                 drifted.append(str(rel))
                 _print_drift(str(rel), committed, current)
