@@ -1,4 +1,4 @@
-# CI — Astra Arcana (Phase 5.3)
+# CI — Blood Rite
 #
 # Gates every push/PR on: backend tests, an app-boot smoke check, and the
 # frontend typecheck+build. AAE_ENV must be set for any step that imports the
@@ -338,6 +338,31 @@ jobs:
           name: playwright-report
           path: frontend/playwright-report/
           retention-days: 7
+
+  blood:
+    name: Blood — effects and prototype (allowed to fail)
+    runs-on: ubuntu-latest
+    # Blood is pre-alpha and nothing here is needed to build or run the app: the
+    # built effects file is committed. So this reports, and never blocks a PR.
+    continue-on-error: true
+    env:
+      VERSION: 0.0.28
+      SHA256: 6722f48ec0407017595c0539682077132385607710f1657e3766884a6483365b
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Blood, pinned by checksum
+        run: |
+          curl -fsSL --retry 3 -o /tmp/blood.tar.gz \
+            "https://github.com/anomalyco/blood/releases/download/v$VERSION/blood-$VERSION-linux-x86_64.tar.gz"
+          echo "$SHA256  /tmp/blood.tar.gz" | sha256sum -c -
+          mkdir -p "$HOME/blood" && tar xzf /tmp/blood.tar.gz -C "$HOME/blood"
+          dirname "$(find "$HOME/blood" -name blood -type f -perm -u+x | head -1)" >> "$GITHUB_PATH"
+      - name: Test the tarot prototype
+        run: make blood
+      - name: Test the effects and rebuild them
+        run: make effects
+      - name: The committed effects file matches its source
+        run: git diff --exit-code --stat -- frontend/src/effects/rite.wasm
 
   secrets-scan:
     name: Gitleaks — secret scan
