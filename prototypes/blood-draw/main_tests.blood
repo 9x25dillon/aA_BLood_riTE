@@ -1,0 +1,319 @@
+namespace astra_core
+
+// Generated from parity/mt19937.json and parity/tarot-draw.json.
+
+test "random numbers match Python bit for bit, case 1" {
+    let r = Rng.from_text("alpha")
+    assert r.random().to_bits() == 4599426439831688974
+    assert r.random().to_bits() == 4596269968934927900
+    assert r.random().to_bits() == 4591037033652920736
+    assert r.random().to_bits() == 4569632500234968064
+    assert r.random().to_bits() == 4599714997828948852
+    assert r.random().to_bits() == 4594239765845578820
+    assert r.random().to_bits() == 4605961421345976381
+    assert r.random().to_bits() == 4586691645068522048
+}
+
+test "random numbers match Python bit for bit, case 2" {
+    let r = Rng.from_text("The Fool|three_card")
+    assert r.random().to_bits() == 4603957048433311355
+    assert r.random().to_bits() == 4597568035141326304
+    assert r.random().to_bits() == 4593601818201254544
+    assert r.random().to_bits() == 4604853436275076681
+    assert r.random().to_bits() == 4602338972773569562
+    assert r.random().to_bits() == 4590357608097997464
+    assert r.random().to_bits() == 4604187471005709727
+    assert r.random().to_bits() == 4605135031085170528
+}
+
+test "random numbers match Python bit for bit, case 3" {
+    let r = Rng.from_text("12345")
+    assert r.random().to_bits() == 4600646902603987516
+    assert r.random().to_bits() == 4601877398364783580
+    assert r.random().to_bits() == 4585455217437218688
+    assert r.random().to_bits() == 4607097844435209097
+    assert r.random().to_bits() == 4593721464470676596
+    assert r.random().to_bits() == 4576945705191315712
+    assert r.random().to_bits() == 4603891489644149499
+    assert r.random().to_bits() == 4606271072429783126
+}
+
+test "random numbers match Python bit for bit, case 4" {
+    let r = Rng.from_text("")
+    assert r.random().to_bits() == 4603622946746175899
+    assert r.random().to_bits() == 4607132350573276538
+    assert r.random().to_bits() == 4582081884540905824
+    assert r.random().to_bits() == 4597888304971447176
+    assert r.random().to_bits() == 4603464297056022824
+    assert r.random().to_bits() == 4604189330485828137
+    assert r.random().to_bits() == 4603734400678752127
+    assert r.random().to_bits() == 4594987700476583188
+}
+
+test "random numbers match Python bit for bit, case 5" {
+    let r = Rng.from_text("☉ sun")
+    assert r.random().to_bits() == 4600632860641838950
+    assert r.random().to_bits() == 4593838368743511088
+    assert r.random().to_bits() == 4599270490460235400
+    assert r.random().to_bits() == 4602806769460012308
+    assert r.random().to_bits() == 4605532003712870803
+    assert r.random().to_bits() == 4604348415149551907
+    assert r.random().to_bits() == 4602530558484723728
+    assert r.random().to_bits() == 4606651780392700344
+}
+
+priv fn sig_einstein_ulm_1879() -> Signature {
+    let major: Map<str, f64> = Map.new()
+    let suit: Map<str, f64> = Map.new()
+    major.insert("chariot", 2.5)
+    major.insert("devil", 0.6)
+    major.insert("emperor", 1.68)
+    major.insert("empress", 1.5)
+    major.insert("fool", 1.0)
+    major.insert("hanged_man", 1.0)
+    major.insert("hermit", 0.4)
+    major.insert("hierophant", 0.8)
+    major.insert("high_priestess", 3.0)
+    major.insert("judgement", 1.0)
+    major.insert("magician", 1.5)
+    major.insert("moon", 2.7)
+    major.insert("star", 1.48)
+    major.insert("sun", 3.0)
+    major.insert("temperance", 1.2)
+    major.insert("tower", 1.5)
+    major.insert("wheel_of_fortune", 1.2)
+    major.insert("world", 1.2)
+    suit.insert("cups", 0.375)
+    suit.insert("pentacles", 0.25)
+    suit.insert("swords", 0.062)
+    suit.insert("wands", 0.312)
+    Signature { major_weights: move major, suit_bias: move suit }
+}
+
+test "einstein-ulm-1879 celtic_cross natal-seed-1" {
+    assert line(draw(sig_einstein_ulm_1879(), "celtic_cross", "natal-seed-1")) == "sun:U:The Heart, tower:U:The Crossing, queen_of_pentacles:U:The Foundation, knight_of_swords:R:The Recent Past, two_of_pentacles:U:The Crown, king_of_swords:U:The Near Future, eight_of_swords:U:The Self, king_of_cups:U:The Environment, moon:U:Hopes and Fears, ace_of_cups:U:The Outcome"
+}
+
+test "einstein-ulm-1879 celtic_cross 2026-07-05|oracle" {
+    assert line(draw(sig_einstein_ulm_1879(), "celtic_cross", "2026-07-05|oracle")) == "four_of_pentacles:U:The Heart, ten_of_wands:R:The Crossing, emperor:U:The Foundation, magician:U:The Recent Past, two_of_pentacles:U:The Crown, moon:R:The Near Future, nine_of_wands:U:The Self, nine_of_cups:U:The Environment, devil:U:Hopes and Fears, star:U:The Outcome"
+}
+
+test "einstein-ulm-1879 creative_expression natal-seed-1" {
+    assert line(draw(sig_einstein_ulm_1879(), "creative_expression", "natal-seed-1")) == "emperor:U:The Spark, nine_of_pentacles:R:The Form, ten_of_wands:U:The Block, nine_of_wands:R:The Offering"
+}
+
+test "einstein-ulm-1879 creative_expression 2026-07-05|oracle" {
+    assert line(draw(sig_einstein_ulm_1879(), "creative_expression", "2026-07-05|oracle")) == "ten_of_wands:R:The Spark, eight_of_wands:U:The Form, tower:U:The Block, knight_of_pentacles:U:The Offering"
+}
+
+test "einstein-ulm-1879 daily natal-seed-1" {
+    assert line(draw(sig_einstein_ulm_1879(), "daily", "natal-seed-1")) == "ten_of_wands:U:Today"
+}
+
+test "einstein-ulm-1879 daily 2026-07-05|oracle" {
+    assert line(draw(sig_einstein_ulm_1879(), "daily", "2026-07-05|oracle")) == "high_priestess:U:Today"
+}
+
+test "einstein-ulm-1879 elemental_balance natal-seed-1" {
+    assert line(draw(sig_einstein_ulm_1879(), "elemental_balance", "natal-seed-1")) == "nine_of_swords:U:Fire, seven_of_cups:R:Water, four_of_cups:U:Air, queen_of_cups:U:Earth, seven_of_wands:U:Spirit"
+}
+
+test "einstein-ulm-1879 elemental_balance 2026-07-05|oracle" {
+    assert line(draw(sig_einstein_ulm_1879(), "elemental_balance", "2026-07-05|oracle")) == "ten_of_pentacles:R:Fire, three_of_swords:U:Water, four_of_cups:U:Air, four_of_swords:U:Earth, page_of_pentacles:U:Spirit"
+}
+
+test "einstein-ulm-1879 horseshoe natal-seed-1" {
+    assert line(draw(sig_einstein_ulm_1879(), "horseshoe", "natal-seed-1")) == "ten_of_wands:U:The Past, high_priestess:R:The Present, ten_of_cups:U:Hidden Influences, five_of_pentacles:U:The Obstacle, nine_of_wands:R:The Others, sun:U:What To Do, two_of_pentacles:U:The Outcome"
+}
+
+test "einstein-ulm-1879 horseshoe 2026-07-05|oracle" {
+    assert line(draw(sig_einstein_ulm_1879(), "horseshoe", "2026-07-05|oracle")) == "six_of_cups:U:The Past, empress:U:The Present, temperance:U:Hidden Influences, sun:R:The Obstacle, ten_of_pentacles:U:The Others, death:U:What To Do, king_of_pentacles:U:The Outcome"
+}
+
+test "einstein-ulm-1879 planetary_seven natal-seed-1" {
+    assert line(draw(sig_einstein_ulm_1879(), "planetary_seven", "natal-seed-1")) == "knight_of_pentacles:U:Sun, king_of_pentacles:U:Moon, tower:U:Mercury, ace_of_wands:U:Venus, five_of_cups:R:Mars, ace_of_cups:R:Jupiter, three_of_cups:R:Saturn"
+}
+
+test "einstein-ulm-1879 planetary_seven 2026-07-05|oracle" {
+    assert line(draw(sig_einstein_ulm_1879(), "planetary_seven", "2026-07-05|oracle")) == "king_of_pentacles:U:Sun, queen_of_cups:U:Moon, two_of_swords:R:Mercury, six_of_swords:U:Venus, devil:R:Mars, page_of_wands:U:Jupiter, queen_of_pentacles:U:Saturn"
+}
+
+test "einstein-ulm-1879 relationship natal-seed-1" {
+    assert line(draw(sig_einstein_ulm_1879(), "relationship", "natal-seed-1")) == "four_of_wands:U:You, hierophant:U:The Other, four_of_cups:U:The Bond, three_of_cups:U:The Lesson, king_of_cups:R:The Becoming"
+}
+
+test "einstein-ulm-1879 relationship 2026-07-05|oracle" {
+    assert line(draw(sig_einstein_ulm_1879(), "relationship", "2026-07-05|oracle")) == "king_of_wands:U:You, emperor:R:The Other, six_of_pentacles:U:The Bond, fool:U:The Lesson, nine_of_cups:U:The Becoming"
+}
+
+test "einstein-ulm-1879 shadow_integration natal-seed-1" {
+    assert line(draw(sig_einstein_ulm_1879(), "shadow_integration", "natal-seed-1")) == "justice:U:The Mask, five_of_wands:U:The Shadow, two_of_cups:U:The Gift, nine_of_cups:U:The Integration"
+}
+
+test "einstein-ulm-1879 shadow_integration 2026-07-05|oracle" {
+    assert line(draw(sig_einstein_ulm_1879(), "shadow_integration", "2026-07-05|oracle")) == "five_of_pentacles:R:The Mask, six_of_cups:U:The Shadow, six_of_wands:U:The Gift, death:U:The Integration"
+}
+
+test "einstein-ulm-1879 three_card natal-seed-1" {
+    assert line(draw(sig_einstein_ulm_1879(), "three_card", "natal-seed-1")) == "hermit:U:Self, star:U:Mirror, judgement:U:Shadow"
+}
+
+test "einstein-ulm-1879 three_card 2026-07-05|oracle" {
+    assert line(draw(sig_einstein_ulm_1879(), "three_card", "2026-07-05|oracle")) == "five_of_cups:U:Self, nine_of_pentacles:U:Mirror, world:U:Shadow"
+}
+
+test "einstein-ulm-1879 transit_pressure natal-seed-1" {
+    assert line(draw(sig_einstein_ulm_1879(), "transit_pressure", "natal-seed-1")) == "four_of_pentacles:R:The Pressure, king_of_wands:U:What It Asks, ten_of_swords:U:The Resource, high_priestess:R:The Release"
+}
+
+test "einstein-ulm-1879 transit_pressure 2026-07-05|oracle" {
+    assert line(draw(sig_einstein_ulm_1879(), "transit_pressure", "2026-07-05|oracle")) == "ten_of_wands:U:The Pressure, empress:U:What It Asks, three_of_cups:U:The Resource, king_of_pentacles:R:The Release"
+}
+
+test "einstein-ulm-1879 tree_of_life natal-seed-1" {
+    assert line(draw(sig_einstein_ulm_1879(), "tree_of_life", "natal-seed-1")) == "emperor:R:Kether · Crown, king_of_cups:U:Chokmah · Wisdom, high_priestess:U:Binah · Understanding, seven_of_cups:U:Chesed · Mercy, ten_of_cups:R:Geburah · Severity, four_of_pentacles:U:Tiphareth · Beauty, hermit:U:Netzach · Victory, world:U:Hod · Splendour, sun:U:Yesod · Foundation, knight_of_swords:U:Malkuth · Kingdom"
+}
+
+test "einstein-ulm-1879 tree_of_life 2026-07-05|oracle" {
+    assert line(draw(sig_einstein_ulm_1879(), "tree_of_life", "2026-07-05|oracle")) == "two_of_swords:U:Kether · Crown, queen_of_cups:U:Chokmah · Wisdom, ace_of_wands:R:Binah · Understanding, page_of_pentacles:U:Chesed · Mercy, ten_of_pentacles:U:Geburah · Severity, wheel_of_fortune:U:Tiphareth · Beauty, page_of_wands:R:Netzach · Victory, four_of_wands:R:Hod · Splendour, four_of_cups:U:Yesod · Foundation, four_of_swords:U:Malkuth · Kingdom"
+}
+
+test "einstein-ulm-1879 twelve_house natal-seed-1" {
+    assert line(draw(sig_einstein_ulm_1879(), "twelve_house", "natal-seed-1")) == "devil:U:House 1, knight_of_wands:R:House 2, page_of_pentacles:R:House 3, king_of_swords:U:House 4, moon:U:House 5, ace_of_wands:R:House 6, king_of_wands:R:House 7, five_of_wands:R:House 8, knight_of_pentacles:U:House 9, sun:U:House 10, king_of_pentacles:U:House 11, king_of_cups:U:House 12"
+}
+
+test "einstein-ulm-1879 twelve_house 2026-07-05|oracle" {
+    assert line(draw(sig_einstein_ulm_1879(), "twelve_house", "2026-07-05|oracle")) == "six_of_wands:U:House 1, nine_of_cups:U:House 2, ten_of_cups:U:House 3, knight_of_pentacles:R:House 4, eight_of_swords:R:House 5, chariot:U:House 6, eight_of_wands:U:House 7, hanged_man:R:House 8, page_of_pentacles:U:House 9, seven_of_swords:U:House 10, knight_of_cups:U:House 11, high_priestess:R:House 12"
+}
+
+priv fn sig_greenwich_noon_j2000() -> Signature {
+    let major: Map<str, f64> = Map.new()
+    let suit: Map<str, f64> = Map.new()
+    major.insert("death", 1.2)
+    major.insert("devil", 3.3)
+    major.insert("emperor", 2.98)
+    major.insert("empress", 1.5)
+    major.insert("fool", 1.0)
+    major.insert("hanged_man", 1.0)
+    major.insert("hierophant", 0.48)
+    major.insert("high_priestess", 3.0)
+    major.insert("judgement", 1.0)
+    major.insert("magician", 1.5)
+    major.insert("star", 2.4)
+    major.insert("strength", 0.4)
+    major.insert("sun", 3.0)
+    major.insert("temperance", 1.0)
+    major.insert("tower", 1.5)
+    major.insert("wheel_of_fortune", 1.2)
+    major.insert("world", 1.2)
+    suit.insert("cups", 0.125)
+    suit.insert("pentacles", 0.375)
+    suit.insert("swords", 0.188)
+    suit.insert("wands", 0.312)
+    Signature { major_weights: move major, suit_bias: move suit }
+}
+
+test "greenwich-noon-j2000 celtic_cross natal-seed-1" {
+    assert line(draw(sig_greenwich_noon_j2000(), "celtic_cross", "natal-seed-1")) == "sun:U:The Heart, devil:U:The Crossing, queen_of_pentacles:U:The Foundation, two_of_pentacles:R:The Recent Past, four_of_pentacles:U:The Crown, ace_of_pentacles:U:The Near Future, knight_of_swords:U:The Self, five_of_swords:U:The Environment, star:U:Hopes and Fears, ace_of_cups:U:The Outcome"
+}
+
+test "greenwich-noon-j2000 celtic_cross 2026-07-05|oracle" {
+    assert line(draw(sig_greenwich_noon_j2000(), "celtic_cross", "2026-07-05|oracle")) == "six_of_pentacles:U:The Heart, ten_of_wands:R:The Crossing, emperor:U:The Foundation, magician:U:The Recent Past, four_of_pentacles:U:The Crown, star:R:The Near Future, nine_of_wands:U:The Self, queen_of_cups:U:The Environment, devil:U:Hopes and Fears, sun:U:The Outcome"
+}
+
+test "greenwich-noon-j2000 creative_expression natal-seed-1" {
+    assert line(draw(sig_greenwich_noon_j2000(), "creative_expression", "natal-seed-1")) == "emperor:U:The Spark, ten_of_pentacles:R:The Form, page_of_wands:U:The Block, nine_of_wands:R:The Offering"
+}
+
+test "greenwich-noon-j2000 creative_expression 2026-07-05|oracle" {
+    assert line(draw(sig_greenwich_noon_j2000(), "creative_expression", "2026-07-05|oracle")) == "nine_of_wands:R:The Spark, eight_of_wands:U:The Form, devil:U:The Block, queen_of_pentacles:U:The Offering"
+}
+
+test "greenwich-noon-j2000 daily natal-seed-1" {
+    assert line(draw(sig_greenwich_noon_j2000(), "daily", "natal-seed-1")) == "ten_of_wands:U:Today"
+}
+
+test "greenwich-noon-j2000 daily 2026-07-05|oracle" {
+    assert line(draw(sig_greenwich_noon_j2000(), "daily", "2026-07-05|oracle")) == "high_priestess:U:Today"
+}
+
+test "greenwich-noon-j2000 elemental_balance natal-seed-1" {
+    assert line(draw(sig_greenwich_noon_j2000(), "elemental_balance", "natal-seed-1")) == "queen_of_swords:U:Fire, page_of_cups:R:Water, six_of_cups:U:Air, five_of_swords:U:Earth, seven_of_wands:U:Spirit"
+}
+
+test "greenwich-noon-j2000 elemental_balance 2026-07-05|oracle" {
+    assert line(draw(sig_greenwich_noon_j2000(), "elemental_balance", "2026-07-05|oracle")) == "page_of_pentacles:R:Fire, nine_of_swords:U:Water, five_of_cups:U:Air, eight_of_swords:U:Earth, knight_of_pentacles:U:Spirit"
+}
+
+test "greenwich-noon-j2000 horseshoe natal-seed-1" {
+    assert line(draw(sig_greenwich_noon_j2000(), "horseshoe", "natal-seed-1")) == "ten_of_wands:U:The Past, high_priestess:R:The Present, king_of_cups:U:Hidden Influences, seven_of_pentacles:U:The Obstacle, nine_of_wands:R:The Others, sun:U:What To Do, four_of_pentacles:U:The Outcome"
+}
+
+test "greenwich-noon-j2000 horseshoe 2026-07-05|oracle" {
+    assert line(draw(sig_greenwich_noon_j2000(), "horseshoe", "2026-07-05|oracle")) == "nine_of_cups:U:The Past, empress:U:The Present, devil:U:Hidden Influences, sun:R:The Obstacle, page_of_pentacles:U:The Others, death:U:What To Do, king_of_pentacles:U:The Outcome"
+}
+
+test "greenwich-noon-j2000 planetary_seven natal-seed-1" {
+    assert line(draw(sig_greenwich_noon_j2000(), "planetary_seven", "natal-seed-1")) == "queen_of_pentacles:U:Sun, king_of_pentacles:U:Moon, tower:U:Mercury, ace_of_wands:U:Venus, seven_of_cups:R:Mars, two_of_cups:R:Jupiter, three_of_cups:R:Saturn"
+}
+
+test "greenwich-noon-j2000 planetary_seven 2026-07-05|oracle" {
+    assert line(draw(sig_greenwich_noon_j2000(), "planetary_seven", "2026-07-05|oracle")) == "king_of_pentacles:U:Sun, four_of_swords:U:Moon, eight_of_swords:R:Mercury, page_of_swords:U:Venus, devil:R:Mars, knight_of_wands:U:Jupiter, queen_of_pentacles:U:Saturn"
+}
+
+test "greenwich-noon-j2000 relationship natal-seed-1" {
+    assert line(draw(sig_greenwich_noon_j2000(), "relationship", "natal-seed-1")) == "four_of_wands:U:You, emperor:U:The Other, seven_of_cups:U:The Bond, five_of_cups:U:The Lesson, seven_of_swords:R:The Becoming"
+}
+
+test "greenwich-noon-j2000 relationship 2026-07-05|oracle" {
+    assert line(draw(sig_greenwich_noon_j2000(), "relationship", "2026-07-05|oracle")) == "king_of_wands:U:You, emperor:R:The Other, eight_of_pentacles:U:The Bond, fool:U:The Lesson, king_of_cups:U:The Becoming"
+}
+
+test "greenwich-noon-j2000 shadow_integration natal-seed-1" {
+    assert line(draw(sig_greenwich_noon_j2000(), "shadow_integration", "natal-seed-1")) == "hanged_man:U:The Mask, five_of_wands:U:The Shadow, four_of_cups:U:The Gift, king_of_cups:U:The Integration"
+}
+
+test "greenwich-noon-j2000 shadow_integration 2026-07-05|oracle" {
+    assert line(draw(sig_greenwich_noon_j2000(), "shadow_integration", "2026-07-05|oracle")) == "seven_of_pentacles:R:The Mask, eight_of_cups:U:The Shadow, six_of_wands:U:The Gift, temperance:U:The Integration"
+}
+
+test "greenwich-noon-j2000 three_card natal-seed-1" {
+    assert line(draw(sig_greenwich_noon_j2000(), "three_card", "natal-seed-1")) == "wheel_of_fortune:U:Self, star:U:Mirror, world:U:Shadow"
+}
+
+test "greenwich-noon-j2000 three_card 2026-07-05|oracle" {
+    assert line(draw(sig_greenwich_noon_j2000(), "three_card", "2026-07-05|oracle")) == "seven_of_cups:U:Self, ten_of_pentacles:U:Mirror, world:U:Shadow"
+}
+
+test "greenwich-noon-j2000 transit_pressure natal-seed-1" {
+    assert line(draw(sig_greenwich_noon_j2000(), "transit_pressure", "natal-seed-1")) == "six_of_pentacles:R:The Pressure, king_of_wands:U:What It Asks, king_of_swords:U:The Resource, high_priestess:R:The Release"
+}
+
+test "greenwich-noon-j2000 transit_pressure 2026-07-05|oracle" {
+    assert line(draw(sig_greenwich_noon_j2000(), "transit_pressure", "2026-07-05|oracle")) == "ten_of_wands:U:The Pressure, empress:U:What It Asks, four_of_cups:U:The Resource, king_of_pentacles:R:The Release"
+}
+
+test "greenwich-noon-j2000 tree_of_life natal-seed-1" {
+    assert line(draw(sig_greenwich_noon_j2000(), "tree_of_life", "natal-seed-1")) == "emperor:R:Kether · Crown, seven_of_swords:U:Chokmah · Wisdom, high_priestess:U:Binah · Understanding, ten_of_cups:U:Chesed · Mercy, two_of_swords:R:Geburah · Severity, six_of_pentacles:U:Tiphareth · Beauty, wheel_of_fortune:U:Netzach · Victory, world:U:Hod · Splendour, sun:U:Yesod · Foundation, two_of_pentacles:U:Malkuth · Kingdom"
+}
+
+test "greenwich-noon-j2000 tree_of_life 2026-07-05|oracle" {
+    assert line(draw(sig_greenwich_noon_j2000(), "tree_of_life", "2026-07-05|oracle")) == "eight_of_swords:U:Kether · Crown, five_of_swords:U:Chokmah · Wisdom, world:R:Binah · Understanding, page_of_pentacles:U:Chesed · Mercy, knight_of_pentacles:U:Geburah · Severity, justice:U:Tiphareth · Beauty, page_of_wands:R:Netzach · Victory, three_of_wands:R:Hod · Splendour, six_of_cups:U:Yesod · Foundation, nine_of_swords:U:Malkuth · Kingdom"
+}
+
+test "greenwich-noon-j2000 twelve_house natal-seed-1" {
+    assert line(draw(sig_greenwich_noon_j2000(), "twelve_house", "natal-seed-1")) == "devil:U:House 1, queen_of_wands:R:House 2, knight_of_pentacles:R:House 3, three_of_pentacles:U:House 4, star:U:House 5, ace_of_wands:R:House 6, king_of_wands:R:House 7, five_of_wands:R:House 8, page_of_pentacles:U:House 9, sun:U:House 10, king_of_pentacles:U:House 11, six_of_swords:U:House 12"
+}
+
+test "greenwich-noon-j2000 twelve_house 2026-07-05|oracle" {
+    assert line(draw(sig_greenwich_noon_j2000(), "twelve_house", "2026-07-05|oracle")) == "six_of_wands:U:House 1, queen_of_cups:U:House 2, king_of_cups:U:House 3, queen_of_pentacles:R:House 4, queen_of_swords:R:House 5, lovers:U:House 6, seven_of_wands:U:House 7, hanged_man:R:House 8, page_of_pentacles:U:House 9, page_of_swords:U:House 10, three_of_swords:U:House 11, high_priestess:R:House 12"
+}
+
+priv fn line(cards: Vec<Drawn>) -> str {
+    let parts: Vec<str> = []
+    for c in cards {
+        let side = if c.reversed { "R" } else { "U" }
+        parts.push("${c.card}:${side}:${c.position}")
+    }
+    std.text.join(parts, ", ")
+}

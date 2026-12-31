@@ -1,0 +1,161 @@
+namespace astra_core
+
+/// CPython-compatible MT19937: the generator behind every Astra Arcana draw.
+pub struct Rng {
+    priv mt: Vec<u32>
+    priv at: u64
+}
+
+priv fn mix(prev: u32, mult: u32) -> u32 {
+    (prev ^ (prev >> 30)).wrapping_mul(mult)
+}
+
+/// Seed the way Python's `random.Random(int(sha256(text), 16))` does.
+pub fn Rng.from_text(text: str) -> Rng {
+    let digest = std.crypto.sha256(std.bytes.of_str(text))
+    let key: Vec<u32> = []
+    for w in 0..8u64 {
+        let o = 28 - w * 4
+        key.push((digest[o].to_u32() << 24) | (digest[o + 1].to_u32() << 16) | (digest[o + 2].to_u32() << 8) | digest[o + 3].to_u32())
+    }
+    Rng.from_key(key)
+}
+
+/// `init_by_array`. `key` holds little-endian 32-bit words of the seed.
+priv fn Rng.from_key(key: Vec<u32>) -> Rng {
+    // CPython drops high zero words, so the key length follows the seed's size.
+    let len = key.len()
+    while len > 1 && key[len - 1] == 0 { len -= 1 }
+    let mt = Vec.filled<u32>(624, 0)
+    mt[0] = 19650218
+    for i in 1..624u64 { mt[i] = mix(mt[i - 1], 1812433253).wrapping_add(i.to_u32()) }
+    let i: u64 = 1
+    let j: u64 = 0
+    for _k in 0..624u64 {
+        mt[i] = (mt[i] ^ mix(mt[i - 1], 1664525)).wrapping_add(key[j]).wrapping_add(j.to_u32())
+        i += 1
+        j += 1
+        if i >= 624 { mt[0] = mt[623]; i = 1 }
+        if j >= len { j = 0 }
+    }
+    for _k in 0..623u64 {
+        mt[i] = (mt[i] ^ mix(mt[i - 1], 1566083941)).wrapping_sub(i.to_u32())
+        i += 1
+        if i >= 624 { mt[0] = mt[623]; i = 1 }
+    }
+    mt[0] = 0x80000000
+    Rng { mt: move mt, at: 624 }
+}
+
+pub fn Rng.next_u32(mut r: Rng) -> u32 {
+    if r.at >= 624 {
+        for k in 0..624u64 {
+            let y = (r.mt[k] & 0x80000000) | (r.mt[(k + 1) % 624] & 0x7fffffff)
+            let odd: u32 = if y & 1 == 1 { 0x9908b0df } else { 0 }
+            r.mt[k] = r.mt[(k + 397) % 624] ^ (y >> 1) ^ odd
+        }
+        r.at = 0
+    }
+    let y = r.mt[r.at]
+    r.at += 1
+    y = y ^ (y >> 11)
+    y = y ^ ((y << 7) & 0x9d2c5680)
+    y = y ^ ((y << 15) & 0xefc60000)
+    y ^ (y >> 18)
+}
+
+/// A 53-bit float in [0, 1), identical to Python's `random()`.
+pub fn Rng.random(mut r: Rng) -> f64 {
+    let a = (r.next_u32() >> 5).to_f64()
+    let b = (r.next_u32() >> 6).to_f64()
+    (a * 67108864.0 + b) * (1.0 / 9007199254740992.0)
+}
+
+/// How strongly a natal chart pulls each card.
+pub struct Signature {
+    major_weights: Map<str, f64>
+    suit_bias: Map<str, f64>
+}
+
+@derive(Eq, Show)
+pub struct Drawn { card: str, position: str, reversed: bool }
+
+/// Deal a spread. The same signature, spread and seed always give the same cards.
+pub fn draw(sig: Signature, spread: str, seed: str) -> Vec<Drawn> {
+    let positions = positions_for(spread)
+    let rng = Rng.from_text("${seed}\u{1}${spread}")
+    let ids: Vec<str> = []
+    let weights: Vec<f64> = []
+    for id in majors() {
+        weights.push(card_weight(sig.major_weights.lookup(id) ?? 0.0))
+        ids.push(id.clone())
+    }
+    for suit in ["wands", "cups", "swords", "pentacles"] {
+        let w = card_weight((sig.suit_bias.lookup(suit) ?? 0.0) * 3.0)
+        for rank in ranks() {
+            ids.push("${rank}_of_${suit}")
+            weights.push(w)
+        }
+    }
+    let cards: Vec<str> = []
+    for _p in positions {
+        let i = pick(mut rng, weights)
+        cards.push(ids.remove(i) ?? "")
+        let _ = weights.remove(i) ?? 0.0
+    }
+    let out: Vec<Drawn> = []
+    for i in 0..positions.len() {
+        out.push(Drawn { card: cards[i].clone(), position: positions[i].clone(), reversed: rng.random() < 0.28 })
+    }
+    out
+}
+
+priv fn card_weight(bonus: f64) -> f64 {
+    let w = 1.0 + bonus
+    if w > 0.0001 { w } else { 0.0001 }
+}
+
+priv fn pick(mut rng: Rng, weights: Vec<f64>) -> u64 {
+    let total: f64 = 0.0
+    for w in weights { total = total + w }
+    let r = rng.random() * total
+    let upto: f64 = 0.0
+    for i in 0..weights.len() {
+        upto = upto + weights[i]
+        if upto >= r { return i }
+    }
+    weights.len() - 1
+}
+
+priv fn majors() -> Vec<str> {
+    ["fool", "magician", "high_priestess", "empress", "emperor", "hierophant", "lovers", "chariot", "strength", "hermit", "wheel_of_fortune", "justice", "hanged_man", "death", "temperance", "devil", "tower", "star", "moon", "sun", "judgement", "world"]
+}
+
+priv fn ranks() -> Vec<str> {
+    ["ace", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "page", "knight", "queen", "king"]
+}
+
+pub fn positions_for(spread: str) -> Vec<str> {
+    match spread {
+        "daily" => ["Today"],
+        "elemental_balance" => ["Fire", "Water", "Air", "Earth", "Spirit"],
+        "planetary_seven" => ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn"],
+        "relationship" => ["You", "The Other", "The Bond", "The Lesson", "The Becoming"],
+        "transit_pressure" => ["The Pressure", "What It Asks", "The Resource", "The Release"],
+        "shadow_integration" => ["The Mask", "The Shadow", "The Gift", "The Integration"],
+        "creative_expression" => ["The Spark", "The Form", "The Block", "The Offering"],
+        "celtic_cross" => ["The Heart", "The Crossing", "The Foundation", "The Recent Past", "The Crown", "The Near Future", "The Self", "The Environment", "Hopes and Fears", "The Outcome"],
+        "horseshoe" => ["The Past", "The Present", "Hidden Influences", "The Obstacle", "The Others", "What To Do", "The Outcome"],
+        "tree_of_life" => ["Kether · Crown", "Chokmah · Wisdom", "Binah · Understanding", "Chesed · Mercy", "Geburah · Severity", "Tiphareth · Beauty", "Netzach · Victory", "Hod · Splendour", "Yesod · Foundation", "Malkuth · Kingdom"],
+        "twelve_house" => ["House 1", "House 2", "House 3", "House 4", "House 5", "House 6", "House 7", "House 8", "House 9", "House 10", "House 11", "House 12"],
+        _ => ["Self", "Mirror", "Shadow"],
+    }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let sig = Signature { major_weights: Map.new(), suit_bias: Map.new() }
+    for c in draw(sig, "three_card", "hello") {
+        let side = if c.reversed { " (reversed)" } else { "" }
+        std.sys.Stdio.write_out("${c.position}: ${c.card}${side}\n")?
+    }
+}

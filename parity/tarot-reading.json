@@ -1,0 +1,645 @@
+{
+ "cases": [
+  {
+   "chart": {
+    "elements": {
+     "Air": 1,
+     "Earth": 4,
+     "Fire": 5,
+     "Water": 6
+    },
+    "modalities": {
+     "Cardinal": 6,
+     "Fixed": 3,
+     "Mutable": 7
+    },
+    "planets": [
+     {
+      "element": "Water",
+      "house": 10,
+      "id": "Sun",
+      "longitude": 353.507608,
+      "modality": "Mutable",
+      "sign": "Pisces"
+     },
+     {
+      "element": "Fire",
+      "house": 6,
+      "id": "Moon",
+      "longitude": 254.523978,
+      "modality": "Mutable",
+      "sign": "Sagittarius"
+     },
+     {
+      "element": "Fire",
+      "house": 10,
+      "id": "Mercury",
+      "longitude": 3.143614,
+      "modality": "Cardinal",
+      "sign": "Aries"
+     },
+     {
+      "element": "Fire",
+      "house": 10,
+      "id": "Venus",
+      "longitude": 16.984839,
+      "modality": "Cardinal",
+      "sign": "Aries"
+     },
+     {
+      "element": "Earth",
+      "house": 7,
+      "id": "Mars",
+      "longitude": 296.914121,
+      "modality": "Cardinal",
+      "sign": "Capricorn"
+     },
+     {
+      "element": "Air",
+      "house": 9,
+      "id": "Jupiter",
+      "longitude": 327.484069,
+      "modality": "Fixed",
+      "sign": "Aquarius"
+     },
+     {
+      "element": "Fire",
+      "house": 10,
+      "id": "Saturn",
+      "longitude": 4.189812,
+      "modality": "Cardinal",
+      "sign": "Aries"
+     },
+     {
+      "element": "Earth",
+      "house": 3,
+      "id": "Uranus",
+      "longitude": 151.288605,
+      "modality": "Mutable",
+      "sign": "Virgo"
+     },
+     {
+      "element": "Earth",
+      "house": 11,
+      "id": "Neptune",
+      "longitude": 37.87196,
+      "modality": "Fixed",
+      "sign": "Taurus"
+     },
+     {
+      "element": "Earth",
+      "house": 11,
+      "id": "Pluto",
+      "longitude": 54.725562,
+      "modality": "Fixed",
+      "sign": "Taurus"
+     },
+     {
+      "element": "Air",
+      "house": 8,
+      "id": "North Node",
+      "longitude": 302.731278,
+      "modality": "Fixed",
+      "sign": "Aquarius"
+     },
+     {
+      "element": "Fire",
+      "house": 2,
+      "id": "South Node",
+      "longitude": 122.731278,
+      "modality": "Fixed",
+      "sign": "Leo"
+     },
+     {
+      "element": "Earth",
+      "house": 11,
+      "id": "Chiron",
+      "longitude": 35.544685,
+      "modality": "Fixed",
+      "sign": "Taurus"
+     },
+     {
+      "element": "Fire",
+      "house": 11,
+      "id": "Lilith",
+      "longitude": 27.976707,
+      "modality": "Cardinal",
+      "sign": "Aries"
+     },
+     {
+      "element": "Fire",
+      "house": 10,
+      "id": "Part of Fortune",
+      "longitude": 2.612227,
+      "modality": "Cardinal",
+      "sign": "Aries"
+     },
+     {
+      "element": "Water",
+      "house": 1,
+      "id": "Ascendant",
+      "longitude": 101.595857,
+      "modality": "Cardinal",
+      "sign": "Cancer"
+     },
+     {
+      "element": "Water",
+      "house": 10,
+      "id": "Midheaven",
+      "longitude": 342.772639,
+      "modality": "Mutable",
+      "sign": "Pisces"
+     }
+    ]
+   },
+   "id": "einstein-ulm-1879",
+   "readings": [
+    {
+     "cards": [
+      {
+       "card": "queen_of_pentacles",
+       "meaning": "**Queen of Pentacles** (upright) in the *Self* position speaks of nurturing, resourceful, grounded care. Its keywords \u2014 nurture, abundance, practicality, care \u2014 color how this card is moving for you now.",
+       "position": "Self",
+       "reversed": false
+      },
+      {
+       "card": "five_of_wands",
+       "meaning": "**Five of Wands** (reversed) in the *Mirror* position speaks of avoidable conflict, exhaustion, ego clashes. Its keywords \u2014 competition, friction, tension, conflict \u2014 color how this card is moving for you now.",
+       "position": "Mirror",
+       "reversed": true
+      },
+      {
+       "card": "king_of_cups",
+       "meaning": "**King of Cups** (upright) in the *Shadow* position speaks of emotional mastery held with calm. Its keywords \u2014 composure, balance, wisdom, diplomacy \u2014 color how this card is moving for you now.",
+       "position": "Shadow",
+       "reversed": false
+      }
+     ],
+     "date": null,
+     "question": "what should I focus on",
+     "seed": "Ascendant:101.6|Chiron:35.54|Jupiter:327.48|Lilith:27.98|Mars:296.91|Mercury:3.14|Midheaven:342.77|Moon:254.52|Neptune:37.87|North Node:302.73|Part of Fortune:2.61|Pluto:54.73|Saturn:4.19|South Node:122.73|Sun:353.51|Uranus:151.29|Venus:16.98#three_card#what should i focus on",
+     "source": "golden_dawn",
+     "spread": "three_card"
+    },
+    {
+     "cards": [
+      {
+       "card": "queen_of_pentacles",
+       "meaning": "**Queen of Pentacles** (reversed) in the *Today* position speaks of self-neglect, or smothering. Its keywords \u2014 nurture, abundance, practicality, care \u2014 color how this card is moving for you now.",
+       "position": "Today",
+       "reversed": true
+      }
+     ],
+     "date": "2026-07-05",
+     "question": "guidance for today",
+     "seed": "Ascendant:101.6|Chiron:35.54|Jupiter:327.48|Lilith:27.98|Mars:296.91|Mercury:3.14|Midheaven:342.77|Moon:254.52|Neptune:37.87|North Node:302.73|Part of Fortune:2.61|Pluto:54.73|Saturn:4.19|South Node:122.73|Sun:353.51|Uranus:151.29|Venus:16.98#daily#guidance for today#2026-07-05",
+     "source": "golden_dawn",
+     "spread": "daily"
+    },
+    {
+     "cards": [
+      {
+       "card": "page_of_wands",
+       "meaning": "**Page of Wands** (upright) in the *You* position speaks of an eager spark; a free-spirited explorer. Its keywords \u2014 curiosity, enthusiasm, exploration, free spirit \u2014 color how this card is moving for you now.",
+       "position": "You",
+       "reversed": false
+      },
+      {
+       "card": "three_of_wands",
+       "meaning": "**Three of Wands** (upright) in the *The Other* position speaks of foresight rewarded; horizons widening. Its keywords \u2014 foresight, expansion, progress, enterprise \u2014 color how this card is moving for you now.",
+       "position": "The Other",
+       "reversed": false
+      },
+      {
+       "card": "chariot",
+       "meaning": "**The Chariot** (upright) in the *The Bond* position speaks of victory through directed will and emotional self-command. Its keywords \u2014 will, direction, drive, mastery \u2014 color how this archetype is moving for you now. In your chart, this trump already lives here: Ascendant in Cancer (house 1) \u2014 The Chariot working through identity and embodiment.",
+       "position": "The Bond",
+       "reversed": false
+      },
+      {
+       "card": "high_priestess",
+       "meaning": "**The High Priestess** (upright) in the *The Lesson* position speaks of trust in the inner voice that knows before it can explain. Its keywords \u2014 intuition, mystery, inner knowing, stillness \u2014 color how this archetype is moving for you now. In your chart, this trump already lives here: Moon in Sagittarius (house 6) \u2014 The High Priestess working through health, craft, devotion, and service.",
+       "position": "The Lesson",
+       "reversed": false
+      },
+      {
+       "card": "ten_of_cups",
+       "meaning": "**Ten of Cups** (upright) in the *The Becoming* position speaks of lasting emotional fulfillment and belonging. Its keywords \u2014 harmony, family, fulfillment, belonging \u2014 color how this card is moving for you now.",
+       "position": "The Becoming",
+       "reversed": false
+      }
+     ],
+     "date": null,
+     "question": "where is this bond going",
+     "seed": "Ascendant:101.6|Chiron:35.54|Jupiter:327.48|Lilith:27.98|Mars:296.91|Mercury:3.14|Midheaven:342.77|Moon:254.52|Neptune:37.87|North Node:302.73|Part of Fortune:2.61|Pluto:54.73|Saturn:4.19|South Node:122.73|Sun:353.51|Uranus:151.29|Venus:16.98#relationship#where is this bond going#src:thoth",
+     "source": "thoth",
+     "spread": "relationship"
+    }
+   ],
+   "signature": {
+    "dominant_element": "Water",
+    "dominant_modality": "Mutable",
+    "links": [
+     {
+      "body": "Sun",
+      "card_id": "sun",
+      "note": "Sun in Pisces (house 10) \u2014 The Sun working through calling, visibility, and public role."
+     },
+     {
+      "body": "Moon",
+      "card_id": "high_priestess",
+      "note": "Moon in Sagittarius (house 6) \u2014 The High Priestess working through health, craft, devotion, and service."
+     },
+     {
+      "body": "Ascendant",
+      "card_id": "chariot",
+      "note": "Ascendant in Cancer (house 1) \u2014 The Chariot working through identity and embodiment."
+     },
+     {
+      "body": "Mercury",
+      "card_id": "magician",
+      "note": "Mercury in Aries (house 10) \u2014 The Magician working through calling, visibility, and public role."
+     },
+     {
+      "body": "Venus",
+      "card_id": "empress",
+      "note": "Venus in Aries (house 10) \u2014 The Empress working through calling, visibility, and public role."
+     },
+     {
+      "body": "Mars",
+      "card_id": "tower",
+      "note": "Mars in Capricorn (house 7) \u2014 The Tower working through partnership and the mirror of the Other."
+     },
+     {
+      "body": "Jupiter",
+      "card_id": "wheel_of_fortune",
+      "note": "Jupiter in Aquarius (house 9) \u2014 Wheel of Fortune working through belief, travel, and philosophy."
+     },
+     {
+      "body": "Saturn",
+      "card_id": "world",
+      "note": "Saturn in Aries (house 10) \u2014 The World working through calling, visibility, and public role."
+     },
+     {
+      "body": "Uranus",
+      "card_id": "fool",
+      "note": "Uranus in Virgo (house 3) \u2014 The Fool working through language, learning, and the near world."
+     },
+     {
+      "body": "Neptune",
+      "card_id": "hanged_man",
+      "note": "Neptune in Taurus (house 11) \u2014 The Hanged Man working through community, future, and networks."
+     },
+     {
+      "body": "Pluto",
+      "card_id": "judgement",
+      "note": "Pluto in Taurus (house 11) \u2014 Judgement working through community, future, and networks."
+     },
+     {
+      "body": "North Node",
+      "card_id": "star",
+      "note": "North Node in Aquarius (house 8) \u2014 The Star working through shadow, intimacy, death, and shared power."
+     },
+     {
+      "body": "Midheaven",
+      "card_id": "moon",
+      "note": "Midheaven in Pisces (house 10) \u2014 The Moon working through calling, visibility, and public role."
+     }
+    ],
+    "shadows": [
+     "Justice",
+     "The Lovers",
+     "The Star"
+    ],
+    "themes": [
+     "The Sun",
+     "The High Priestess",
+     "The Moon",
+     "The Chariot",
+     "The Emperor"
+    ]
+   }
+  },
+  {
+   "chart": {
+    "elements": {
+     "Air": 3,
+     "Earth": 6,
+     "Fire": 5,
+     "Water": 2
+    },
+    "modalities": {
+     "Cardinal": 8,
+     "Fixed": 6,
+     "Mutable": 2
+    },
+    "planets": [
+     {
+      "element": "Earth",
+      "house": 10,
+      "id": "Sun",
+      "longitude": 280.368919,
+      "modality": "Cardinal",
+      "sign": "Capricorn"
+     },
+     {
+      "element": "Water",
+      "house": 7,
+      "id": "Moon",
+      "longitude": 223.323751,
+      "modality": "Fixed",
+      "sign": "Scorpio"
+     },
+     {
+      "element": "Earth",
+      "house": 9,
+      "id": "Mercury",
+      "longitude": 271.889277,
+      "modality": "Cardinal",
+      "sign": "Capricorn"
+     },
+     {
+      "element": "Fire",
+      "house": 8,
+      "id": "Venus",
+      "longitude": 241.565788,
+      "modality": "Mutable",
+      "sign": "Sagittarius"
+     },
+     {
+      "element": "Air",
+      "house": 12,
+      "id": "Mars",
+      "longitude": 327.963303,
+      "modality": "Fixed",
+      "sign": "Aquarius"
+     },
+     {
+      "element": "Fire",
+      "house": 1,
+      "id": "Jupiter",
+      "longitude": 25.253087,
+      "modality": "Cardinal",
+      "sign": "Aries"
+     },
+     {
+      "element": "Earth",
+      "house": 1,
+      "id": "Saturn",
+      "longitude": 40.395663,
+      "modality": "Fixed",
+      "sign": "Taurus"
+     },
+     {
+      "element": "Air",
+      "house": 11,
+      "id": "Uranus",
+      "longitude": 314.809188,
+      "modality": "Fixed",
+      "sign": "Aquarius"
+     },
+     {
+      "element": "Air",
+      "house": 11,
+      "id": "Neptune",
+      "longitude": 303.193013,
+      "modality": "Fixed",
+      "sign": "Aquarius"
+     },
+     {
+      "element": "Fire",
+      "house": 8,
+      "id": "Pluto",
+      "longitude": 251.454779,
+      "modality": "Mutable",
+      "sign": "Sagittarius"
+     },
+     {
+      "element": "Fire",
+      "house": 5,
+      "id": "North Node",
+      "longitude": 123.954023,
+      "modality": "Fixed",
+      "sign": "Leo"
+     },
+     {
+      "element": "Air",
+      "house": 11,
+      "id": "South Node",
+      "longitude": 303.954023,
+      "modality": "Fixed",
+      "sign": "Aquarius"
+     },
+     {
+      "element": "Fire",
+      "house": 8,
+      "id": "Chiron",
+      "longitude": 251.617626,
+      "modality": "Mutable",
+      "sign": "Sagittarius"
+     },
+     {
+      "element": "Fire",
+      "house": 9,
+      "id": "Lilith",
+      "longitude": 263.464333,
+      "modality": "Mutable",
+      "sign": "Sagittarius"
+     },
+     {
+      "element": "Air",
+      "house": 11,
+      "id": "Part of Fortune",
+      "longitude": 327.220068,
+      "modality": "Fixed",
+      "sign": "Aquarius"
+     },
+     {
+      "element": "Fire",
+      "house": 1,
+      "id": "Ascendant",
+      "longitude": 24.265235,
+      "modality": "Cardinal",
+      "sign": "Aries"
+     },
+     {
+      "element": "Earth",
+      "house": 10,
+      "id": "Midheaven",
+      "longitude": 279.611088,
+      "modality": "Cardinal",
+      "sign": "Capricorn"
+     }
+    ]
+   },
+   "id": "greenwich-noon-j2000",
+   "readings": [
+    {
+     "cards": [
+      {
+       "card": "world",
+       "meaning": "**The World** (upright) in the *Self* position speaks of wholeness; a cycle completed and danced to its center. Its keywords \u2014 completion, wholeness, integration, fulfillment \u2014 color how this archetype is moving for you now. In your chart, this trump already lives here: Saturn in Taurus (house 1) \u2014 The World working through identity and embodiment.",
+       "position": "Self",
+       "reversed": false
+      },
+      {
+       "card": "wheel_of_fortune",
+       "meaning": "**Wheel of Fortune** (reversed) in the *Mirror* position speaks of resisting the turn, or blaming fate for everything. Its keywords \u2014 cycles, fate, turning point, expansion \u2014 color how this archetype is moving for you now. In your chart, this trump already lives here: Jupiter in Aries (house 1) \u2014 Wheel of Fortune working through identity and embodiment.",
+       "position": "Mirror",
+       "reversed": true
+      },
+      {
+       "card": "ten_of_pentacles",
+       "meaning": "**Ten of Pentacles** (upright) in the *Shadow* position speaks of lasting wealth, legacy, and rootedness. Its keywords \u2014 legacy, family, stability, completion \u2014 color how this card is moving for you now.",
+       "position": "Shadow",
+       "reversed": false
+      }
+     ],
+     "date": null,
+     "question": "what should I focus on",
+     "seed": "Ascendant:24.27|Chiron:251.62|Jupiter:25.25|Lilith:263.46|Mars:327.96|Mercury:271.89|Midheaven:279.61|Moon:223.32|Neptune:303.19|North Node:123.95|Part of Fortune:327.22|Pluto:251.45|Saturn:40.4|South Node:303.95|Sun:280.37|Uranus:314.81|Venus:241.57#three_card#what should i focus on",
+     "source": "golden_dawn",
+     "spread": "three_card"
+    },
+    {
+     "cards": [
+      {
+       "card": "four_of_wands",
+       "meaning": "**Four of Wands** (reversed) in the *Today* position speaks of a muted celebration or unstable foundations. Its keywords \u2014 celebration, harmony, home, milestone \u2014 color how this card is moving for you now.",
+       "position": "Today",
+       "reversed": true
+      }
+     ],
+     "date": "2026-07-05",
+     "question": "guidance for today",
+     "seed": "Ascendant:24.27|Chiron:251.62|Jupiter:25.25|Lilith:263.46|Mars:327.96|Mercury:271.89|Midheaven:279.61|Moon:223.32|Neptune:303.19|North Node:123.95|Part of Fortune:327.22|Pluto:251.45|Saturn:40.4|South Node:303.95|Sun:280.37|Uranus:314.81|Venus:241.57#daily#guidance for today#2026-07-05",
+     "source": "golden_dawn",
+     "spread": "daily"
+    },
+    {
+     "cards": [
+      {
+       "card": "ten_of_pentacles",
+       "meaning": "**Ten of Pentacles** (upright) in the *You* position speaks of lasting wealth, legacy, and rootedness. Its keywords \u2014 legacy, family, stability, completion \u2014 color how this card is moving for you now.",
+       "position": "You",
+       "reversed": false
+      },
+      {
+       "card": "magician",
+       "meaning": "**The Magician** (reversed) in the *The Other* position speaks of scattered energy, manipulation, or talent left unused. Its keywords \u2014 will, language, craft, manifestation \u2014 color how this archetype is moving for you now. In your chart, this trump already lives here: Mercury in Capricorn (house 9) \u2014 The Magician working through belief, travel, and philosophy.",
+       "position": "The Other",
+       "reversed": true
+      },
+      {
+       "card": "king_of_wands",
+       "meaning": "**King of Wands** (upright) in the *The Bond* position speaks of visionary leadership that inspires action. Its keywords \u2014 leadership, vision, boldness, mastery \u2014 color how this card is moving for you now.",
+       "position": "The Bond",
+       "reversed": false
+      },
+      {
+       "card": "four_of_pentacles",
+       "meaning": "**Four of Pentacles** (upright) in the *The Lesson* position speaks of stability and security held close. Its keywords \u2014 security, control, saving, holding \u2014 color how this card is moving for you now.",
+       "position": "The Lesson",
+       "reversed": false
+      },
+      {
+       "card": "seven_of_swords",
+       "meaning": "**Seven of Swords** (upright) in the *The Becoming* position speaks of strategy, cunning, acting alone. Its keywords \u2014 strategy, stealth, cunning, evasion \u2014 color how this card is moving for you now.",
+       "position": "The Becoming",
+       "reversed": false
+      }
+     ],
+     "date": null,
+     "question": "where is this bond going",
+     "seed": "Ascendant:24.27|Chiron:251.62|Jupiter:25.25|Lilith:263.46|Mars:327.96|Mercury:271.89|Midheaven:279.61|Moon:223.32|Neptune:303.19|North Node:123.95|Part of Fortune:327.22|Pluto:251.45|Saturn:40.4|South Node:303.95|Sun:280.37|Uranus:314.81|Venus:241.57#relationship#where is this bond going#src:thoth",
+     "source": "thoth",
+     "spread": "relationship"
+    }
+   ],
+   "signature": {
+    "dominant_element": "Earth",
+    "dominant_modality": "Cardinal",
+    "links": [
+     {
+      "body": "Sun",
+      "card_id": "sun",
+      "note": "Sun in Capricorn (house 10) \u2014 The Sun working through calling, visibility, and public role."
+     },
+     {
+      "body": "Moon",
+      "card_id": "high_priestess",
+      "note": "Moon in Scorpio (house 7) \u2014 The High Priestess working through partnership and the mirror of the Other."
+     },
+     {
+      "body": "Ascendant",
+      "card_id": "emperor",
+      "note": "Ascendant in Aries (house 1) \u2014 The Emperor working through identity and embodiment."
+     },
+     {
+      "body": "Mercury",
+      "card_id": "magician",
+      "note": "Mercury in Capricorn (house 9) \u2014 The Magician working through belief, travel, and philosophy."
+     },
+     {
+      "body": "Venus",
+      "card_id": "empress",
+      "note": "Venus in Sagittarius (house 8) \u2014 The Empress working through shadow, intimacy, death, and shared power."
+     },
+     {
+      "body": "Mars",
+      "card_id": "tower",
+      "note": "Mars in Aquarius (house 12) \u2014 The Tower working through dreams, isolation, spirit, and the unconscious."
+     },
+     {
+      "body": "Jupiter",
+      "card_id": "wheel_of_fortune",
+      "note": "Jupiter in Aries (house 1) \u2014 Wheel of Fortune working through identity and embodiment."
+     },
+     {
+      "body": "Saturn",
+      "card_id": "world",
+      "note": "Saturn in Taurus (house 1) \u2014 The World working through identity and embodiment."
+     },
+     {
+      "body": "Uranus",
+      "card_id": "fool",
+      "note": "Uranus in Aquarius (house 11) \u2014 The Fool working through community, future, and networks."
+     },
+     {
+      "body": "Neptune",
+      "card_id": "hanged_man",
+      "note": "Neptune in Aquarius (house 11) \u2014 The Hanged Man working through community, future, and networks."
+     },
+     {
+      "body": "Pluto",
+      "card_id": "judgement",
+      "note": "Pluto in Sagittarius (house 8) \u2014 Judgement working through shadow, intimacy, death, and shared power."
+     },
+     {
+      "body": "North Node",
+      "card_id": "star",
+      "note": "North Node in Leo (house 5) \u2014 The Star working through creativity, romance, and play."
+     },
+     {
+      "body": "Midheaven",
+      "card_id": "devil",
+      "note": "Midheaven in Capricorn (house 10) \u2014 The Devil working through calling, visibility, and public role."
+     }
+    ],
+    "shadows": [
+     "Death",
+     "The Chariot",
+     "The Moon"
+    ],
+    "themes": [
+     "The Devil",
+     "The Sun",
+     "The High Priestess",
+     "The Emperor",
+     "The Star"
+    ]
+   }
+  }
+ ],
+ "schema": "astra-parity/tarot-reading@1"
+}

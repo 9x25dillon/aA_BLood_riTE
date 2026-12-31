@@ -1,0 +1,3549 @@
+/* theme.css — Dark alchemical / obsidian palette with antique gold + copper. */
+
+:root {
+  --void: #060609;
+  --obsidian: #0b0b0f;
+  --obsidian-2: #14141b;
+  --obsidian-3: #1d1d27;
+  --gold: #c9a84c;
+  --gold-soft: #e0c578;
+  --gold-bright: #f2dca0;
+  --copper: #b87333;
+  --sepia: #c9b48a;
+  --parchment: #e8dcc0;
+  --ink: #9a8f78;
+  --rule: #3a3320;
+  --danger: #b03a2e;
+  --harmonious: #2e86c1;
+  /* Mystic accent — amethyst, woven sparingly alongside gold + copper */
+  --amethyst: #8bc5ad;
+  --amethyst-soft: #b5dcca;
+
+  /* Reusable luminous shadows */
+  --glow-gold: 0 0 24px rgba(201, 168, 76, 0.22);
+  --glow-gold-strong: 0 0 40px rgba(201, 168, 76, 0.3);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --serif: "EB Garamond", "Cormorant Garamond", Garamond, "Times New Roman", serif;
+  --display: "Cormorant Garamond", "EB Garamond", Garamond, serif;
+}
+
+* { box-sizing: border-box; }
+
+/* Selection echoes the gold accent rather than the OS default blue. */
+::selection { background: rgba(201, 168, 76, 0.28); color: var(--gold-bright); }
+
+/* Custom scrollbars — slim, gilt, in keeping with the observatory. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(201, 168, 76, 0.3) transparent;
+}
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(201, 168, 76, 0.35), rgba(184, 115, 51, 0.3));
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(224, 197, 120, 0.55), rgba(201, 168, 76, 0.45));
+  background-clip: padding-box;
+}
+/* Leaflet uses content-box internally */
+.leaflet-container * { box-sizing: content-box; }
+.leaflet-container { font-family: var(--serif); }
+
+html, body, #root {
+  margin: 0;
+  height: 100%;
+  background:
+    radial-gradient(1200px 800px at 70% -10%, #16161f 0%, var(--obsidian) 55%) fixed;
+  color: var(--parchment);
+  font-family: var(--serif);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Subtle nebula smears — depth behind the starfield canvas. The whole field
+   breathes and drifts almost imperceptibly so the sky feels alive. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -8%;
+  pointer-events: none;
+  background-image:
+    radial-gradient(ellipse 700px 420px at 18% 22%, rgba(38, 28, 72, 0.18), transparent),
+    radial-gradient(ellipse 500px 700px at 82% 72%, rgba(18, 36, 60, 0.14), transparent),
+    radial-gradient(ellipse 350px 220px at 62% 8%,  rgba(72, 44, 18, 0.09), transparent);
+  z-index: 0;
+  animation: nebulaDrift 48s ease-in-out infinite alternate;
+}
+@keyframes nebulaDrift {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(2.5%, -2%, 0) scale(1.06); }
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 300px 1fr 420px;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    "header header header"
+    "controls wheel detail"
+    "controls timeline detail";
+  gap: 18px;
+  /* R-3: auto height, not a fixed 100vh — tall chapter surfaces used to
+     OVERFLOW their grid tracks (the page scrolled but the detail column's
+     area stayed viewport-sized, so the sticky margin glass had no track to
+     travel). Growing the grid keeps the margin pinned all the way down. */
+  height: auto;
+  min-height: 100vh;
+  /* Add the device safe-area insets to the base padding so the notch and
+     home-indicator never clip the shell in iOS standalone (viewport-fit=cover). */
+  padding: calc(18px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right))
+           calc(18px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));
+}
+
+@media (max-width: 1100px) {
+  .app {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "header"
+      "wheel"
+      "timeline"
+      "controls"
+      "detail";
+    height: auto;
+  }
+}
+
+.masthead { grid-area: header; }
+.masthead h1 {
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  font-size: 28px;
+  margin: 0;
+  /* Gilt gradient text with a slow shimmer sweep across the lettering. */
+  background: linear-gradient(
+    100deg,
+    var(--gold) 0%, var(--gold-soft) 30%,
+    var(--gold-bright) 48%, var(--gold-soft) 66%, var(--gold) 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 18px rgba(201, 168, 76, 0.28));
+  animation: titleShimmer 9s linear infinite;
+}
+@keyframes titleShimmer {
+  0%   { background-position: 0% center; }
+  100% { background-position: 220% center; }
+}
+.masthead .sub {
+  color: var(--ink);
+  font-style: italic;
+  font-size: 14px;
+  margin-top: 2px;
+}
+
+.panel {
+  background: linear-gradient(180deg, var(--obsidian-2), var(--obsidian));
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  box-shadow: 0 0 30px rgba(0, 0, 0, 0.5), inset 0 0 1px rgba(201, 168, 76, 0.2);
+  padding: 16px;
+  overflow: auto;
+  transition: border-color 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out);
+}
+.panel:hover {
+  border-color: rgba(201, 168, 76, 0.28);
+  box-shadow: 0 0 34px rgba(0, 0, 0, 0.55), inset 0 0 1px rgba(201, 168, 76, 0.3);
+}
+
+.controls { grid-area: controls; }
+.wheel-area { grid-area: wheel; display: flex; align-items: center; justify-content: center; position: relative; }
+/* Touch pass: the wheel scales to the viewport (its viewBox keeps geometry),
+   and long-press must read as a gesture, not a text-selection/callout. */
+.wheel-area svg {
+  max-width: min(100%, 720px);
+  height: auto;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Offline app shell: the wheel is a restored last cast, not a live compute. */
+.offline-note {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  font-family: var(--serif);
+  font-size: 12px;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  color: var(--amethyst-soft);
+  background: rgba(11, 11, 15, 0.82);
+  border: 1px solid var(--amethyst);
+  border-radius: 999px;
+  padding: 3px 14px;
+  pointer-events: none;
+}
+/* Queued-ask notice sits just below the offline note when both are present. */
+.queued-note {
+  top: 42px;
+  color: var(--gold-soft, var(--gold));
+  border-color: var(--gold);
+}
+/* Stripe redirect-return verdict (Track E-3). Unlike the offline notes this is
+   in the document flow and interactive — it carries an acknowledgement, and a
+   purchase deserves to be read rather than glanced past. */
+.checkout-note {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0 0 10px;
+  padding: 8px 16px;
+  font-family: var(--serif);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: var(--gold-soft, var(--gold));
+  background: rgba(11, 11, 15, 0.82);
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+}
+.checkout-note.is-live { color: var(--ion); border-color: var(--ion); }
+.checkout-note-ok { width: auto; font-size: 11px; padding: 2px 12px; }
+
+/* Track E-1 — the threshold band. Sits above the wheel on a first visit and
+   retires for good once the wheel is somebody's own chart. Deliberately quiet:
+   the instrument behind it is doing the arguing. */
+/* The band gets its own full-width row between masthead and stage — added ONLY
+   while it exists, so the grid is byte-identical for everyone past the
+   threshold. It must not live inside .wheel-area: the chapter dial's at-rest
+   ring is absolutely centred on that box, so a flex child there pushes the
+   wheel down while the dial stays put, and node I lands on top of the band's
+   own buttons (measured — the first attempt did exactly that). */
+.app.has-threshold {
+  grid-template-areas:
+    "header header header"
+    "threshold threshold threshold"
+    "controls wheel detail"
+    "controls timeline detail";
+  grid-template-rows: auto auto 1fr auto;
+}
+@media (max-width: 1100px) {
+  .app.has-threshold {
+    grid-template-areas: "header" "threshold" "wheel" "timeline" "controls" "detail";
+  }
+}
+/* Grid, not flex-wrap. A wrapping flex row put the fine print at left:403 on a
+   412px screen instead of breaking to its own line — and that single overflow
+   expanded the mobile LAYOUT VIEWPORT to 688px, which took the fixed thumb arc
+   with it and pushed half the chapter nodes off-screen. Explicit tracks can't
+   do that. */
+.threshold {
+  grid-area: threshold;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px 28px;
+  margin: 0;
+  padding: 14px 18px;
+  border: 1px solid var(--rule);
+  border-left: 2px solid var(--gold);
+  border-radius: 0 8px 8px 0;
+  background: linear-gradient(180deg, var(--glass-hi), var(--glass-lo));
+}
+.threshold-say { min-width: 0; }
+.threshold-title {
+  margin: 0 0 3px;
+  font-family: var(--display);
+  font-size: 22px;
+  letter-spacing: 0.01em;
+  color: var(--gold-soft);
+}
+.threshold-sub {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+  max-width: 58ch;
+}
+/* The ion trace stays rationed to live computation — this genuinely is one. */
+.th-live { color: var(--ion); }
+.threshold-do {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.threshold-primary {
+  width: auto;
+  padding: 8px 20px;
+  font-family: var(--serif);
+  font-size: 14px;
+  border-radius: 999px;
+  border: 1px solid var(--gold);
+  background: rgba(201, 168, 76, 0.12);
+  color: var(--gold-soft);
+  cursor: pointer;
+}
+.threshold-primary:hover { background: rgba(201, 168, 76, 0.22); }
+.threshold-second { width: auto; font-size: 12.5px; padding: 5px 14px; }
+.threshold-fine {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--ink);
+  opacity: 0.75;
+}
+@media (max-width: 700px) {
+  .threshold { grid-template-columns: minmax(0, 1fr); }
+  .threshold-do { flex-wrap: wrap; }
+  .threshold-primary { flex: 1 1 auto; }
+}
+
+/* E-2a — depth as state, never as presence. A waiting node keeps its exact
+   position and stays fully operable; only its light changes. Nothing is
+   disabled: pointer-events and keys are untouched on purpose. */
+.dial-node.waiting {
+  opacity: 0.42;
+  border-color: color-mix(in srgb, var(--gold) 22%, transparent);
+}
+.dial-node.waiting .dial-num { color: color-mix(in srgb, var(--gold-soft) 62%, transparent); }
+.dial-node.waiting.myst { border-color: color-mix(in srgb, var(--amethyst) 22%, transparent); }
+.dial-node.waiting:hover,
+.dial-node.waiting:focus-visible { opacity: 0.85; }
+
+/* What a chapter is waiting for, said once at the top of the chapter itself. */
+.chapter-needs {
+  margin: 0 0 14px;
+  padding: 9px 14px;
+  border: 1px dashed color-mix(in srgb, var(--gold) 34%, transparent);
+  border-radius: 8px;
+  font-family: var(--serif);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.detail { grid-area: detail; }
+.timeline { grid-area: timeline; }
+
+/* Track R (R-2): the margin glass — one panel, three zones. Zone 1 holds the
+   selection's identity, zone 2 scrolls its prose + Astra's reflection, and
+   zone 3 pins Ask at the foot so it's reachable from every chapter. */
+.detail.margin-glass {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  /* The stage's rows can outgrow 100vh (tall chapter surfaces); the margin
+     rides along sticky and viewport-capped so the Ask foot never leaves
+     reach — the glass pane the wireframe draws. */
+  position: sticky;
+  top: 18px;
+  align-self: start;
+  max-height: calc(100vh - 36px);
+}
+.margin-head {
+  flex: none;
+  max-height: 46%;
+  overflow-y: auto;
+  padding: 16px 16px 10px;
+  border-bottom: 1px solid var(--rule);
+}
+.margin-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 16px;
+}
+.margin-foot {
+  flex: none;
+  padding: 10px 16px;
+  border-top: 1px solid var(--rule);
+  background: rgba(11, 11, 15, 0.55);
+}
+@media (max-width: 1100px) {
+  /* Mobile: the margin stacks below the stage (fig. 3) — natural height,
+     no inner scroll regions, the page itself scrolls. */
+  .detail.margin-glass { overflow: visible; position: static; max-height: none; }
+  .margin-head { max-height: none; overflow: visible; }
+  .margin-body { overflow: visible; }
+}
+.margin-journal { margin: 10px 0 14px; }
+.margin-journal-head {
+  font-size: 12px;
+  color: var(--gold-soft);
+  letter-spacing: 0.06em;
+  margin-bottom: 4px;
+}
+
+h2.section {
+  font-family: var(--display);
+  font-size: 16px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 6px;
+  margin: 4px 0 12px;
+}
+
+label.field {
+  display: block;
+  font-size: 12px;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+label.field span { display: block; margin-bottom: 3px; letter-spacing: 0.04em; }
+
+input, select, button, textarea {
+  font-family: var(--serif);
+  background: var(--obsidian-3);
+  color: var(--parchment);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 7px 9px;
+  font-size: 14px;
+  width: 100%;
+  transition: border-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(201, 168, 76, 0.15);
+}
+input:hover:not(:focus), select:hover:not(:focus), textarea:hover:not(:focus) {
+  border-color: rgba(201, 168, 76, 0.4);
+}
+
+.row { display: flex; gap: 8px; }
+.row > * { flex: 1; }
+
+button.primary {
+  position: relative;
+  background: linear-gradient(180deg, var(--gold-soft), var(--copper));
+  color: #1a1206;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  border: none;
+  overflow: hidden;
+  transition: filter 0.18s var(--ease-out), transform 0.12s var(--ease-out),
+              box-shadow 0.25s var(--ease-out);
+}
+button.primary:hover {
+  filter: brightness(1.1);
+  box-shadow: var(--glow-gold);
+  transform: translateY(-1px);
+}
+button.primary:active { transform: translateY(1px); filter: brightness(1.02); }
+/* A light sweeps across primary buttons on hover. */
+button.primary::after {
+  content: "";
+  position: absolute;
+  top: 0; left: -60%;
+  width: 45%; height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 248, 224, 0.45), transparent);
+  transform: skewX(-18deg);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+button.primary:hover::after { opacity: 1; animation: sheen 0.9s var(--ease-out); }
+@keyframes sheen { 0% { left: -60%; } 100% { left: 130%; } }
+
+button.ghost {
+  background: transparent;
+  border: 1px solid var(--rule);
+  color: var(--sepia);
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease-out), color 0.2s var(--ease-out),
+              background 0.2s var(--ease-out);
+}
+button.ghost:hover {
+  border-color: var(--gold);
+  color: var(--gold-soft);
+  background: rgba(201, 168, 76, 0.05);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--sepia);
+  margin: 0 5px 6px 0;
+  cursor: pointer;
+  background: var(--obsidian-3);
+  transition: border-color 0.2s var(--ease-out), color 0.2s var(--ease-out),
+              background 0.2s var(--ease-out), transform 0.15s var(--ease-spring);
+}
+.chip:hover { border-color: rgba(201, 168, 76, 0.5); color: var(--gold-soft); transform: translateY(-1px); }
+.chip.active {
+  border-color: var(--gold);
+  color: var(--gold-soft);
+  background: rgba(201, 168, 76, 0.1);
+  box-shadow: inset 0 0 12px rgba(201, 168, 76, 0.12);
+}
+
+.layer-toggles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+.detail h3 {
+  font-family: var(--display);
+  color: var(--gold-soft);
+  font-size: 22px;
+  margin: 2px 0 2px;
+}
+.detail .muted { color: var(--ink); font-size: 13px; }
+.detail .kv { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dotted var(--rule); font-size: 13px; }
+.detail .kv b { color: var(--sepia); font-weight: 500; }
+
+.aspect-line-item { font-size: 13px; padding: 3px 0; cursor: pointer; color: var(--sepia); }
+.aspect-line-item:hover { color: var(--gold-soft); }
+
+.interp {
+  line-height: 1.55;
+  font-size: 15px;
+  color: var(--parchment);
+}
+
+.interp-preamble {
+  white-space: pre-wrap;
+  margin-bottom: 6px;
+}
+
+.interp-section {
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 2px;
+}
+
+.interp-section-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  padding: 6px 0 4px;
+  user-select: none;
+}
+.interp-section-head:hover .interp-section-title {
+  color: var(--gold-soft);
+}
+
+.interp-section-chevron {
+  font-size: 11px;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+
+.interp-section-title {
+  flex: 1;
+  font-size: 13px;
+  color: var(--gold);
+  font-family: var(--display);
+  letter-spacing: 0.06em;
+  margin: 0;
+}
+
+.interp-section-actions {
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.interp-section-head:hover .interp-section-actions {
+  opacity: 1;
+}
+
+.interp-action {
+  background: none;
+  border: 1px solid rgba(201,168,76,0.2);
+  border-radius: 6px;
+  color: var(--ink);
+  font-size: 10px;
+  padding: 1px 5px;
+  cursor: pointer;
+  line-height: 1.4;
+  transition: border-color 0.15s, color 0.15s;
+}
+.interp-action:hover {
+  border-color: rgba(201,168,76,0.5);
+  color: var(--gold-soft);
+}
+
+.interp-writing {
+  font-size: 11px;
+  color: var(--ink);
+  animation: caret 1s steps(1) infinite;
+}
+
+.interp-section-body {
+  white-space: pre-wrap;
+  padding: 0 0 10px 16px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Blinking cursor on the last streaming section. */
+.interp-streaming .interp-section:last-child .interp-section-body::after {
+  content: "▍";
+  color: var(--gold);
+  margin-left: 1px;
+  animation: caret 1s steps(1) infinite;
+}
+/* Fallback cursor for pre-section preamble still streaming. */
+.interp-streaming .interp-preamble:last-child::after {
+  content: "▍";
+  color: var(--gold);
+  margin-left: 1px;
+  animation: caret 1s steps(1) infinite;
+}
+@keyframes caret { 50% { opacity: 0; } }
+
+.tag {
+  font-size: 11px;
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.spinner {
+  width: 18px; height: 18px;
+  border: 2px solid var(--rule);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  display: inline-block;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.error { color: var(--danger); font-size: 13px; }
+
+/* Support modal */
+.modal-overlay {
+  position: fixed; inset: 0;
+  /* Above the chapter dial (60), which is `position: fixed` and therefore
+     floats over a modal rather than under it. At 50 the rail sat ON the modal:
+     bottom-right on desktop, and a full-width bar across the bottom of every
+     modal under 900px — so any control the rail happened to cover could not be
+     clicked at all. Found by an e2e for the crypto field's new card-reference
+     notice, whose Verify button the rail was intercepting. Stays below the
+     200-level chrome (glossary bubble, install prompt, toasts). */
+  z-index: 70;
+  background: rgba(5, 5, 8, 0.78);
+  backdrop-filter: blur(3px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+  animation: overlayIn 0.28s var(--ease-out);
+}
+@keyframes overlayIn { from { opacity: 0; backdrop-filter: blur(0); } to { opacity: 1; } }
+.modal {
+  position: relative;
+  width: min(560px, 96vw);
+  max-height: 92vh; overflow: auto;
+  background: linear-gradient(180deg, var(--obsidian-2), var(--obsidian));
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+  box-shadow: 0 0 60px rgba(201, 168, 76, 0.18), inset 0 0 1px rgba(201,168,76,0.3);
+  padding: 22px;
+  animation: modalRise 0.36s var(--ease-spring);
+}
+@keyframes modalRise {
+  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+.modal-close {
+  position: absolute; top: 10px; right: 12px;
+  width: auto; background: transparent; border: none;
+  color: var(--ink); font-size: 22px; cursor: pointer;
+}
+.modal-close:hover { color: var(--gold-soft); }
+
+.funding-bars { display: flex; flex-direction: column; gap: 7px; }
+.funding-row { display: flex; align-items: center; gap: 10px; }
+.funding-label { width: 78px; font-size: 13px; color: var(--sepia); }
+.funding-track { flex: 1; height: 12px; background: var(--obsidian-3); border-radius: 6px; overflow: hidden; border: 1px solid var(--rule); }
+.funding-fill { height: 100%; border-radius: 6px; transition: width 0.6s ease; }
+.funding-pct { width: 38px; text-align: right; font-size: 12px; color: var(--ink); }
+
+.premium-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.premium-item {
+  font-size: 13px; color: var(--sepia);
+  padding: 6px 9px; border: 1px solid var(--rule); border-radius: 6px;
+  background: var(--obsidian-3);
+}
+
+/* "Supporter / Support" pill in the masthead */
+/* Top-right action cluster: keeps the Arcana + Support pills side by side
+   instead of stacking (both pills were absolutely pinned to the same corner). */
+.masthead-actions {
+  position: absolute; top: 18px; right: 18px;
+  display: flex; align-items: center; gap: 8px;
+}
+.arcana-pill {
+  width: auto; cursor: pointer; font-size: 13px;
+  padding: 6px 14px; border-radius: 999px;
+  border: 1px solid var(--amethyst); color: var(--amethyst-soft);
+  background: rgba(139, 197, 173, 0.10);
+  transition: background 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out),
+              transform 0.15s var(--ease-spring);
+}
+.arcana-pill:hover {
+  background: rgba(139, 197, 173, 0.22);
+  box-shadow: 0 0 16px rgba(139, 197, 173, 0.28);
+  transform: translateY(-1px);
+}
+
+.support-pill {
+  width: auto; cursor: pointer; font-size: 13px;
+  padding: 6px 14px; border-radius: 999px;
+  border: 1px solid var(--gold); color: var(--gold-soft);
+  background: rgba(201,168,76,0.08);
+  transition: background 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out),
+              transform 0.15s var(--ease-spring);
+  animation: pillBreath 4.5s ease-in-out infinite;
+}
+.support-pill:hover {
+  background: rgba(201,168,76,0.18);
+  box-shadow: var(--glow-gold);
+  transform: translateY(-1px);
+}
+@keyframes pillBreath {
+  0%, 100% { box-shadow: 0 0 0 rgba(201,168,76,0); }
+  50%      { box-shadow: 0 0 16px rgba(201,168,76,0.18); }
+}
+.support-pill.is-supporter {
+  border-color: var(--copper);
+  color: var(--gold-bright);
+  background: linear-gradient(180deg, rgba(184,115,51,0.18), rgba(201,168,76,0.08));
+}
+
+.locked { opacity: 0.85; }
+.lock-badge { font-size: 10px; color: var(--copper); margin-left: 4px; }
+
+.voice-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 7px 9px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: rgba(184, 115, 51, 0.06);
+}
+.voice-bar .chip { margin: 0; }
+.voice-bar select, .voice-bar input[type="range"] { padding: 4px 6px; font-size: 12px; }
+.voice-pace {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  font-size: 11px;
+  color: var(--ink);
+  padding-top: 4px;
+  border-top: 1px solid var(--rule);
+  margin-top: 2px;
+}
+.voice-pace input[type="range"] {
+  flex: 1;
+  padding: 0;
+  accent-color: var(--gold);
+}
+.speaking-dot {
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--copper);
+  margin-right: 6px;
+  animation: pulse 1.1s ease-in-out infinite;
+}
+
+/* SVG wheel element styling */
+.sign-ring { transition: fill 0.3s ease, fill-opacity 0.3s ease; }
+.sign-ring:hover { fill-opacity: 0.2; }
+.planet-node { cursor: pointer; }
+.planet-glyph {
+  font-family: var(--serif);
+  fill: var(--parchment);
+  user-select: none;
+  transition: fill 0.2s var(--ease-out);
+}
+/* The glyph lifts subtly toward the viewer on hover (calm, no overshoot).
+ *
+ * The scale lives on `.planet-mark`, not on `.planet-node`, and its origin is
+ * written per node in user units by ChartWheel — both halves are load-bearing,
+ * and getting either wrong brings back a glyph that flees the cursor.
+ *
+ *   1. An SVG element's `transform-box` is `view-box`, so `transform-origin:
+ *      center` means the centre of the WHEEL, not of the glyph. Scaling a node
+ *      about the wheel's centre moves it radially outward by 12% of its radius.
+ *      Measured on the node this rule used to carry: the glyph GREW 3.6px and
+ *      TRAVELLED 30px. It left the pointer, the hover dropped, it snapped back
+ *      under the pointer, and hovered again — a rubber-band oscillation for as
+ *      long as the cursor rested on a planet. `transform-origin` is therefore
+ *      set inline to the glyph's own (gx, gy), which `view-box` resolves in
+ *      user units — exactly what is wanted, so the box is left alone.
+ *   2. `.planet-mark` holds only the glyph-centred children. The leader line
+ *      stays outside it because its far end is pinned to the tick marking the
+ *      planet's TRUE longitude, while the glyph may be nudged off it to avoid a
+ *      collision. Scaling the line would drag that marker off the truth it
+ *      exists to record. */
+.planet-mark { transition: transform 0.16s var(--ease-out); }
+.planet-node:hover .planet-mark { transform: scale(1.12); }
+.planet-node:hover .planet-glyph { fill: var(--gold-soft); }
+.house-label { fill: var(--ink); font-size: 11px; font-family: var(--serif); transition: fill 0.2s ease; }
+.sign-glyph { fill: var(--gold); font-size: 18px; transition: fill 0.25s ease; }
+.aspect-line {
+  transition: stroke-width 0.22s var(--ease-out), stroke-opacity 0.3s ease;
+  pointer-events: none; /* the wide hit-line carries the hover instead */
+}
+/* Wide, invisible companion line — gives the thin chord a forgiving hit area. */
+.aspect-hit { stroke: transparent; stroke-width: 11; }
+/* Hovering the chord brightens and thickens it with a soft gold bloom. */
+.aspect-chord:hover .aspect-line {
+  stroke-width: 2.8px;
+  stroke-opacity: 1;
+  filter: url(#glow);
+}
+.retro-ring { animation: pulse 1.8s ease-in-out infinite; transform-origin: center; }
+@keyframes pulse { 0%,100% { opacity: 0.25; } 50% { opacity: 0.9; } }
+
+/* ── Planetary influence popover (wheel hover) ────────────────────────────── */
+.wheel-popover {
+  font-family: var(--serif);
+  background: linear-gradient(160deg, rgba(20,20,27,0.98), rgba(11,11,15,0.98));
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  padding: 9px 12px 10px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.6), 0 0 0 1px rgba(139,197,173,0.12),
+              inset 0 0 18px rgba(201,168,76,0.05);
+  /* Calm fade — keyed remount in JSX replays this cleanly on each new hover
+     instead of the card teleporting between targets. */
+  animation: popoverIn 0.16s var(--ease-out) both;
+}
+@keyframes popoverIn {
+  from { opacity: 0; transform: translateY(3px); }
+  to   { opacity: 1; transform: none; }
+}
+.wheel-popover-head {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin-bottom: 3px;
+}
+.wheel-popover-glyph { font-size: 17px; color: var(--gold); line-height: 1; }
+.wheel-popover-name {
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--gold-soft);
+  letter-spacing: 0.03em;
+}
+.wheel-popover-rx { font-size: 12px; color: var(--copper); margin-left: 2px; }
+.wheel-popover-pos {
+  font-size: 11px;
+  color: var(--amethyst-soft);
+  letter-spacing: 0.03em;
+  margin-bottom: 6px;
+}
+.wheel-popover-blurb {
+  font-size: 12.5px;
+  color: var(--parchment);
+  line-height: 1.5;
+}
+/* Supporter-tier personal insert drawn from the user's own chart. */
+.wheel-popover-personal {
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px dotted rgba(201,168,76,0.22);
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--gold-soft);
+}
+.wheel-popover-personal.locked {
+  color: var(--ink);
+  font-style: italic;
+  letter-spacing: 0.02em;
+}
+
+/* ── Accessibility: honour reduced-motion preferences ─────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .masthead h1 { animation: none; }
+  body::before { animation: none; }
+}
+
+/* ── Oracle (chapter II surface since R-3) ────────────────────────────────── */
+/* The Oracle is the app's most esoteric surface — here the amethyst accent is
+   woven through the border, header, and tab indicators alongside the gold. */
+.oracle-modal {
+  position: relative;
+  width: min(680px, 96vw);
+  background: linear-gradient(180deg, var(--obsidian-2), var(--obsidian));
+  border: 1px solid var(--amethyst);
+  border-radius: 12px;
+  padding: 22px;
+  animation: modalRise 0.36s var(--ease-spring);
+  box-shadow: 0 0 60px rgba(139,197,173,0.2),
+              0 0 90px rgba(201,168,76,0.1),
+              inset 0 0 1px rgba(181,220,202,0.4);
+}
+/* A faint amethyst→gold aura glows above the modal's title. */
+.oracle-modal .section {
+  background: linear-gradient(100deg, var(--amethyst-soft), var(--gold-soft) 70%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  border-bottom-color: rgba(139,197,173,0.35);
+}
+
+.oracle-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 0;
+}
+.oracle-tab {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  padding: 8px 16px;
+  cursor: pointer;
+  border-radius: 0;
+  width: auto;
+  margin-bottom: -1px;
+  transition: color 0.2s var(--ease-out), border-color 0.2s var(--ease-out),
+              text-shadow 0.2s var(--ease-out);
+}
+.oracle-tab:hover { color: var(--amethyst-soft); }
+.oracle-tab.active {
+  color: var(--gold-soft);
+  border-image: linear-gradient(90deg, var(--amethyst), var(--gold)) 1;
+  border-bottom-width: 2px;
+  border-bottom-style: solid;
+  text-shadow: 0 0 16px rgba(139,197,173,0.35);
+}
+
+/* Life path */
+.lp-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 4px;
+}
+.lp-number-ring {
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  border: 2px solid;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: rgba(11,11,15,0.6);
+}
+.lp-number {
+  font-family: var(--display);
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 1;
+}
+.lp-title-col { flex: 1; }
+.lp-name { font-family: var(--display); font-size: 22px; font-weight: 600; margin-bottom: 3px; }
+.lp-tagline { font-style: italic; color: var(--sepia); font-size: 13px; margin-bottom: 8px; font-family: var(--display); }
+.lp-keywords { display: flex; flex-wrap: wrap; gap: 4px; }
+
+.lp-gift-shadow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+@media (max-width: 520px) { .lp-gift-shadow { grid-template-columns: 1fr; } }
+
+.lp-block {
+  border: 1px solid;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--obsidian-3);
+  font-size: 13px;
+  color: var(--sepia);
+  line-height: 1.6;
+}
+.lp-block p { margin: 0; }
+.lp-block-label { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; font-family: var(--display); }
+
+.lp-resonance {
+  padding: 12px 14px;
+  border-left: 2px solid;
+  /* Numerology × astrology — a faint amethyst→gold field beneath the text. */
+  background: linear-gradient(100deg, rgba(139,197,173,0.08), rgba(201,168,76,0.04));
+  font-size: 13px;
+  color: var(--sepia);
+  line-height: 1.65;
+  border-radius: 0 6px 6px 0;
+}
+
+/* Sigil Builder */
+.sigil-method-bar {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.sigil-method-bar .ghost { border-radius: 6px; font-size: 13px; }
+.sigil-method-bar .active-method { border-color: var(--gold); color: var(--gold-soft); }
+
+.sigil-canvas-wrap {
+  display: flex;
+  justify-content: center;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0b0b0f;
+}
+
+/* ── Sigil creation animation ─────────────────────────────────────────────── */
+/* The path traces itself on. pathLength={1} normalises every sigil's length so
+   the dash math is identical regardless of how long the actual stroke is. */
+.sigil-path-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: sigilDraw 1.7s var(--ease-out) forwards;
+}
+@keyframes sigilDraw { to { stroke-dashoffset: 0; } }
+
+/* The letter ring assembles first, faintly fading in. */
+.sigil-letter-in { animation: sigilFadeIn 0.5s var(--ease-out) both; }
+@keyframes sigilFadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* Start/end markers pop in (scale + fade), timed to the trace. */
+.sigil-mark-in {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sigilMarkIn 0.5s var(--ease-spring) both;
+}
+@keyframes sigilMarkIn {
+  from { opacity: 0; transform: scale(0); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* ── Glossary tooltip ─────────────────────────────────────────────────────── */
+.gloss-trigger {
+  border-bottom: 1px dotted var(--ink);
+  cursor: help;
+}
+.gloss-trigger:hover { border-bottom-color: var(--gold); color: var(--gold-soft); }
+
+.gloss-bubble {
+  position: fixed;
+  z-index: 200;
+  width: 255px;
+  background: linear-gradient(160deg, var(--obsidian-2), var(--obsidian));
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  padding: 10px 12px;
+  box-shadow: 0 6px 28px rgba(0,0,0,0.6), 0 0 0 1px rgba(201,168,76,0.08);
+  pointer-events: none;
+  animation: fadeIn 0.12s ease;
+}
+@keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+.gloss-bubble-term {
+  font-family: var(--display);
+  font-size: 14px;
+  color: var(--gold-soft);
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+.gloss-bubble-short {
+  font-size: 12px;
+  color: var(--sepia);
+  line-height: 1.5;
+}
+
+/* ── Glossary modal panel ─────────────────────────────────────────────────── */
+.gloss-modal {
+  width: min(740px, 96vw);
+  max-height: 90vh;
+}
+
+.gloss-list {
+  overflow-y: auto;
+  max-height: calc(90vh - 210px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 4px; /* keep text off the scrollbar */
+}
+
+.gloss-entry {
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--obsidian-3);
+  overflow: hidden;
+  /* overflow:hidden zeroes a flex item's automatic min-size, letting the fixed-
+     height .gloss-list column crush every entry to ~4px ("no text"). Never
+     shrink — overflow scrolls the list instead. */
+  flex-shrink: 0;
+  transition: border-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+}
+.gloss-entry:hover { border-color: rgba(201,168,76,0.35); }
+.gloss-entry.open {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 22px rgba(201,168,76,0.05);
+}
+
+.gloss-entry-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 16px;
+  cursor: pointer;
+  user-select: none;
+}
+.gloss-entry-head:hover { background: rgba(201,168,76,0.04); }
+
+.gloss-entry-term { font-size: 15.5px; color: var(--parchment); font-family: var(--display); line-height: 1.4; }
+.gloss-entry-chevron { font-size: 11px; color: var(--ink); flex-shrink: 0; }
+
+.gloss-entry-short {
+  font-size: 13px;
+  color: var(--sepia);
+  padding: 0 16px 13px;
+  line-height: 1.65;
+  max-width: 62ch; /* comfortable measure for reading */
+}
+
+.gloss-entry-body {
+  border-top: 1px solid var(--rule);
+  padding: 16px 18px 18px;
+}
+
+.gloss-detail {
+  font-size: 14px;
+  color: var(--parchment);
+  line-height: 1.75;
+  margin: 0 0 14px;
+  max-width: 64ch;
+}
+
+.gloss-chart-ctx, .gloss-apply-box {
+  font-size: 13px;
+  color: var(--sepia);
+  padding: 12px 14px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  line-height: 1.7;
+}
+.gloss-chart-ctx { background: rgba(201,168,76,0.06); border: 1px solid rgba(201,168,76,0.15); }
+.gloss-apply-box { background: rgba(184,115,51,0.06); border: 1px solid rgba(184,115,51,0.15); }
+
+/* ── Soul Profile Modal ───────────────────────────────────────────────────── */
+/* Shares the Oracle's amethyst chrome so the esoteric surfaces feel of a piece.
+   The per-chart element colour (c1) remains the personalised accent within. */
+/* Chapter II surface since R-3 (was an overlay modal). */
+.soul-modal {
+  position: relative;
+  width: min(780px, 96vw);
+  background: linear-gradient(180deg, var(--obsidian-2), var(--obsidian));
+  border: 1px solid var(--amethyst);
+  border-radius: 12px;
+  padding: 22px;
+  animation: modalRise 0.36s var(--ease-spring);
+  box-shadow: 0 0 60px rgba(139,197,173,0.2),
+              0 0 90px rgba(201,168,76,0.1),
+              inset 0 0 1px rgba(181,220,202,0.4);
+}
+.soul-modal .section {
+  background: linear-gradient(100deg, var(--amethyst-soft), var(--gold-soft) 70%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  border-bottom-color: rgba(139,197,173,0.35);
+}
+
+/* Amethyst diamond marker leading each section label across the esoteric modals. */
+.soul-modal .soul-section-label::before,
+.oracle-modal .soul-section-label::before {
+  content: "◈ ";
+  color: var(--amethyst-soft);
+  font-size: 0.85em;
+}
+.soul-modal .soul-section,
+.oracle-modal .soul-section {
+  border-top-color: rgba(139,197,173,0.22);
+}
+
+.soul-header {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+@media (max-width: 600px) {
+  .soul-header { flex-direction: column; align-items: center; }
+}
+
+.soul-avatar-col { display: flex; flex-direction: column; align-items: center; gap: 10px; flex-shrink: 0; }
+
+.soul-archetype-tag {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1px solid;
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-family: var(--display);
+}
+
+.soul-title-col { flex: 1; }
+
+.soul-type-name {
+  font-family: var(--display);
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  margin: 0 0 6px;
+  line-height: 1.1;
+}
+
+.soul-tagline {
+  font-style: italic;
+  color: var(--sepia);
+  font-size: 15px;
+  margin: 0 0 12px;
+  font-family: var(--display);
+}
+
+.soul-description {
+  font-size: 14px;
+  color: var(--parchment);
+  line-height: 1.65;
+  margin: 0 0 14px;
+}
+
+.soul-planet-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--obsidian-3);
+}
+
+.soul-section {
+  border-top: 1px solid var(--rule);
+  padding-top: 16px;
+  margin-bottom: 16px;
+}
+
+.soul-section-label {
+  font-family: var(--display);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin: 0 0 10px;
+}
+
+.soul-frequency-text {
+  font-size: 13px;
+  color: var(--sepia);
+  line-height: 1.7;
+}
+.soul-frequency-text p { margin: 0 0 8px; }
+.soul-frequency-text p:last-child { margin: 0; }
+
+.soul-themes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.soul-theme-card {
+  background: var(--obsidian-3);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.soul-theme-house {
+  font-family: var(--display);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+
+.soul-theme-name {
+  font-size: 14px;
+  color: var(--parchment);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.soul-theme-planets { font-size: 11px; margin-bottom: 6px; }
+
+.soul-theme-focus {
+  font-size: 12px;
+  color: var(--ink);
+  line-height: 1.5;
+  font-style: italic;
+}
+
+.soul-gate {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--obsidian-3);
+  cursor: pointer;
+}
+.soul-gate:hover { border-color: var(--gold); }
+.soul-gate-icon { font-size: 28px; color: var(--gold); flex-shrink: 0; }
+
+.soul-intention-echo {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-left: 2px solid;
+  font-style: italic;
+  font-size: 14px;
+  color: var(--sepia);
+  line-height: 1.6;
+  background: linear-gradient(100deg, rgba(139,197,173,0.08), rgba(201,168,76,0.04));
+  border-radius: 0 6px 6px 0;
+}
+
+.soul-philosophy {
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.75;
+  font-style: italic;
+}
+.soul-philosophy p { margin: 0 0 10px; }
+.soul-philosophy p:last-child { margin: 0; }
+
+/* Avatar animations */
+.avatar-manifest-arc { animation: arcPulse 3s ease-in-out infinite; }
+@keyframes arcPulse { 0%,100% { opacity: 0.55; } 50% { opacity: 0.9; } }
+.avatar-glyph { animation: glyphBreath 4s ease-in-out infinite; }
+@keyframes glyphBreath { 0%,100% { opacity: 0.85; } 50% { opacity: 1; } }
+
+.gloss-ctx-label {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 4px;
+  font-family: var(--display);
+}
+
+/* ── Chart wheel glow animations ──────────────────────────────────────────── */
+.wheel-rim-glow {
+  animation: rimBreath 7s ease-in-out infinite;
+}
+@keyframes rimBreath {
+  0%, 100% { opacity: 0.55; }
+  50%       { opacity: 1.0;  }
+}
+
+.axis-glow {
+  animation: axisBreath 11s ease-in-out infinite;
+}
+@keyframes axisBreath {
+  0%, 100% { opacity: 0.7; }
+  50%       { opacity: 1.0; }
+}
+
+/* Heartbeat: ring emanates from center, fades out at rAspect (~185px at size 720) */
+.heartbeat {
+  animation: heartbeat 9s ease-out infinite;
+  transform-origin: 0 0;
+}
+@keyframes heartbeat {
+  0%   { r: 3px;   opacity: 0.75; }
+  55%  { r: 185px; opacity: 0; }
+  100% { r: 185px; opacity: 0; }
+}
+
+/* ── Ceremony Modal ───────────────────────────────────────────────────────── */
+.ceremony-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(5, 5, 8, 0.88);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.ceremony-modal {
+  width: min(520px, 96vw);
+  background: linear-gradient(160deg, var(--obsidian-2) 0%, var(--obsidian) 100%);
+  border: 1px solid var(--gold);
+  border-radius: 16px;
+  box-shadow: 0 0 80px rgba(201,168,76,0.18), inset 0 0 1px rgba(201,168,76,0.25);
+  padding: 32px 28px 28px;
+  animation: modalRise 0.42s var(--ease-spring);
+}
+
+.ceremony-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 28px;
+}
+.ceremony-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  transition: background 0.3s, opacity 0.3s;
+}
+
+.ceremony-symbol {
+  text-align: center;
+  font-size: 40px;
+  color: var(--gold);
+  margin-bottom: 16px;
+  text-shadow: 0 0 30px rgba(201,168,76,0.5);
+}
+
+.ceremony-heading {
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--gold-soft);
+  text-align: center;
+  margin: 0 0 12px;
+  letter-spacing: 0.03em;
+}
+
+.ceremony-body {
+  font-style: italic;
+  color: var(--ink);
+  text-align: center;
+  line-height: 1.65;
+  font-size: 14px;
+  margin: 0 0 24px;
+  font-family: var(--display);
+}
+
+/* E-1b — the two notes that live at the birth-time field: the privacy claim
+   where the anxiety actually is, and the way past a time nobody remembers. */
+.ceremony-privacy {
+  margin: 14px 0 10px;
+  padding-left: 11px;
+  border-left: 2px solid var(--ion);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink);
+  text-align: left;
+}
+.ceremony-privacy em { color: var(--parchment); font-style: italic; }
+.ceremony-unknown {
+  margin: 0 0 18px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink);
+  text-align: left;
+}
+.ceremony-unknown b { color: var(--gold-soft); font-weight: 600; }
+.ceremony-noon {
+  width: auto;
+  padding: 1px 9px;
+  font-family: var(--serif);
+  font-size: 12.5px;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  background: rgba(201, 168, 76, 0.1);
+  color: var(--gold-soft);
+  cursor: pointer;
+}
+.ceremony-noon:hover { background: rgba(201, 168, 76, 0.2); }
+
+.ceremony-preview {
+  text-align: center;
+  font-family: var(--display);
+  font-size: 18px;
+  color: var(--gold-soft);
+  margin-bottom: 20px;
+  letter-spacing: 0.04em;
+}
+
+.ceremony-step {
+  display: flex;
+  flex-direction: column;
+}
+
+.ceremony-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.ceremony-row {
+  display: flex;
+  gap: 8px;
+}
+
+.ceremony-field {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--ink);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ceremony-field input,
+.ceremony-field select {
+  font-size: 15px;
+  padding: 9px 10px;
+  text-align: center;
+}
+
+.ceremony-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.ceremony-btn {
+  padding: 11px 28px;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  width: auto;
+}
+
+.ceremony-btn-sm {
+  background: transparent;
+  border: none;
+  color: var(--ink);
+  font-size: 13px;
+  cursor: pointer;
+  font-family: var(--serif);
+  width: auto;
+  padding: 4px 8px;
+}
+.ceremony-btn-sm:hover { color: var(--sepia); }
+
+.ceremony-summary {
+  background: var(--obsidian-3);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ceremony-summary-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+}
+.ceremony-summary-row span:first-child {
+  color: var(--ink);
+  letter-spacing: 0.04em;
+}
+.ceremony-summary-row span:last-child {
+  color: var(--sepia);
+}
+
+/* ── Profile Manager ──────────────────────────────────────────────────────── */
+.profile-manager {
+  margin-top: 18px;
+}
+
+.profile-save-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.profile-name-input {
+  flex: 1;
+  font-size: 12px;
+  padding: 5px 8px;
+}
+
+.profile-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.profile-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--obsidian-3);
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.profile-item:hover { border-color: var(--gold); }
+
+.profile-item-name {
+  flex: 1;
+  font-size: 13px;
+  color: var(--parchment);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profile-item-date {
+  font-size: 11px;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+
+.profile-item-del {
+  background: transparent;
+  border: none;
+  color: var(--ink);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 0 2px;
+  width: auto;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.profile-item-del:hover { color: var(--danger); }
+
+/* Privacy notice banner */
+.privacy-banner {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 200;
+  background: rgba(18, 16, 12, 0.96);
+  border-top: 1px solid rgba(201, 168, 76, 0.18);
+  /* Pad past the home-indicator so the OK button stays tappable in standalone. */
+  padding: 10px 20px calc(10px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: var(--ink);
+  gap: 8px;
+  backdrop-filter: blur(6px);
+}
+
+/* ── Install prompt ───────────────────────────────────────────────────────── */
+.install-prompt {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  /* Float just above the home-indicator (and the privacy banner when present). */
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 210;
+  max-width: min(520px, calc(100vw - 24px));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 10px 14px;
+  background: linear-gradient(160deg, var(--obsidian-2) 0%, var(--obsidian) 100%);
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.55), 0 0 24px rgba(201, 168, 76, 0.15);
+  font-size: 12.5px;
+  color: var(--ink);
+  animation: install-rise 0.4s var(--ease-out, ease-out) both;
+}
+@keyframes install-rise {
+  from { opacity: 0; transform: translate(-50%, 16px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+.install-glyph { color: var(--gold-bright, var(--gold)); font-size: 18px; }
+.install-copy { flex: 1; line-height: 1.35; }
+.install-btn {
+  flex-shrink: 0;
+  width: auto;
+  padding: 6px 14px;
+  background: var(--gold);
+  color: #14110a;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.install-btn:hover { background: var(--gold-bright, var(--gold)); }
+.install-x {
+  flex-shrink: 0;
+  width: auto;
+  padding: 0 6px;
+  background: none;
+  border: none;
+  color: var(--ink-dim, var(--ink));
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.6;
+}
+.install-x:hover { opacity: 1; }
+
+/* ── Forecast Panel ───────────────────────────────────────────────────────── */
+
+.forecast-modal {
+  /* R-2: a chapter surface — unbounded height; the .chapter-host scrolls. */
+  background: var(--obsidian-2);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  width: min(840px, 96vw);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 80px rgba(201,168,76,0.12);
+  animation: modalRise 0.36s var(--ease-spring);
+}
+
+.forecast-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 20px 24px 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.forecast-title {
+  font-family: var(--display);
+  font-size: 22px;
+  color: var(--gold-soft);
+  margin: 0 0 3px;
+}
+.forecast-sub {
+  font-size: 12px;
+  color: var(--ink);
+  margin: 0;
+}
+
+.forecast-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--rule);
+}
+.fc-ctrl-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.fc-ctrl-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  margin-right: 4px;
+}
+.fc-pill {
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 20px;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 11px;
+  padding: 2px 9px;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+.fc-pill:hover { border-color: var(--gold); color: var(--gold); }
+.fc-pill--active {
+  border-color: var(--gold);
+  color: var(--gold-soft);
+  background: rgba(201,168,76,0.08);
+}
+
+.forecast-body {
+  flex: 1;
+  padding: 8px 16px 16px;
+}
+
+.fc-month {
+  margin-top: 20px;
+}
+.fc-month-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink);
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 4px;
+  margin-bottom: 8px;
+}
+
+/* Event card */
+.fc-event {
+  border-left: 3px solid var(--rule);
+  margin-bottom: 6px;
+  border-radius: 0 3px 3px 0;
+  background: rgba(20,20,27,0.6);
+  transition: background 0.12s;
+}
+.fc-event--high   { background: rgba(201,168,76,0.05); }
+.fc-event--medium { }
+.fc-event--low    { opacity: 0.7; }
+.fc-event:hover   { background: rgba(201,168,76,0.07); }
+
+.fc-event-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+  user-select: none;
+}
+.fc-event-date {
+  font-size: 11px;
+  color: var(--ink);
+  min-width: 88px;
+  flex-shrink: 0;
+}
+.fc-event-sig {
+  font-size: 10px;
+  flex-shrink: 0;
+  width: 10px;
+}
+.fc-event-glyphs {
+  font-size: 14px;
+  min-width: 48px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.fc-asp {
+  font-size: 10px;
+  color: var(--ink);
+  padding: 0 1px;
+}
+.fc-rx {
+  font-size: 10px;
+  color: var(--copper);
+  margin-left: 3px;
+}
+.fc-direct {
+  font-size: 10px;
+  color: var(--harmonious);
+  margin-left: 3px;
+}
+.fc-event-summary {
+  flex: 1;
+  font-size: 13px;
+  color: var(--sepia);
+  font-family: var(--serif);
+}
+.fc-type-chip {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 1px 6px;
+  flex-shrink: 0;
+}
+.fc-jump {
+  background: none;
+  border: none;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 0 2px;
+  flex-shrink: 0;
+  transition: color 0.12s;
+}
+.fc-jump:hover { color: var(--gold); }
+.fc-toggle {
+  font-size: 13px;
+  color: var(--ink);
+  width: 14px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.fc-event-body {
+  padding: 4px 14px 12px 14px;
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.6;
+  font-family: var(--serif);
+}
+.fc-event-body p { margin: 0 0 6px; }
+.fc-orb { font-size: 11px; opacity: 0.7; }
+
+.fc-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 50px 0;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 14px;
+}
+.fc-loading-glyph {
+  font-size: 32px;
+  color: var(--gold);
+  animation: spin 4s linear infinite;
+  display: inline-block;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.fc-error {
+  padding: 20px;
+  color: var(--danger);
+  font-size: 13px;
+  text-align: center;
+}
+
+.fc-notice {
+  margin: 0 24px 0;
+  padding: 8px 14px;
+  background: rgba(201,168,76,0.08);
+  border: 1px solid rgba(201,168,76,0.25);
+  border-radius: 6px;
+  color: var(--gold-soft);
+  font-size: 12px;
+  text-align: center;
+}
+
+.fc-toast {
+  margin: 0 24px 0;
+  padding: 8px 14px;
+  background: rgba(201,168,76,0.12);
+  border: 1px solid rgba(201,168,76,0.35);
+  border-radius: 6px;
+  color: var(--gold);
+  font-family: var(--serif);
+  font-size: 13px;
+  text-align: center;
+  animation: fc-toast-fade 0.9s ease-out forwards;
+}
+
+@keyframes fc-toast-fade {
+  0%   { opacity: 1; }
+  70%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.forecast-footer {
+  padding: 6px 24px;
+  font-size: 11px;
+  color: var(--ink);
+  border-top: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.fc-export-btns {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.fc-export {
+  background: none;
+  border: 1px solid rgba(201,168,76,0.2);
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 10px;
+  padding: 2px 7px;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+.fc-export:hover {
+  border-color: rgba(201,168,76,0.5);
+  color: var(--gold-soft);
+}
+
+.fc-search {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  color: var(--parchment);
+  font-size: 12px;
+  padding: 3px 10px;
+  width: 160px;
+  outline: none;
+}
+.fc-search:focus {
+  border-color: rgba(201,168,76,0.4);
+}
+
+.fc-bookmark {
+  background: none;
+  border: none;
+  color: var(--ink);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 0 2px;
+  line-height: 1;
+  flex-shrink: 0;
+  transition: color 0.15s;
+}
+.fc-bookmark--on {
+  color: var(--gold);
+}
+.fc-bookmark:hover {
+  color: var(--gold-soft);
+}
+
+.fc-ask-astra {
+  background: none;
+  border: 1px solid rgba(201,168,76,0.25);
+  border-radius: 10px;
+  color: var(--gold);
+  font-family: var(--serif);
+  font-size: 10px;
+  padding: 1px 7px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.12s, background 0.12s;
+}
+.fc-ask-astra:hover {
+  border-color: var(--gold);
+  background: rgba(201,168,76,0.08);
+}
+
+.fc-ask-astra-expanded {
+  margin-top: 8px;
+  background: none;
+  border: 1px solid rgba(201,168,76,0.3);
+  border-radius: 4px;
+  color: var(--gold-soft);
+  font-family: var(--serif);
+  font-size: 12px;
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+}
+.fc-ask-astra-expanded:hover {
+  border-color: var(--gold);
+  background: rgba(201,168,76,0.06);
+}
+
+/* ── Admin Panel ─────────────────────────────────────────────────────────── */
+
+.adm-modal {
+  background: var(--void);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  width: min(820px, 95vw);
+  max-height: 88vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  animation: modalRise 0.36s var(--ease-spring);
+}
+
+.adm-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px 12px;
+  border-bottom: 1px solid var(--rule);
+  flex-shrink: 0;
+}
+
+.adm-header h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 18px;
+  color: var(--gold);
+  letter-spacing: 0.06em;
+}
+
+.adm-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.adm-error {
+  padding: 20px 24px;
+  color: var(--danger);
+  font-size: 13px;
+}
+
+.adm-body {
+  overflow-y: auto;
+  padding: 20px 24px;
+  flex: 1;
+}
+
+.adm-kpi-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.adm-kpi {
+  flex: 1;
+  min-width: 90px;
+  background: rgba(201,168,76,0.05);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 12px 14px;
+  text-align: center;
+}
+
+/* The deluxe-purchase KPI wears the product's gilt. */
+.adm-kpi-gilt .adm-kpi-val { color: var(--gold-bright); }
+.adm-kpi-gilt { border-color: rgba(201, 168, 76, 0.45); }
+
+.adm-kpi-val {
+  font-family: var(--display);
+  font-size: 26px;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.adm-kpi-label {
+  font-size: 10px;
+  color: var(--ink);
+  margin-top: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.adm-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+@media (max-width: 600px) {
+  .adm-grid { grid-template-columns: 1fr; }
+}
+
+.adm-section {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.adm-section-title {
+  font-size: 11px;
+  color: var(--gold-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 10px;
+  font-family: var(--display);
+}
+
+.adm-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+
+.adm-bar-label {
+  width: 90px;
+  flex-shrink: 0;
+  color: var(--parchment);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+}
+
+.adm-bar-track {
+  flex: 1;
+  height: 6px;
+  background: var(--rule);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.adm-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, rgba(201,168,76,0.5), rgba(201,168,76,0.8));
+  border-radius: 3px;
+  transition: width 0.4s ease;
+}
+
+.adm-bar-count {
+  width: 28px;
+  text-align: right;
+  color: var(--ink);
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+/* ── Astra Arcana — amethyst esoteric chrome ──────────────────────────────── */
+.arcana-modal {
+  /* R-2: a chapter surface — the .chapter-host scrolls, not the surface. */
+  position: relative;
+  width: min(880px, 97vw);
+  background: linear-gradient(180deg, var(--obsidian-2), var(--obsidian));
+  border: 1px solid var(--amethyst);
+  border-radius: 14px;
+  box-shadow: 0 0 64px rgba(139, 197, 173, 0.22), inset 0 0 1px rgba(181, 220, 202, 0.4);
+  padding: 22px;
+  animation: modalRise 0.36s var(--ease-spring);
+}
+.arcana-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.arcana-title { margin: 0; color: var(--amethyst-soft); font-size: 22px; letter-spacing: 0.04em; }
+.arcana-sub { margin: 4px 0 0; color: var(--ink); font-size: 12.5px; max-width: 62ch; line-height: 1.5; }
+
+.arcana-tabs { display: flex; gap: 6px; margin: 16px 0 14px; flex-wrap: wrap; }
+.arcana-tab {
+  width: auto; padding: 5px 13px; font-size: 12.5px; cursor: pointer;
+  background: var(--obsidian-3); color: var(--ink);
+  border: 1px solid var(--rule); border-radius: 999px;
+  transition: color 0.2s var(--ease-out), border-color 0.2s var(--ease-out), background 0.2s var(--ease-out);
+}
+.arcana-tab:hover { color: var(--amethyst-soft); border-color: rgba(139,197,173,0.5); }
+.arcana-tab.is-active { color: var(--void); background: linear-gradient(180deg, var(--amethyst-soft), var(--amethyst)); border-color: var(--amethyst); }
+
+.arcana-body { min-height: 220px; }
+.arc-empty, .arc-error { color: var(--ink); font-size: 13px; padding: 24px 4px; text-align: center; }
+.arc-error { color: #d98a8a; }
+/* On-device fallback badge for the relational/predictive/advanced modals. */
+.arc-ondevice {
+  color: var(--amethyst-soft);
+  font-family: var(--serif);
+  font-size: 12px;
+  font-style: italic;
+  text-align: center;
+  margin: 4px 0 0;
+}
+
+.arc-chip {
+  display: inline-block; font-size: 12px; color: var(--amethyst-soft);
+  border: 1px solid rgba(139,197,173,0.45); border-radius: 6px;
+  padding: 2px 8px; background: rgba(139,197,173,0.08);
+}
+.arc-chip--rev { color: var(--gold-soft); border-color: rgba(201,168,76,0.4); background: rgba(201,168,76,0.07); }
+
+.arc-meta { display: flex; gap: 18px; color: var(--ink); font-size: 13px; margin-bottom: 14px; }
+.arc-meta b { color: var(--amethyst-soft); }
+.arc-link-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.arc-link-card { border: 1px solid var(--rule); border-radius: 9px; padding: 10px 12px; background: var(--obsidian-3); }
+.arc-link-body { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-soft); margin-bottom: 6px; }
+.arc-link-note { font-size: 12px; color: var(--ink); margin-top: 7px; line-height: 1.45; }
+.arc-themes { margin-top: 16px; font-size: 13px; color: var(--sepia); }
+.arc-themes b { color: var(--amethyst-soft); }
+
+.arc-draw-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 16px; }
+.arc-draw-controls label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--ink); text-transform: uppercase; letter-spacing: 0.06em; }
+.arc-draw-controls select, .arc-draw-controls input[type=text], .arc-q input {
+  background: var(--obsidian-3); border: 1px solid var(--rule); border-radius: 6px;
+  color: var(--sepia); padding: 6px 9px; font-size: 13px; min-width: 180px;
+}
+.arc-q { flex: 1; }
+.arc-q input { width: 100%; }
+.arc-ai-toggle { flex-direction: row !important; align-items: center; gap: 6px; text-transform: none !important; letter-spacing: 0 !important; cursor: pointer; }
+.arc-draw-btn {
+  width: auto; padding: 7px 20px; cursor: pointer; color: var(--void);
+  background: linear-gradient(180deg, var(--amethyst-soft), var(--amethyst));
+  border: 1px solid var(--amethyst); border-radius: 8px; font-size: 13px;
+}
+.arc-draw-btn:disabled { opacity: 0.5; cursor: default; }
+
+.arc-cards-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
+
+/* ── The traditional tableaux (spreadLayout.ts) ────────────────────────────
+   A Celtic Cross laid out as a flat row is ten cards in a line; where a card
+   sits on the cloth is half of what it means. Spreads with a geometry override
+   the auto-fit columns with grid areas supplied inline by spreadLayout.ts, so
+   the arrangement lives in one module rather than in the stylesheet. */
+.arc-cards-row--geo { grid-template-columns: unset; align-items: start; }
+/* The crossing card: wide and short, the shape a quarter-turned card has, with
+   the hairline that marks it as laid ACROSS the card above rather than beside
+   it. Rotating the panel itself would make the meaning unreadable — the reason
+   is written up in spreadLayout.ts. */
+.arc-cards-row--geo .tarot-card--across .arc-drawn {
+  border-color: var(--gold);
+  border-left-width: 3px;
+  background:
+    linear-gradient(90deg, rgba(201, 168, 76, 0.08) 0%, transparent 40%),
+    var(--obsidian-3);
+}
+.arc-cards-row--geo .tarot-card--across .arc-drawn-pos::before {
+  content: "✕ ";
+  color: var(--gold);
+}
+.arc-geo-note {
+  grid-column: 1 / -1;
+  font-size: 11px;
+  font-style: italic;
+  color: var(--ink);
+  opacity: 0.8;
+  margin: 2px 0 0;
+}
+/* Below the tableau's breakpoint the geometry stops helping and starts
+   squeezing: ten panels across four columns on a phone is four unreadable
+   ones. Fall back to the honest single column and let the position labels
+   carry the order. */
+@media (max-width: 720px) {
+  .arc-cards-row--geo {
+    grid-template-areas: none !important;
+    grid-template-columns: 1fr !important;
+  }
+  .arc-cards-row--geo .tarot-card { grid-area: auto !important; }
+}
+.arc-drawn { border: 1px solid var(--rule); border-radius: 10px; padding: 12px; background: var(--obsidian-3); }
+.arc-drawn-pos { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-soft); margin-bottom: 7px; }
+.arc-drawn-meaning { font-size: 12.5px; color: var(--sepia); line-height: 1.5; margin: 8px 0 0; }
+.arc-drawn-act { font-size: 12px; color: var(--amethyst-soft); margin: 8px 0 0; line-height: 1.45; }
+.arc-drawn-journal { font-size: 12px; color: var(--ink); font-style: italic; margin: 6px 0 0; }
+
+.arc-interp { border-top: 1px solid var(--rule); padding-top: 12px; }
+.arc-interp-head { display: flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-soft); margin-bottom: 8px; }
+.arc-badge { font-size: 10px; padding: 1px 7px; border-radius: 999px; background: var(--amethyst); color: var(--void); letter-spacing: 0.04em; }
+.arc-badge--off { background: var(--obsidian-3); color: var(--ink); border: 1px solid var(--rule); }
+.arc-interp-text { white-space: pre-wrap; font-family: inherit; font-size: 13px; color: var(--sepia); line-height: 1.6; margin: 0; }
+.arc-copy { width: auto !important; font-size: 10px; padding: 2px 9px; margin-left: auto; }
+.arc-disclaimer { margin-top: 14px; font-size: 11px; color: var(--ink); font-style: italic; border-top: 1px solid var(--rule); padding-top: 10px; line-height: 1.5; }
+
+.arc-day { border: 1px solid var(--rule); border-radius: 9px; padding: 11px 13px; background: var(--obsidian-3); margin-bottom: 9px; }
+.arc-day-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.arc-day-date { font-size: 12px; color: var(--gold-soft); font-variant-numeric: tabular-nums; }
+.arc-day-transit { font-size: 12.5px; color: var(--sepia); flex: 1; }
+.arc-day-lesson { font-size: 12.5px; color: var(--ink); margin: 8px 0 0; line-height: 1.5; }
+.arc-day-action { font-size: 12px; color: var(--amethyst-soft); margin: 6px 0 0; }
+
+.arc-lesson { border: 1px solid var(--rule); border-radius: 9px; padding: 10px 13px; background: var(--obsidian-3); margin-bottom: 8px; }
+.arc-lesson summary { cursor: pointer; color: var(--amethyst-soft); font-size: 13.5px; }
+.arc-lesson summary i { color: var(--ink); font-size: 12.5px; }
+.arc-lesson p { font-size: 12.5px; color: var(--sepia); margin: 7px 0 0; line-height: 1.5; }
+.arc-lesson p b { color: var(--gold-soft); }
+
+.arc-studio-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.arc-studio-btns .ghost { width: auto; }
+.arc-artifact { border: 1px solid var(--rule); border-radius: 10px; padding: 14px; background: var(--obsidian-3); }
+
+/* ── Relationship modal — Person B birth fields ───────────────────────────── */
+.rel-personb {
+  border: 1px solid var(--rule); border-radius: 9px; padding: 10px 12px;
+  background: var(--obsidian-3); margin-bottom: 14px;
+}
+.rel-label {
+  font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--gold-soft); display: block; margin-bottom: 8px;
+}
+.rel-birth { display: flex; flex-wrap: wrap; gap: 8px; }
+.rel-birth label {
+  display: flex; flex-direction: column; gap: 3px; font-size: 10px;
+  color: var(--ink); text-transform: uppercase; letter-spacing: 0.05em;
+}
+.rel-birth input {
+  width: 64px; background: var(--obsidian-2); border: 1px solid var(--rule);
+  border-radius: 5px; color: var(--sepia); padding: 4px 6px; font-size: 12px;
+}
+.rel-birth input:focus { border-color: var(--amethyst); outline: none; }
+
+/* ── Alchemical layer ─────────────────────────────────────────────────────── */
+/* The wheel's central seal: seven metals on a slowly turning engraved ring.
+   Deliberately glacial (≥80s/rev) — ornament, never flicker. */
+.seal-ring {
+  animation: sealTurn 120s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.seal-ring-counter {
+  animation: sealTurnCounter 80s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes sealTurn        { to { transform: rotate(360deg); } }
+@keyframes sealTurnCounter { to { transform: rotate(-360deg); } }
+
+/* Engraved double frame — an inner hairline etched inside panels and modals.
+   Outline is drawn on the box (not the scrolled content), so it stays pinned
+   on overflow:auto panels. */
+.panel, .modal {
+  outline: 1px solid rgba(201, 168, 76, 0.09);
+  outline-offset: -5px;
+}
+.panel:hover { outline-color: rgba(201, 168, 76, 0.16); }
+
+/* Section headings carry the magnum opus: the rule beneath each one runs
+   nigredo → albedo → citrinitas → rubedo, the four stages of the work. */
+h2.section {
+  position: relative;
+  border-bottom: none;
+  padding-bottom: 8px;
+}
+h2.section::before {
+  content: "◈ ";
+  color: rgba(201, 168, 76, 0.55);
+  font-size: 0.72em;
+  vertical-align: 0.12em;
+}
+h2.section::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    #2b2b33 0%,             /* nigredo */
+    rgba(205, 213, 224, 0.55) 34%, /* albedo */
+    rgba(201, 168, 76, 0.8) 67%,   /* citrinitas */
+    rgba(176, 67, 46, 0.75) 100%   /* rubedo */
+  );
+}
+
+/* Correspondence card in the detail rail — the selected body's metal,
+   element triangle, and tria-prima principle. */
+.alchemy-card {
+  margin: 12px 0 4px;
+  padding: 10px 12px 11px;
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(201, 168, 76, 0.07), transparent 55%),
+    var(--obsidian-3);
+  box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.35);
+}
+.alchemy-card-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+.alchemy-metal-sigil {
+  font-size: 19px;
+  line-height: 1;
+  filter: drop-shadow(0 0 8px rgba(201, 168, 76, 0.35));
+}
+.alchemy-metal-name {
+  font-family: var(--display);
+  font-size: 15px;
+  color: var(--parchment);
+  letter-spacing: 0.03em;
+}
+.alchemy-latin {
+  font-size: 12px;
+  color: var(--ink);
+  letter-spacing: 0.02em;
+}
+.alchemy-stage {
+  margin-left: auto;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--copper);
+  border: 1px solid rgba(184, 115, 51, 0.4);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+.alchemy-correspondence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 12.5px;
+  color: var(--sepia);
+  margin-bottom: 7px;
+}
+.alchemy-corr-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.alchemy-corr-item svg { font-size: 13px; }
+.alchemy-motto {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ink);
+  border-top: 1px dotted rgba(201, 168, 76, 0.18);
+  padding-top: 7px;
+}
+
+/* ── Transmutation — the casting flare ────────────────────────────────────── */
+/* One outward sweep per cast, stroke passing through the four stages of the
+   work (nigredo → albedo → citrinitas → rubedo). Single gradual color ramp,
+   ~2.2s, then gone — nothing strobes. */
+.transmute-ring {
+  animation: transmute 2.2s var(--ease-out) forwards;
+}
+.transmute-ring--echo {
+  animation-duration: 2.4s;
+  animation-delay: 0.35s;
+  opacity: 0;
+}
+@keyframes transmute {
+  0%   { r: 8px;   stroke: #2b2b33; opacity: 0.95; }  /* nigredo */
+  30%  {           stroke: #cdd5e0; opacity: 0.8;  }  /* albedo */
+  62%  {           stroke: #c9a84c; opacity: 0.6;  }  /* citrinitas */
+  100% { r: 330px; stroke: #b0432e; opacity: 0;    }  /* rubedo */
+}
+/* While the flare runs, the seven metals kindle briefly. */
+.seal-casting text {
+  filter: drop-shadow(0 0 6px rgba(242, 220, 160, 0.9));
+  opacity: 1 !important;
+  transition: filter 0.4s var(--ease-out);
+}
+.seal-casting circle {
+  stroke: rgba(224, 197, 120, 0.55);
+  transition: stroke 0.4s var(--ease-out);
+}
+
+/* ── Bookshelf (B2) — the local report library ──────────────────────────── */
+.shelf-modal {
+  /* R-2: a chapter surface — the .chapter-host scrolls, not the surface. */
+  background: var(--panel, #14141c); border: 1px solid var(--gold, #c9a84c);
+  border-radius: 10px; width: min(880px, 94vw);
+  padding: 18px 22px 22px;
+}
+.shelf-header { display: flex; align-items: center; justify-content: space-between; }
+.shelf-header h2 { font-family: var(--display); color: var(--gold-soft, #e0c578); margin: 0; }
+.shelf-sub { font-size: 12.5px; color: var(--ink); max-width: 62ch; margin: 6px 0 12px; }
+.shelf-msg { color: var(--copper, #b87333); font-size: 12px; }
+.shelf-list { display: flex; flex-direction: column; gap: 8px; }
+.shelf-item { border: 1px solid var(--rule); border-radius: 8px; background: rgba(255,255,255,0.02); }
+.shelf-item.open { border-color: rgba(201,168,76,0.55); }
+.shelf-row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; cursor: pointer; flex-wrap: wrap; }
+.shelf-row:hover { background: rgba(201,168,76,0.06); }
+.shelf-date { font-size: 11px; color: var(--sepia, #9a8f78); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.shelf-q { flex: 1 1 220px; font-style: italic; font-size: 13px; color: var(--parchment, #efe6d5);
+           overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shelf-chips { display: flex; gap: 6px; flex-shrink: 0; }
+.shelf-chips .chip { font-size: 10px; padding: 2px 8px; }
+.shelf-chips .chip.gilt { border-color: var(--gold); color: var(--gold-bright, #e8cf8a); }
+.shelf-chips .chip.dim { opacity: 0.6; }
+.shelf-body { padding: 4px 14px 14px; border-top: 1px dashed var(--rule); }
+.shelf-actions { display: flex; gap: 8px; margin: 10px 0 6px; }
+.shelf-actions .ghost { width: auto; font-size: 12px; padding: 4px 12px; }
+.shelf-burn { color: var(--copper, #b87333); }
+
+/* ── The Journal (P1) — reflections beside their readings ───────────────── */
+.jr-open { width: auto; font-size: 11.5px; padding: 3px 10px; margin-top: 6px;
+           color: var(--gold-soft, #e0c578); }
+.jr-pad { margin-top: 8px; }
+.jr-text { width: 100%; background: rgba(255,255,255,0.03); color: var(--parchment, #efe6d5);
+           border: 1px solid var(--rule); border-radius: 6px; padding: 8px 10px;
+           font-family: var(--serif); font-size: 13px; line-height: 1.5; resize: vertical; }
+.jr-text:focus { outline: none; border-color: rgba(201,168,76,0.6); }
+.jr-row { display: flex; gap: 8px; margin-top: 6px; }
+.jr-save, .jr-cancel { width: auto; font-size: 11.5px; padding: 3px 12px; }
+.jr-del { width: auto; font-size: 10px; padding: 1px 7px; opacity: 0.65; }
+.shelf-journal { margin-top: 14px; border-top: 1px dashed var(--rule); padding-top: 10px; }
+.shelf-journal-head { font-family: var(--display); font-size: 12px; letter-spacing: 0.12em;
+                      text-transform: uppercase; color: var(--gold-soft, #e0c578); margin-bottom: 8px; }
+.shelf-journal-entry { border-left: 2px solid rgba(201,168,76,0.4); padding: 2px 0 2px 12px;
+                       margin: 0 0 10px; }
+.shelf-journal-meta { font-size: 11px; color: var(--sepia, #9a8f78); display: flex;
+                      align-items: center; gap: 8px; }
+.shelf-journal-prompt { font-size: 11.5px; font-style: italic; color: var(--gold-soft, #e0c578);
+                        opacity: 0.85; margin-top: 2px; }
+.shelf-journal-text { margin: 4px 0 0; font-size: 13px; white-space: pre-wrap; }
+
+/* ── Morning panel (Track 3 P2) — the at-a-glance boot surface ─────────────── */
+
+.morning-panel {
+  max-width: 720px;
+  margin: 10px auto 0;
+  padding: 12px 16px 14px;
+  background: rgba(11, 11, 15, 0.82);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  box-shadow: var(--glow-gold);
+}
+
+.morning-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.morning-title {
+  font-family: var(--serif);
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  color: var(--gold-soft);
+}
+
+.morning-date {
+  font-size: 12px;
+  color: var(--ink);
+  flex: 1;
+}
+
+.morning-dismiss {
+  background: none;
+  border: none;
+  color: var(--ink);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+.morning-dismiss:hover { color: var(--parchment); }
+
+.morning-body {
+  display: flex;
+  gap: 18px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.morning-card { flex: 1 1 240px; min-width: 220px; }
+.morning-transits { flex: 1 1 260px; min-width: 220px; }
+
+.morning-card-name {
+  font-family: var(--serif);
+  font-size: 17px;
+  color: var(--gold-bright);
+}
+.morning-reversed {
+  font-size: 12px;
+  font-style: italic;
+  color: var(--copper);
+}
+.morning-card-summary {
+  font-size: 13px;
+  color: var(--parchment);
+  margin-top: 3px;
+}
+.morning-card-link {
+  font-size: 12px;
+  color: var(--amethyst-soft);
+  margin-top: 2px;
+}
+.morning-card-lesson {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 12.5px;
+  color: var(--sepia);
+  margin-top: 5px;
+}
+
+.morning-transit {
+  font-size: 13px;
+  color: var(--parchment);
+  padding: 3px 0;
+  border-bottom: 1px dotted var(--rule);
+}
+.morning-transit:last-child { border-bottom: none; }
+.morning-transit-orb { color: var(--ink); font-size: 12px; }
+
+@media (max-width: 640px) {
+  .morning-panel { margin: 8px 10px 0; }
+}
+
+/* ── Track R (R-1): the chapter dial ──────────────────────────────────────── */
+/* Eight chapters at FIXED compass positions (I always north) — position is
+   muscle memory; nodes never reorder. Geometry only in R-1; material in R-4. */
+
+.chapter-dial { pointer-events: none; }
+.chapter-dial .dial-orbit { pointer-events: none; }
+
+/* At rest (chapter I): the full ring around the wheel. */
+.chapter-dial.at-rest {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(100%, 850px);
+  aspect-ratio: 1;
+  max-height: 100%;
+  z-index: 6;
+}
+.chapter-dial.at-rest .dial-orbit {
+  position: absolute; inset: 0;
+}
+/* The sky drifts, barely — but ONLY the decorative ring: the chapter nodes
+   themselves never move (ergonomic law: fixed positions are the whole point,
+   and a target that holds still is a target your hand can trust). */
+.chapter-dial.at-rest::before {
+  content: "";
+  position: absolute;
+  inset: 3.5%;
+  border-radius: 50%;
+  border: 1px dashed color-mix(in srgb, var(--gold, #c9a84c) 22%, transparent);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chapter-dial.at-rest::before {
+    animation: dialDrift 120s ease-in-out infinite;
+  }
+}
+@keyframes dialDrift {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(45deg); }
+}
+@media (max-width: 900px) {
+  .chapter-dial.at-rest::before { display: none; }
+}
+
+.dial-node {
+  pointer-events: auto;
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: var(--parchment, #e8e0cf);
+  background: color-mix(in srgb, var(--void, #0a0812) 82%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gold, #c9a84c) 40%, transparent);
+  border-radius: 999px;
+  padding: 6px 12px;
+  min-height: 30px;
+  cursor: pointer;
+  white-space: nowrap;
+  width: auto;
+  transition: border-color 160ms, color 160ms, box-shadow 160ms;
+}
+.chapter-dial.at-rest .dial-node {
+  position: absolute;
+  left: calc(50% + cos(var(--a)) * 46%);
+  top: calc(50% + sin(var(--a)) * 46%);
+  transform: translate(-50%, -50%);
+}
+.dial-node:hover, .dial-node:focus-visible {
+  border-color: var(--gold-bright, var(--gold));
+  color: var(--gold-bright, var(--gold));
+  box-shadow: 0 0 14px rgba(201, 168, 76, 0.25);
+  outline: none;
+}
+.dial-node.active {
+  border-color: var(--gold, #c9a84c);
+  color: var(--gold, #c9a84c);
+  box-shadow: 0 0 16px rgba(201, 168, 76, 0.3);
+}
+.dial-node.myst { border-color: color-mix(in srgb, var(--amethyst, #638b79) 55%, transparent); }
+.dial-node.myst:hover, .dial-node.myst.active {
+  border-color: var(--amethyst-soft, #b5dcca);
+  color: var(--amethyst-soft, #b5dcca);
+  box-shadow: 0 0 14px rgba(99, 139, 121, 0.3);
+}
+
+/* Inside a chapter: the dial collapses to a numeral rail, pinned bottom-right
+   (the cursor's resting corner). Same order top-to-bottom = same memory. */
+.chapter-dial.mini {
+  position: fixed;
+  right: 12px;
+  bottom: 90px;
+  z-index: 60;
+}
+/* R-2: on wide screens the margin glass owns the right edge — the rail pins
+   to the STAGE's bottom-right corner instead, clear of the Ask foot. */
+@media (min-width: 1101px) {
+  .chapter-dial.mini { right: calc(456px + env(safe-area-inset-right)); }
+}
+.chapter-dial.mini .dial-orbit {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  pointer-events: auto;
+}
+.chapter-dial.mini .dial-node { text-align: center; min-width: 44px; }
+.chapter-dial.mini .dial-name { display: none; }
+
+/* Thumb law: on narrow screens both states flatten into a bottom arc bar. */
+@media (max-width: 900px) {
+  .chapter-dial.at-rest, .chapter-dial.mini {
+    position: fixed;
+    inset: auto 0 0 0;
+    width: auto;
+    aspect-ratio: auto;
+    margin: 0;
+    z-index: 60;
+    background: color-mix(in srgb, var(--void, #0a0812) 92%, transparent);
+    border-top: 1px solid color-mix(in srgb, var(--gold, #c9a84c) 35%, transparent);
+    backdrop-filter: blur(6px);
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  }
+  .chapter-dial.at-rest .dial-orbit, .chapter-dial.mini .dial-orbit {
+    position: static;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    gap: 4px;
+    animation: none;
+  }
+  .chapter-dial.at-rest .dial-node {
+    position: static;
+    transform: none;
+  }
+  .dial-node { min-height: 44px; min-width: 40px; padding: 6px 8px; }
+  .dial-name { display: none; }
+  /* Keep the stage clear of the arc. */
+  .app { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+}
+
+/* ── Track R (R-2): chapter host — chapters are bare surfaces in the stage ── */
+/* The R-1 .modal-overlay neutralization is gone: the six chapter components
+   dropped their overlay chrome, so the surfaces (.arcana-modal,
+   .forecast-modal, .shelf-modal) lay out as page content directly. */
+.wheel-area.has-chapter {
+  align-items: stretch;
+  justify-content: stretch;
+}
+.chapter-host {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  padding: 4px 2px 24px;
+}
+.chapter-host > * {
+  margin: 0 auto 16px;
+  width: min(960px, 100%);
+}
+
+/* R-2: anything a chapter can publish to the margin glass is selectable. */
+.mg-sel { cursor: pointer; }
+.mg-sel:hover { outline: 1px solid rgba(201, 168, 76, 0.35); outline-offset: 1px; }
+
+/* ── Track R (R-3): the Library (chapter VIII) ────────────────────────────── */
+.lib-surface {
+  background: var(--panel, #14141c);
+  border: 1px solid var(--gold, #c9a84c);
+  border-radius: 10px;
+  padding: 18px 22px 22px;
+  animation: modalRise 0.36s var(--ease-spring);
+}
+.lib-title {
+  font-family: var(--display);
+  color: var(--gold-soft, #e0c578);
+  margin: 0 0 4px;
+  font-size: 19px;
+}
+.lib-support-btn {
+  width: auto;
+  padding: 6px 16px;
+  font-size: 13px;
+  border-radius: 999px;
+  background: transparent;
+  border: 1px solid var(--gold);
+  color: var(--gold-soft);
+  cursor: pointer;
+}
+.lib-support-btn.is-supporter { border-color: var(--amethyst); color: var(--amethyst-soft); }
+.lib-support-btn:hover { background: rgba(201, 168, 76, 0.08); }
+
+
+/* The tome spine — a book's edge that fills as the shelf grows. Bound
+   chapters are gilt segments (wider with more material); waiting chapters
+   are void with a dashed edge. */
+.tome-spine {
+  display: flex;
+  gap: 3px;
+  height: 44px;
+  margin: 12px 0 10px;
+}
+.tome-seg {
+  flex: 1 1 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  border: 1px dashed rgba(201, 168, 76, 0.35);
+  border-radius: 3px;
+  color: var(--sepia, #9a8f78);
+  font-family: var(--mono, monospace);
+  font-size: 11px;
+  transition: flex-grow 0.5s var(--ease-out);
+}
+.tome-seg.bound {
+  border: 1px solid var(--gold);
+  background: linear-gradient(180deg, var(--gold-soft, #e0c578), var(--gold-deep, #9a7b2a));
+  color: #14110a;
+  font-weight: 700;
+  box-shadow: 0 0 12px rgba(201, 168, 76, 0.25);
+}
+.tome-seg-count {
+  position: absolute;
+  bottom: 2px;
+  right: 4px;
+  font-size: 9px;
+  opacity: 0.8;
+}
+.tome-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.tome-waiting {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  font-size: 12px;
+  color: var(--sepia, #9a8f78);
+}
+.tome-waiting li { margin: 3px 0; }
+.tome-waiting b { color: var(--gold-soft); font-weight: 500; }
+
+/* The voice canon — one refrain at the foot of every chapter, running-footer
+   small. It replaces the scattered clinical disclaimers as the last word. */
+.chapter-refrain {
+  text-align: center;
+  font-style: italic;
+  font-size: 12px;
+  color: var(--sepia, #9a8f78);
+  opacity: 0.75;
+  margin: 6px auto 2px;
+  max-width: 60ch;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Track R (R-4): the material pass — instrument glass, four honest materials.
+   Deliberately a late override block: geometry landed in R-1..R-3 on the old
+   theme; this section re-skins it without touching structure.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* Ion — the single "future" signal. ONLY live computation ever wears it. */
+  --ion: #7fe7dc;
+  --ion-soft: rgba(127, 231, 220, 0.55);
+  /* Void glass */
+  --glass-hi: rgba(22, 22, 31, 0.62);
+  --glass-lo: rgba(9, 9, 14, 0.78);
+  --scanline: repeating-linear-gradient(
+    0deg, transparent 0 2px, rgba(232, 220, 192, 0.014) 2px 3px);
+}
+
+/* ── Void glass — panels become translucent instrument glass over the
+      starfield: backdrop blur + a faint scanline. Depth without shadow soup. */
+.panel,
+.modal,
+.arcana-modal,
+.forecast-modal,
+.shelf-modal,
+.lib-surface,
+.soul-modal,
+.oracle-modal {
+  background: var(--scanline), linear-gradient(180deg, var(--glass-hi), var(--glass-lo));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* ── Phosphor gold — structure. Section rules, chapter chrome: what will be
+      ink in the printed tome is gold on screen. */
+h2.section { border-bottom-color: rgba(201, 168, 76, 0.35); }
+.margin-head, .margin-foot { border-color: rgba(201, 168, 76, 0.28); }
+.forecast-header { border-bottom-color: rgba(201, 168, 76, 0.28); }
+
+/* ── Border-fields — surfaces glow through a gradient edge instead of a flat
+      line. Amethyst for the esoteric surfaces, gold for the working ones. */
+.forecast-modal, .shelf-modal, .lib-surface { position: relative; }
+.arcana-modal, .soul-modal, .oracle-modal { border-color: rgba(139, 197, 173, 0.32); }
+.forecast-modal, .shelf-modal, .lib-surface { border-color: rgba(201, 168, 76, 0.30); }
+.arcana-modal::after, .soul-modal::after, .oracle-modal::after,
+.forecast-modal::after, .shelf-modal::after, .lib-surface::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(130deg,
+    rgba(181, 220, 202, 0.55), transparent 32%,
+    transparent 68%, rgba(139, 197, 173, 0.5));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.forecast-modal::after, .shelf-modal::after, .lib-surface::after {
+  background: linear-gradient(130deg,
+    rgba(232, 197, 94, 0.45), transparent 32%,
+    transparent 68%, rgba(201, 168, 76, 0.4));
+}
+
+/* ── Ion trace — the rationed signal. ONLY things computing or live right
+      now wear it: on-device compute badges, a streaming reflection or
+      report, a plate mid-paint, an event landing today. Never decoration. */
+@keyframes ionPulse {
+  0%, 100% { box-shadow: 0 0 5px rgba(127, 231, 220, 0.15); }
+  50%      { box-shadow: 0 0 16px rgba(127, 231, 220, 0.4); }
+}
+
+/* On-device compute: the engine is alive in this browser. */
+.offline-note { color: var(--ion); border-color: var(--ion-soft); }
+.arc-ondevice, .fc-offline-tag { color: var(--ion); }
+
+/* Computation in flight. */
+.spinner { border-top-color: var(--ion); }
+.interp-streaming .interp-section:last-child .interp-section-body::after,
+.interp-streaming .interp-preamble:last-child::after { color: var(--ion); }
+.interp-writing { color: var(--ion); }
+
+/* Long-running generation (Oracle / deluxe / Course / plate) mid-flight. */
+.is-live {
+  border-color: var(--ion-soft) !important;
+  animation: ionPulse 2.2s ease-in-out infinite;
+}
+button.is-live { color: var(--ion); background: rgba(127, 231, 220, 0.08); }
+
+/* The margin's Ask foot traces ion while Astra streams (fig. 5, zone 3). */
+.margin-foot.is-live {
+  border-top-color: var(--ion-soft);
+  animation: ionPulse 2.2s ease-in-out infinite;
+}
+
+/* A forecast event landing TODAY is live sky — it pulses at the edge. */
+.fc-event--today { border-left-color: var(--ion) !important; }
+.fc-event--today .fc-event-date { color: var(--ion); }
+.fc-event--today .fc-event-sig { color: var(--ion) !important; animation: ionPulse 2.2s ease-in-out infinite; border-radius: 50%; }
+
+/* ── Motion budget — one motion per intent. Opening a chapter is ONE 240ms
+      radial bloom on the host; the surfaces' own entrances retire inside it.
+      (The dial's drift and the global reduced-motion guard already exist.) */
+@keyframes chapterBloom {
+  from { clip-path: circle(14% at 50% 20%); opacity: 0.35; }
+  to   { clip-path: circle(130% at 50% 20%); opacity: 1; }
+}
+.chapter-host { animation: chapterBloom 240ms var(--ease-out); }
+.chapter-host > * { animation: none; }
+
+/* ── The constellation path (fig. 2) — lessons as stars on a line; a star
+      stays lit once its reflection is kept. Gold = walked (tome ink), dim
+      outline = still sky. */
+.constellation-path { width: 100%; height: auto; display: block; margin: 4px 0 0; }
+.cp-line {
+  stroke: rgba(201, 168, 76, 0.3);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+.cp-star { cursor: pointer; outline: none; }
+.cp-core {
+  fill: var(--obsidian-3);
+  stroke: rgba(201, 168, 76, 0.55);
+  stroke-width: 1.2;
+  transition: fill 0.2s var(--ease-out), stroke 0.2s var(--ease-out);
+}
+.cp-star.walked .cp-core { fill: var(--gold-soft); stroke: var(--gold-bright); }
+.cp-halo { fill: rgba(232, 197, 94, 0.14); }
+.cp-star:hover .cp-core, .cp-star:focus-visible .cp-core { stroke: var(--gold-bright); fill: rgba(201, 168, 76, 0.35); }
+.cp-star.walked:hover .cp-core { fill: var(--gold-bright); }
+.cp-label {
+  fill: var(--sepia);
+  font-family: var(--serif);
+  font-size: 10.5px;
+  letter-spacing: 0.03em;
+}
+.cp-star.walked .cp-label { fill: var(--gold-soft); }
+.cp-hint {
+  font-size: 11px;
+  font-style: italic;
+  color: var(--ink);
+  margin: 2px 0 0;
+}
+
+/* ── Session 25 — the interactive draw (TarotCard) ─────────────────────────
+   A dealt card lands face-down and turns on tap: one 3D flip per intent.
+   Presentation only — the deal underneath is the parity-locked seeded draw. */
+.tarot-card { perspective: 900px; }
+.tarot-flip {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 420ms var(--ease-out, ease);
+}
+.tarot-card.is-facedown .tarot-flip { transform: rotateY(180deg); }
+/* The whisper of gyroscope parallax on a revealed card (set by TarotCard.tsx;
+   absent → 0 → no motion). */
+.tarot-card.is-revealed .tarot-flip {
+  transform: rotateX(var(--tarot-tilt-x, 0deg)) rotateY(var(--tarot-tilt-y, 0deg));
+}
+.tarot-face--front { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.tarot-face--back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  background:
+    radial-gradient(120% 90% at 50% 10%, rgba(201, 168, 76, 0.10) 0%, transparent 55%),
+    var(--obsidian-2);
+  color: var(--gold-soft);
+  cursor: pointer;
+  padding: 10px;
+}
+.tarot-card.is-revealed .tarot-face--back { pointer-events: none; }
+.tarot-face--back:hover, .tarot-face--back:focus-visible { border-color: var(--gold-bright); }
+.tarot-back-face { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.tarot-back-plate { width: 84px; height: auto; opacity: 0.9; }
+.tarot-back-pos {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+}
+.tarot-back-hint { font-size: 10.5px; font-style: italic; color: var(--ink); }
+@media (prefers-reduced-motion: reduce) {
+  .tarot-flip { transition: none; }
+  .tarot-card.is-revealed .tarot-flip { transform: none; }
+}
+
+/* Session 25 — the Library's key import (the APK's only unlock path). */
+.lib-keyimport { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); }
+.lib-subtitle {
+  font-family: var(--display);
+  color: var(--gold-soft, #e0c578);
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+.key-import-field {
+  background: var(--obsidian-3);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  color: var(--sepia);
+}
+.key-import-field:focus { border-color: var(--gold); outline: none; }
+
+/* ── Today's card (session 26) ─────────────────────────────────────────────
+   The daily panel leads chapter II. It reuses .arc-drawn for the card itself
+   so the day's card is visually the same object as a drawn one — it IS one,
+   from the same parity-locked deal — and adds only the framing and the
+   notification switch. */
+.daily-panel {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+}
+.daily-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.daily-head .lib-subtitle { margin: 0; }
+.daily-date { font-size: 0.78rem; letter-spacing: 0.04em; }
+
+.daily-card { cursor: pointer; }
+.daily-card:focus-visible {
+  outline: 1px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.daily-notify {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rule);
+}
+.daily-notify-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  font-size: 0.82rem;
+  margin-bottom: 6px;
+  cursor: pointer;
+}
+/* The label sat centred and wrapped mid-phrase on a phone because the row
+   inherited the panel's centring. Keep the control and its text together on
+   the left and let the text take the space it needs. */
+.daily-notify-row > span { text-align: left; }
+/* The global `input {width:100%}` at the top of this file applies to
+   checkboxes too, so the box claimed the whole row and pushed its own label
+   off the edge. Flex basis is `auto` = that width, so it has to be overridden
+   explicitly rather than with flex alone. */
+.daily-notify-toggle {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  padding: 0;
+  margin: 0;
+}
+.daily-notify-time { width: auto; flex: 0 0 auto; }
+.daily-notify-time {
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  color: var(--sepia);
+  padding: 2px 6px;
+  font-size: 0.82rem;
+}
+.daily-notify-time:focus { border-color: var(--gold); outline: none; }
+.daily-notify-note { font-size: 0.75rem; margin: 6px 0 0; }
+.daily-notify-fine { font-size: 0.7rem; margin: 8px 0 0; opacity: 0.75; }
+
+/* The tilt/flip chrome elsewhere is motion; this panel has none to disable,
+   but the focus ring must stay visible under forced-colors. */
+@media (forced-colors: active) {
+  .daily-card:focus-visible { outline: 2px solid CanvasText; }
+}
+
+.daily-widget-offer {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rule);
+}
+.daily-widget-btn {
+  width: auto;
+  font-size: 12px;
+  padding: 4px 12px;
+}
+
+/* --- Which engine answered -------------------------------------------------
+   A deterministic reading used to arrive indistinguishable from a model one.
+   Chosen wears the ion colour this theme reserves for on-device compute, so it
+   reads as the same deliberate mode as the offline badge and the on-device tag.
+   Rationed and degraded do NOT: being quietly moved off the writer somebody
+   subscribes for is not a mode, and dressing it in the same colour is how it
+   stayed invisible. */
+.engine-note {
+  margin: 0 0 10px;
+  padding: 7px 10px;
+  font-size: 12px;
+  line-height: 1.45;
+  border-radius: 3px;
+  border: 1px solid var(--rule);
+  background: rgba(255, 255, 255, 0.02);
+}
+.engine-note--chosen {
+  color: var(--ion);
+  border-color: var(--ion-soft);
+}
+.engine-note--capped {
+  color: var(--gold-soft);
+  border-color: var(--gold);
+  background: rgba(201, 168, 76, 0.07);
+}
+.engine-note--info {
+  color: var(--ink);
+}
+
+/* A replayed reading — the same answer, on purpose. Amethyst rather than the
+   ion reserved for on-device compute or the gold that means something fell
+   short: this is neither a degraded reading nor a different engine, it is the
+   reading the reader was already given. */
+.engine-note--replayed {
+  color: var(--amethyst-soft);
+  border-color: var(--amethyst);
+  background: rgba(139, 197, 173, 0.07);
+}
+
+/* TZ-3 — the typed-offset guard. Two levels, because they mean different
+   things: "invalid" is a value no place on Earth uses and is almost certainly
+   a typo; "suspect" is a real offset that disagrees with the longitude, which
+   is usually wrong but legitimately isn't for local mean time, war time, or a
+   certificate written in the wrong convention. Neither blocks the cast. */
+.tz-warning {
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  max-width: 62ch;
+}
+.tz-warning--invalid { color: var(--danger); }
+.tz-warning--suspect { color: var(--gold-soft); }
+input.tz-suspect { border-color: var(--gold); }
+
+/* Session 37 — the Torus tab's sound indicator. A slow breath while the pair
+   is sounding, so the reader can see at a glance that audio is live. The
+   component omits this class entirely under prefers-reduced-motion (the mark
+   stays, still); the media query below is the belt to that pair of braces. */
+.torus-sound-pulse {
+  animation: torus-breath 2.4s ease-in-out infinite;
+  color: var(--gold-soft, #e0c578);
+}
+@keyframes torus-breath {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .torus-sound-pulse { animation: none; opacity: 1; }
+}
+
+/* ── The torus's teaching layers ───────────────────────────────────────────
+   A rail of switches, not buttons: each one turns a layer of meaning on over
+   the surface, and the surface is the thing being read. Wraps on narrow
+   screens rather than scrolling — five short labels, and a rail that hides
+   its own options behind a scroll is a rail nobody finds the fifth item in. */
+.torus-layers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 4px;
+}
+.torus-layers-lead {
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--sepia);
+  margin-right: 2px;
+}
+.torus-layers .chip { font-size: 12px; padding: 3px 10px; }
+
+/* ── The three mothers, and the letters ────────────────────────────────────
+   A radio group rather than a rail of switches: the surface turns in exactly
+   one plane-pair at a time, because a rotation is one motion and offering to
+   compose two would be offering something four dimensions do not have here. */
+.torus-mothers {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.torus-mothers .chip {
+  font-size: 12px;
+  padding: 3px 9px;
+  cursor: pointer;
+}
+
+/* The letters' own controls. Indented under the layer rail because they are
+   settings FOR a layer, not more layers — a reader who has not switched the
+   letters on should never see a table-attribution select at all. */
+.torus-hebrew-rail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 2px;
+  padding-left: 10px;
+  border-left: 2px solid rgba(201, 168, 76, 0.35);
+}
+.torus-hebrew-rail label {
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+.torus-hebrew-rail .arc-ondevice {
+  flex-basis: 100%;
+  margin: 2px 0 0;
+}
+/* Hebrew is read right to left. The glyphs on the canvas are drawn one at a
+   time so they need nothing, but a two-letter tile word in the readout is a
+   WORD, and a word in the wrong direction is a different word. */
+[lang="he"] {
+  direction: rtl;
+  unicode-bidi: isolate;
+  font-family: "Noto Sans Hebrew", "Arial Hebrew", "Times New Roman", serif;
+}
+
+/* ── The holographic chart ─────────────────────────────────────────────────
+   Three stacked layers in one box: the torus underlay on canvas, the wheel's
+   SVG over it, and an inert HUD film on top. The stage is the only thing that
+   establishes a stacking context; everything below positions against it. */
+.chart-holo-stage {
+  position: relative;
+  line-height: 0;
+  margin: 0 auto;
+  isolation: isolate;
+  /* Responsive, because the SVG it wraps always was. A hard 720px here cannot
+     shrink, so on a narrow screen it overflowed and widened the LAYOUT
+     VIEWPORT — which drags the position:fixed chapter arc out of reach and is
+     invisible at desktop widths. threshold.spec guards it; it caught this. */
+  width: 100%;
+  aspect-ratio: 1 / 1;
+}
+.chart-holo-stage > svg {
+  position: relative;
+  z-index: 1;
+}
+.chart-hologram {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  /* The underlay is a projection, not an object: additive light so its lines
+     brighten what they cross rather than occluding it. */
+  mix-blend-mode: screen;
+  opacity: 1;
+  /* Dissolve at the rim rather than stopping. A projection has no edge — an
+     underlay that ends on a hard circle reads as a sticker, and the far side of
+     the torus is exactly where it should be losing coherence anyway. */
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 52%, transparent 76%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 52%, transparent 76%);
+}
+
+/* The HUD film. Inert by construction — it sits over the wheel's hit targets,
+   so it must never take a pointer event, or the whole chart stops responding. */
+.chart-hud {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+/* Scanlines. SCANLINE_PITCH = 3px and SCANLINE_ALPHA = 0.055 in lib/hologram,
+   restated here because CSS cannot read the module — the test pins the pair.
+   Deliberately low contrast: a high-contrast stripe field is a photosensitivity
+   hazard in its own right, and this only has to be perceptible. */
+.chart-hud::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  /* Stripes that LIGHTEN rather than darken. A CRT scanline works by taking
+     light away, which needs light to take — over a near-black instrument the
+     darkening version was mathematically present and visually absent. On a dark
+     ground the readable form of the same idiom is a faint emitted line. */
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(120, 232, 245, 0.075) 0px,
+    rgba(120, 232, 245, 0.075) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+/* The scan sweep — one soft band crossing the instrument every eight seconds.
+   0.125 Hz, which is a factor of twenty-four inside the flash limit, and the
+   band's edges are gradients rather than steps so nothing in it reads as an
+   edge transition at all. */
+.chart-hud > i,
+.chart-hud::marker { display: none; }
+.chart-holo-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: 50%;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(120, 232, 245, 0.055) 46%,
+    rgba(190, 250, 255, 0.10) 50%,
+    rgba(255, 120, 214, 0.055) 54%,
+    transparent 100%);
+  background-size: 100% 260%;
+  background-repeat: no-repeat;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chart-holo-stage::after { animation: hudSweep 8s linear infinite; }
+}
+@keyframes hudSweep {
+  0%   { background-position: 0 -160%; opacity: 0.9; }
+  100% { background-position: 0 160%;  opacity: 0.9; }
+}
+
+/* Edge glow + the cyan/magenta bloom, as a vignette rather than a filter: an
+   SVG filter over a 720px instrument repaints the whole tree, and this is
+   compositor-only. */
+.chart-hud::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%,
+      transparent 54%,
+      rgba(79, 227, 240, 0.09) 76%,
+      rgba(255, 90, 208, 0.13) 91%,
+      rgba(79, 227, 240, 0.26) 100%);
+  box-shadow:
+    inset 0 0 60px rgba(79, 227, 240, 0.20),
+    inset 0 0 130px rgba(255, 90, 208, 0.12),
+    0 0 50px rgba(79, 227, 240, 0.16);
+}
+
+/* Flicker and drift. BOUNDED, and the bound is the point:
+     · 2.4 Hz  — WCAG's general-flash threshold is 3/second;
+     · 6% swing — the guidance draws its line near 10% of max luminance.
+   Both sit inside their limit with room, and both are gone (not slowed) under
+   prefers-reduced-motion, which the global kill at the top of this file already
+   enforces for duration — this block removes the animation outright so no
+   residue of it can land. */
+@media (prefers-reduced-motion: no-preference) {
+  .chart-hud::before { animation: hudDrift 0.4286s linear infinite; }
+  .chart-hud::after  { animation: hudFlicker 0.4167s ease-in-out infinite; }
+}
+@keyframes hudDrift {
+  from { transform: translateY(0); }
+  to   { transform: translateY(3px); }
+}
+@keyframes hudFlicker {
+  0%, 100% { opacity: 0.97; }
+  50%      { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chart-hud::before,
+  .chart-hud::after { animation: none; }
+  .chart-hologram { opacity: 0.8; }
+}
+
+/* The letters. Hebrew is read right to left; single glyphs need no direction,
+   but the attribute is what tells a screen reader and a font stack what this
+   character is doing here. */
+.sign-letter {
+  font-family: "Noto Sans Hebrew", "Arial Hebrew", "Times New Roman", serif;
+  font-size: 13px;
+  fill: var(--gold-soft, #e0c578);
+  opacity: 0.62;
+  pointer-events: none;
+}
+.seal-letter {
+  font-family: "Noto Sans Hebrew", "Arial Hebrew", "Times New Roman", serif;
+  font-size: 9.5px;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Edition O — the PDF readings shop (ProductsPanel) and its return overlay. */
+.product-includes { margin: 0 0 10px 16px; padding: 0; font-size: 12px; line-height: 1.55; opacity: 0.82; }
+.product-includes li { margin-bottom: 2px; }
+.product-form { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.product-form label { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; letter-spacing: 0.03em; opacity: 0.9; }
+.product-form input[type="text"], .product-form input:not([type]), .product-form select, .product-form textarea {
+  font: inherit; font-size: 13px; padding: 6px 8px; background: rgba(255,255,255,0.04);
+  color: inherit; border: 1px solid rgba(201,168,76,0.35); border-radius: 4px; }
+.product-form textarea { resize: vertical; }
+.product-form .product-consent { flex-direction: row; align-items: flex-start; gap: 8px; line-height: 1.5; }
+.product-form .product-consent input { margin-top: 3px; }
+.order-modal { max-width: 460px; }
+
+/* ── Your own AI app ─────────────────────────────────────────────────────── */
+.own-ai { display: grid; gap: 10px; margin-top: 12px; padding: 12px; border: 1px solid var(--rule); border-radius: 8px; }
+.own-ai p { margin: 0; font-size: 14px; line-height: 1.45; }
+.own-ai .field { margin: 0; }
+.own-ai-head { display: flex; align-items: center; justify-content: space-between; }
+.own-ai .own-ai-close { width: 44px; flex: 0 0 44px; }
+.own-ai-row { display: flex; gap: 8px; }
+.own-ai-row > button { flex: 1; min-height: 44px; }
+.own-ai-open { margin-top: 8px; min-height: 44px; }
+.own-ai-note { color: var(--gold-soft); }
+button.ask-jump { display: none; }
+.legal-links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 18px 0 0; }
+.legal-links a { color: var(--ink); min-height: 44px; display: inline-flex; align-items: center; }
+
