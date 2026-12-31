@@ -373,6 +373,56 @@ pub fn soak(f: [f32], mut px: [u8], size: u32, progress: f32) -> u32 {
     size
 }
 
+// ── Sound pattern ──────────────────────────────────────────────────────────
+
+/// Sand on a sounding plate. `w` holds how strongly each aspect is in force:
+/// conjunction, opposition, trine, square, sextile. Each one shakes the plate
+/// with its own symmetry (whole rings, then 2, 3, 4 and 6 fold) and a ring
+/// spacing that follows its bell's pitch. Sand gathers where the plate is still.
+@export("rite_plate")
+pub fn plate(w: [f32], mut px: [u8], size: u32, t: f32) -> u32 {
+    let n = size.to_u64()
+    if w.len() < 5 || px.len() < n * n * 4 { return 0 }
+    let sum = w[0] + w[1] + w[2] + w[3] + w[4]
+    let loud = sum / (sum + 0.5)
+    let y: u64 = 0
+    while y < n {
+        let v = (y.to_f32() + 0.5) / n.to_f32() * 2.0 - 1.0
+        let x: u64 = 0
+        while x < n {
+            let u = (x.to_f32() + 0.5) / n.to_f32() * 2.0 - 1.0
+            let k = (y * n + x) * 4
+            let r = std.f32.hypot(u, v)
+            if r >= 1.0 || sum < 0.001 {
+                px[k + 3] = 0
+            } else {
+                // cos(m * angle) by squaring a unit vector, with no atan2.
+                let c = u / (r + 0.0001)
+                let s = v / (r + 0.0001)
+                let c2 = c * c - s * s
+                let s2 = 2.0 * c * s
+                let c3 = c2 * c - s2 * s
+                let s3 = s2 * c + c2 * s
+                let c4 = c2 * c2 - s2 * s2
+                let c6 = c3 * c3 - s3 * s3
+                let near = std.f32.min(r * 3.0, 1.0)
+                let z = w[0] * std.f32.sin(12.0 * r - t) + near * (w[1] * std.f32.sin(24.0 * r - t) * c2 + w[2] * std.f32.sin(19.0 * r - t) * c3 + w[3] * std.f32.sin(17.0 * r - t) * c4 + w[4] * std.f32.sin(15.1 * r - t) * c6)
+                let h = z / sum
+                let sand = 1.0 / (1.0 + h * h * 90.0)
+                let warm = std.f32.smoothstep(-0.4, 0.4, h)
+                px[k] = byte(std.f32.lerp(70.0 + 120.0 * warm, 236.0, sand))
+                px[k + 1] = byte(std.f32.lerp(56.0 - 32.0 * warm, 200.0, sand))
+                px[k + 2] = byte(std.f32.lerp(190.0 - 130.0 * warm, 140.0, sand))
+                let rim = 1.0 - std.f32.smoothstep(0.55, 1.0, r)
+                px[k + 3] = byte((0.20 + 0.60 * sand) * loud * rim * 255.0)
+            }
+            x += 1
+        }
+        y += 1
+    }
+    size
+}
+
 /// Never called by the page. The build keeps only what the root reaches.
 @export("rite_root")
 pub fn root(flag: u32) -> u32 {
@@ -388,6 +438,7 @@ pub fn root(flag: u32) -> u32 {
         let _ = wax(mut b, 0, 0.0, 0.0)
         let _ = soak_seed(mut f, 0, 0.0)
         let _ = soak(f, mut b, 0, 0.0)
+        let _ = plate(f, mut b, 0, 0.0)
     }
     flag
 }
@@ -436,4 +487,16 @@ test "a drop spreads and fades but never blows up" {
         assert std.f32.abs(p[k]) < 10.0
         k += 1
     }
+}
+
+test "a silent plate is empty, and a square shakes it four ways" {
+    let w: [f32; 5] = [0.0, 0.0, 0.0, 0.0, 0.0]
+    let px: [u8; 1024] = [9; 1024]
+    let _ = plate(w, mut px, 16, 0.0)
+    assert px[(8 * 16 + 11) * 4 + 3] == 0
+    w[3] = 1.0
+    let _ = plate(w, mut px, 16, 0.4)
+    // Turn a point a quarter of the way round: (11, 9) goes to (6, 11).
+    assert px[(9 * 16 + 11) * 4 + 3] > 0
+    assert px[(9 * 16 + 11) * 4] == px[(11 * 16 + 6) * 4]
 }

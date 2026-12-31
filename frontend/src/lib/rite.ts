@@ -17,6 +17,7 @@ interface Exports {
   rite_light(px: number, len: number, n: number, alt: number, az: number): number;
   rite_wax(px: number, len: number, n: number, pour: number, press: number): number;
   rite_soak_seed(f: number, len: number, n: number, seed: number): number;
+  rite_plate(w: number, len: number, px: number, pxLen: number, n: number, t: number): number;
   rite_soak(f: number, len: number, px: number, pxLen: number, n: number, progress: number): number;
 }
 
@@ -70,6 +71,7 @@ export const EFFECTS = {
   light: "Sunlight through the window",
   seal: "Wax seal on saved readings",
   soak: "Ink reveal on tarot cards",
+  plate: "Sound pattern in the Resonarium",
 } as const;
 export type Effect = keyof typeof EFFECTS;
 
@@ -123,8 +125,11 @@ export const FRAME_BUDGET_MS = 7;
 
 /** Run `draw` at up to `fps`. Sleeps while the app is in the background or the
  *  canvas is off screen, and gives up on a device too slow for it, leaving the
- *  last frame as a still picture. Returns a stop function. */
-export function animate(el: Element, fps: number, draw: (t: number, dt: number) => void): () => void {
+ *  last frame as a still picture. Something the reader started by hand passes
+ *  `budget` Infinity so it never gives up. Returns a stop function. */
+export function animate(
+  el: Element, fps: number, draw: (t: number, dt: number) => void, budget = FRAME_BUDGET_MS,
+): () => void {
   let raf = 0, last = 0, t = 0, spent = 0, frames = 0;
   let seen = true, dead = false;
   const step = (now: number) => {
@@ -137,7 +142,7 @@ export function animate(el: Element, fps: number, draw: (t: number, dt: number) 
     draw(t, dt);
     spent += performance.now() - from;
     if (++frames === 90) {
-      if (spent / frames > FRAME_BUDGET_MS) { dead = true; wake(); }
+      if (spent / frames > budget) { dead = true; wake(); }
       spent = frames = 0;
     }
   };

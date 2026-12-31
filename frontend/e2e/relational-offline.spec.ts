@@ -34,6 +34,7 @@ test("relationship, predictive and advanced degrade to on-device compute", async
 
   // Advanced → harmonics on-device.
   await openChapter(page, "V");
+  await page.getByRole("button", { name: "Harmonics", exact: true }).click();
   await page.getByRole("button", { name: "Compute", exact: true }).click();
   await expect(page.locator(".arc-ondevice")).toBeVisible({ timeout: 15_000 });
 });

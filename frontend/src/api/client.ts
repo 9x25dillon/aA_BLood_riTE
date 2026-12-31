@@ -1357,6 +1357,13 @@ export const TORUS_BODIES = [
   "Uranus", "Neptune", "Pluto", "North Node", "Chiron", "Lilith",
 ] as const;
 
+/** Any body's longitude at any moment, from the on-device ephemeris, in the
+ *  same zodiac as the birth chart. Null when this device cannot work it out. */
+export async function localLonAt(natal: BirthInput): Promise<(jd: number, name: string) => number | null> {
+  const { eclipticLonSpeed } = await core();
+  return (jd, name) => eclipticLonSpeed(jd, name, natal)?.lon ?? null;
+}
+
 /** The engine's aspect table (angles + canonical colors), without booting the
  *  WASM ephemeris — a table of constants has no business awaiting it. */
 export async function localAspectDefs() {
