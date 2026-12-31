@@ -6,7 +6,7 @@
 #   ops/home_host.sh backup        pull data, .env, certs, vibecoder off the VPS
 #   ops/home_host.sh env           write this repo's .env for production (paid keys stripped)
 #   ops/home_host.sh bridge        let containers reach Ollama (socat on docker0; sudo)
-#   ops/home_host.sh restore       load the VPS's order/receipt data into the local volume
+#   ops/home_host.sh restore       load the VPS's data into the local volume
 #   ops/home_host.sh up            build + start the stack, check it from inside
 #   ops/home_host.sh tunnel        cloudflared: login, create tunnel, service (sudo)
 #   ops/home_host.sh cutover       point DNS at the tunnel (the moment traffic moves)
@@ -15,7 +15,7 @@
 #
 # Nothing here listens on a public port: nginx binds 127.0.0.1 only, and the
 # tunnel is an OUTBOUND connection to Cloudflare. Your home IP never appears in
-# DNS. If the PC is off, the site is down; Stripe retries webhooks for 3 days.
+# DNS. If the PC is off, the site is down.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
@@ -38,9 +38,9 @@ ok()   { printf '  \033[32m✓\033[0m %s\n' "$*"; }
 die()  { printf '  \033[31m✗ %s\033[0m\n' "$*" >&2; exit 1; }
 hz()   { ssh -i "$HZ_KEY" -o BatchMode=yes "$HZ" "$@"; }
 
-# Every key that lets a process spend money. The container refuses to boot with
-# any of them under open access; this list keeps them out of .env entirely.
-PAID_RE='^(AAE_AI_API_KEY|AAE_ANTHROPIC_API_KEY|AAE_OPENAI_API_KEY|ELEVENLABS_API_KEY|ANTHROPIC_API_KEY|ANTHROPIC_AUTH_TOKEN|OPENAI_API_KEY|OPENROUTER_API_KEY|GEMINI_API_KEY|AAE_PERSONAL_MODE|AAE_TRUST_MODE|AAE_DEV_TOKEN|WEB_PORT|WEB_TLS_PORT|AAE_AI_PROVIDER|OLLAMA_HOST|AAE_OLLAMA_MODEL|AAE_OLLAMA_MODEL_DEEP|AAE_LOCAL_REPORT_MODEL|AAE_STRIPE_MODE|AAE_STRIPE_SUPPORTER_USD|AAE_STRIPE_ORACLE_USD|AAE_STRIPE_REPORT_USD)='
+# Paid keys (the server refuses to start with one) and settings from the old paid
+# version. None of them belong in this .env.
+PAID_RE='^(AAE_AI_API_KEY|AAE_ANTHROPIC_API_KEY|AAE_OPENAI_API_KEY|ELEVENLABS_API_KEY|ANTHROPIC_API_KEY|ANTHROPIC_AUTH_TOKEN|OPENAI_API_KEY|OPENROUTER_API_KEY|GEMINI_API_KEY|AAE_PERSONAL_MODE|AAE_TRUST_MODE|AAE_DEV_TOKEN|WEB_PORT|WEB_TLS_PORT|AAE_AI_PROVIDER|OLLAMA_HOST|AAE_OLLAMA_MODEL|AAE_OLLAMA_MODEL_DEEP|AAE_LOCAL_REPORT_MODEL|AAE_STRIPE_[A-Z_]+|AAE_SECRET|AAE_SIGN_ALGO|AAE_ED25519_SEED|AAE_ENT_DAYS)='
 
 backup() {
   say "Backing up the VPS into $BK"
@@ -57,8 +57,8 @@ backup() {
   hz 'cd ~/astro-aae && tar czf - certs $(ls -d vibecoder-web 2>/dev/null)' > "$BK/certs-vibecoder.tgz"
   hz "rm -f ~/astro-aae/backend-data.tgz"
   chmod 600 "$BK"/*
-  tar tzf "$BK/backend-data.tgz" | grep -qE 'receipts\.db' && ok "data volume (receipts.db present)" || ok "data volume (no receipts.db — fine if no one ever paid)"
-  grep -q '^AAE_SECRET=.' "$BK/env.prod" && ok "production .env (AAE_SECRET present)" || die "env.prod has no AAE_SECRET"
+  tar tzf "$BK/backend-data.tgz" | grep -qE 'receipts\.db' && ok "data volume (includes receipts.db, the record of past orders: keep it)" || ok "data volume"
+  grep -q '^AAE_ENV=production' "$BK/env.prod" && ok "production .env" || die "env.prod is not a production .env"
   ok "certs + vibecoder-web; VPS was at $(cat "$BK/deployed-rev.txt")"
 }
 
@@ -79,8 +79,7 @@ env_() {
 # Bound to loopback: only cloudflared on this machine can reach the site.
 WEB_PORT=127.0.0.1:$HTTP_PORT
 WEB_TLS_PORT=127.0.0.1:8443
-# Edition O: AI runs on this machine's Ollama only. No paid key belongs in
-# this file — the paid PDF writers live in ops/fulfil.env.
+# AI runs on this machine's Ollama only. No paid key belongs in this file.
 AAE_AI_PROVIDER=ollama
 OLLAMA_HOST=http://host.docker.internal:11434
 AAE_OLLAMA_MODEL=$OLLAMA_MODEL
@@ -90,8 +89,7 @@ EOF
   } > "$REPO/.env.new"
   chmod 600 "$REPO/.env.new" && mv "$REPO/.env.new" "$REPO/.env"
   grep -qE '^AAE_ENV=production' "$REPO/.env" || die ".env is not AAE_ENV=production"
-  grep -qE '^AAE_STRIPE_WEBHOOK_SECRET=.' "$REPO/.env" || die "no AAE_STRIPE_WEBHOOK_SECRET — orders would never be marked paid"
-  ok "wrote .env ($stripped paid-key / stale lines removed)"
+  ok "wrote .env ($stripped paid-key or outdated lines removed)"
 }
 
 bridge() {
@@ -141,8 +139,8 @@ up() {
   say "Building and starting the stack"
   cd "$REPO"
   # Without the production .env, compose falls back to dev defaults: the site
-  # publishes on 0.0.0.0:5173 (your whole LAN), Moshier instead of Swiss, no
-  # Stripe. Refuse rather than start that.
+  # publishes on 0.0.0.0:5173 (your whole LAN), and Moshier instead of
+  # Swiss. Refuse rather than start that.
   grep -qE "^WEB_PORT=127\.0\.0\.1:$HTTP_PORT$" "$REPO/.env" 2>/dev/null \
     || die "no production .env — run: ops/home_host.sh backup && ops/home_host.sh env"
   docker compose up -d --build
@@ -159,8 +157,6 @@ up() {
   local leaked
   leaked="$(docker compose exec -T backend env | grep -E "$PAID_RE" | grep -vE '=$' | grep -E 'KEY|TOKEN' || true)"
   [ -z "$leaked" ] && ok "no paid key inside the container" || die "paid key inside the container: ${leaked%%=*}"
-  curl -fsS -H 'Host: app.astra-arcana.com' "http://127.0.0.1:$HTTP_PORT/api/products" | grep -q '"card_available":true' \
-    && ok "card checkout available" || echo "  ! card_available=false — Stripe keys missing from .env?"
 }
 
 tunnel() {
@@ -240,10 +236,6 @@ verify() {
   local health
   health="$(curl -fsS https://app.astra-arcana.com/api/health)"
   echo "$health" | grep -q '"open_access":true' && ok "live: open access" || echo "  ✗ live health: $health"
-  local wh
-  wh="$(curl -s -o /dev/null -w '%{http_code}' -X POST https://app.astra-arcana.com/api/stripe/webhook -H 'stripe-signature: t=1,v1=bad' -d '{}')"
-  [ "$wh" = "400" ] && ok "Stripe webhook reachable and verifying signatures (400 on a forged one)" \
-    || echo "  ✗ webhook probe returned $wh (503 = webhook secret missing)"
 }
 
 decommission() {

@@ -111,7 +111,6 @@
   table{width:100%; border-collapse:collapse; margin-top:20px; font-size:15.5px}
   th,td{padding:13px 12px; text-align:left; border-bottom:1px solid var(--rule); vertical-align:top}
   th{color:var(--gold); font-weight:600; font-size:13px; letter-spacing:.09em; text-transform:uppercase}
-  .price{color:var(--gold-bright); font-weight:600; white-space:nowrap}
   .free-row td{background:#17112b88}
 
   blockquote{
@@ -141,7 +140,7 @@
   </p>
   <div class="cta">
     <a class="btn btn-primary" href="https://app.astra-arcana.com/">Open the observatory →</a>
-    <a class="btn btn-ghost" href="#pricing">What it costs</a>
+    <a class="btn btn-ghost" href="#android">Get the Android app</a>
   </div>
   <p class="cta-note">No account. No sign-up. Nothing to dismiss.</p>
 </header>
@@ -152,8 +151,8 @@
 </figure>
 
 <section>
-  <h2>The mathematics is free. Forever.</h2>
-  <p class="sub">Not a trial, not a teaser tier. The engine is the part we refuse to charge for.</p>
+  <h2>Everything is free</h2>
+  <p class="sub">Every chart, every spread, every reading. No account and nothing to buy.</p>
   <div class="grid">
     <div class="card">
       <span class="glyph">☉</span>
@@ -231,71 +230,31 @@
 </figure>
 
 <!--
-  Two names, one destination, on purpose. The Android app's PURCHASE_URL is the
-  immutable string `https://astra-arcana.com/#support`, compiled into a SIGNED
-  binary. Under the M4 layout the apex is this page, so that link lands right
-  here, just above the pricing table — which is the correct destination for a
-  reader-mode build that cannot sell anything in-app.
-
-  This anchor is now load-bearing for a shipped artifact. Deleting it, or
-  moving this page off the apex, silently breaks every installed APK's only
-  route to purchasing. See frontend/src/lib/readerMode.ts.
+  Keep both anchors. Copies of the Android app already installed (1.0.10 and
+  earlier) open https://astra-arcana.com/#support, and that address is fixed
+  inside a signed file. See frontend/src/lib/readerMode.ts.
 -->
 <span id="support" aria-hidden="true"></span>
 <section id="pricing">
-  <h2>Everything is free. Readings are made to order.</h2>
-  <p class="sub">Every chart, every spread, every written reflection in the observatory costs nothing. If you want a reading to keep, Astra will write one for your chart alone.</p>
-
-  <table>
-    <thead>
-      <tr><th>Reading</th><th>Price</th><th>What you receive</th></tr>
-    </thead>
-    <tbody>
-      <tr class="free-row">
-        <td><strong>The observatory</strong></td>
-        <td class="price">free</td>
-        <td>Everything the engine computes, every spread, the Oracle, the Course, the deck studio
-            and Astra's written reflections — no account, no subscription.</td>
-      </tr>
-      <tr>
-        <td><strong>The Celtic Cross</strong></td>
-        <td class="price">$50&nbsp;once</td>
-        <td>Ten cards drawn from your own natal signature, read position by position and as one story. A designed PDF, sent to your email.</td>
-      </tr>
-      <tr>
-        <td><strong>Natal Chart &amp; Tarot</strong></td>
-        <td class="price">$88&nbsp;once</td>
-        <td>A full reading of your birth chart, and a tarot spread of your choosing laid against it, bound as one PDF.</td>
-      </tr>
-      <tr>
-        <td><strong>The Grimoire &amp; Deck</strong></td>
-        <td class="price">$300&nbsp;once</td>
-        <td>Comprehensive tarot readings, an in-depth biography of your natal chart, and a physical 78-card deck designed by Astra from your chart and printed for you.</td>
-      </tr>
-    </tbody>
-  </table>
-
-  <!--
-    The order form lives in the app (app.astra-arcana.com): it draws from the
-    chart you cast there, and this page is static on purpose (script-src
-    'self', no third-party scripts). `#support` there deep-links straight to
-    the readings — App.tsx routes the hash.
-  -->
-  <div class="cta" style="margin-top:26px">
-    <a class="btn btn-primary" href="https://app.astra-arcana.com/#support">Order a reading →</a>
-  </div>
-
-  <p style="margin-top:22px; color:var(--ink); font-size:15px">
-    Every reading is reviewed by hand before it is sent, and arrives within seven
-    days as a download link. Payment is by card, through Stripe.
-  </p>
-  <div class="card" style="margin-top:22px">
-    <h3>Using the Android app?</h3>
-    <p>
-      The app doesn't sell anything, and doesn't need to: everything in it is
-      free. To order a written reading, cast your chart in the browser and tap
-      <strong>Order a reading</strong> above.
-    </p>
+  <h2>All of it is yours</h2>
+  <p class="sub">What used to be the paid plan is open to everyone now.</p>
+  <div class="grid">
+    <div class="card">
+      <h3>The Oracle and the Course</h3>
+      <p>Long-form readings and a personal study path, written from your own chart and cards. Have the app write them, or hand the prompt to an AI app you already use.</p>
+    </div>
+    <div class="card">
+      <h3>The Resonarium</h3>
+      <p>Watch and hear the sky move against your birth chart, on a torus turning in four dimensions.</p>
+    </div>
+    <div class="card">
+      <h3>Numbers and letters</h3>
+      <p>Life Path, gematria, planetary sigils and the Hebrew letters, all worked out on your device.</p>
+    </div>
+    <div class="card">
+      <h3>A report to keep</h3>
+      <p>Save any reading, or bind them into one designed PDF you can print at home.</p>
+    </div>
   </div>
 </section>
 
@@ -335,7 +294,7 @@
 -->
 <section id="android">
   <h2>Take it with you</h2>
-  <p class="sub">An Android app, installed directly. No store account, no in-app purchases, nothing to sign into.</p>
+  <p class="sub">An Android app, installed directly. No store account, nothing to buy, nothing to sign into.</p>
 
   <div class="two">
     <div>
@@ -346,11 +305,8 @@
         chart with the network switched off.
       </p>
       <p>
-        <strong>It sells nothing.</strong> There is no billing code in the app at
-        all: every feature works, free, and a written reading is ordered
-        <a href="#pricing">on the web</a>. That is a deliberate
-        design choice rather than a missing feature — an app that cannot take
-        payment is an app that needs no permission from a store to exist.
+        <strong>It sells nothing.</strong> Every feature works, free, and there is
+        no billing code in the app at all.
       </p>
       <p class="attest">
         ✓ Signed, and the certificate fingerprint is published below — so you can
@@ -461,8 +417,6 @@
   <p>
     <a href="/legal/privacy.html">Privacy</a>
     <a href="/legal/terms.html">Terms</a>
-    <a href="/legal/refunds.html">Refunds</a>
-    <a href="/legal/pricing.html">Pricing</a>
     <a href="https://github.com/9x25dillon/astro_caster">Source</a>
   </p>
   <p style="margin-top:14px">

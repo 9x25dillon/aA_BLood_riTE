@@ -175,27 +175,6 @@ body::before {
   color: var(--gold-soft, var(--gold));
   border-color: var(--gold);
 }
-/* Stripe redirect-return verdict (Track E-3). Unlike the offline notes this is
-   in the document flow and interactive — it carries an acknowledgement, and a
-   purchase deserves to be read rather than glanced past. */
-.checkout-note {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  margin: 0 0 10px;
-  padding: 8px 16px;
-  font-family: var(--serif);
-  font-size: var(--fs-label);
-  letter-spacing: 0.02em;
-  color: var(--gold-soft, var(--gold));
-  background: rgba(var(--night-rgb), 0.82);
-  border: 1px solid var(--gold);
-  border-radius: 10px;
-}
-.checkout-note.is-live { color: var(--ion); border-color: var(--ion); }
-.checkout-note-ok { width: auto; font-size: var(--fs-label); padding: 2px 12px; }
 
 /* Track E-1 — the threshold band. Sits above the wheel on a first visit and
    retires for good once the wheel is somebody's own chart. Deliberately quiet:
@@ -646,22 +625,6 @@ button.ghost:hover {
   color: var(--ink); font-size: var(--fs-sub); cursor: pointer;
 }
 .modal-close:hover { color: var(--gold-soft); }
-
-.funding-bars { display: flex; flex-direction: column; gap: 7px; }
-.funding-row { display: flex; align-items: center; gap: 10px; }
-.funding-label { width: 78px; font-size: var(--fs-label); color: var(--sepia); }
-.funding-track { flex: 1; height: 12px; background: var(--obsidian-3); border-radius: 6px; overflow: hidden; border: 1px solid var(--rule); }
-.funding-fill { height: 100%; border-radius: 6px; transition: width 0.6s ease; }
-.funding-pct { width: 38px; text-align: right; font-size: var(--fs-label); color: var(--ink); }
-
-.premium-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.premium-item {
-  font-size: var(--fs-label); color: var(--sepia);
-  padding: 6px 9px; border: 1px solid var(--rule); border-radius: 6px;
-  background: var(--obsidian-3);
-}
-
-/* "Supporter / Support" pill in the masthead */
 /* Top-right action cluster: keeps the Arcana + Support pills side by side
    instead of stacking (both pills were absolutely pinned to the same corner). */
 .masthead-actions {
@@ -682,32 +645,7 @@ button.ghost:hover {
   transform: translateY(-1px);
 }
 
-.support-pill {
-  width: auto; cursor: pointer; font-size: var(--fs-label);
-  padding: 6px 14px; border-radius: 999px;
-  border: 1px solid var(--gold); color: var(--gold-soft);
-  background: rgba(var(--brass-rgb), 0.08);
-  transition: background 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out),
-              transform 0.15s var(--ease-spring);
-  animation: pillBreath 4.5s ease-in-out infinite;
-}
-.support-pill:hover {
-  background: rgba(var(--brass-rgb), 0.18);
-  box-shadow: var(--glow-gold);
-  transform: translateY(-1px);
-}
-@keyframes pillBreath {
-  0%, 100% { box-shadow: 0 0 0 rgba(var(--brass-rgb), 0); }
-  50%      { box-shadow: 0 0 16px rgba(var(--brass-rgb), 0.18); }
-}
-.support-pill.is-supporter {
-  border-color: var(--copper);
-  color: var(--gold-bright);
-  background: linear-gradient(180deg, rgba(var(--rose-rgb), 0.18), rgba(var(--brass-rgb), 0.08));
-}
-
 .locked { opacity: 0.85; }
-.lock-badge { font-size: var(--fs-label); color: var(--copper); margin-left: 4px; }
 
 .voice-bar {
   display: flex;
@@ -1285,19 +1223,6 @@ button.ghost:hover {
   line-height: 1.5;
   font-style: italic;
 }
-
-.soul-gate {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px;
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  background: var(--obsidian-3);
-  cursor: pointer;
-}
-.soul-gate:hover { border-color: var(--gold); }
-.soul-gate-icon { font-size: var(--fs-title); color: var(--gold); flex-shrink: 0; }
 
 .soul-intention-echo {
   margin-top: 10px;
@@ -2097,8 +2022,6 @@ button.ghost:hover {
 }
 
 /* The deluxe-purchase KPI wears the product's gilt. */
-.adm-kpi-gilt .adm-kpi-val { color: var(--gold-bright); }
-.adm-kpi-gilt { border-color: rgba(var(--brass-rgb), 0.45); }
 
 .adm-kpi-val {
   font-family: var(--display);
@@ -2807,64 +2730,6 @@ h2.section::after {
   margin: 0 0 4px;
   font-size: var(--fs-sub);
 }
-.lib-support-btn {
-  width: auto;
-  padding: 6px 16px;
-  font-size: var(--fs-label);
-  border-radius: 999px;
-  background: transparent;
-  border: 1px solid var(--gold);
-  color: var(--gold-soft);
-  cursor: pointer;
-}
-.lib-support-btn.is-supporter { border-color: var(--amethyst); color: var(--amethyst-soft); }
-.lib-support-btn:hover { background: rgba(var(--brass-rgb), 0.08); }
-
-
-/* The tome spine — a book's edge that fills as the shelf grows. Bound
-   chapters are gilt segments (wider with more material); waiting chapters
-   are void with a dashed edge. */
-.tome-spine {
-  display: flex;
-  gap: 3px;
-  height: 44px;
-  margin: 12px 0 10px;
-}
-.tome-seg {
-  flex: 1 1 0;
-  position: relative;
-  display: grid;
-  place-items: center;
-  border: 1px dashed rgba(var(--brass-rgb), 0.35);
-  border-radius: 3px;
-  color: var(--sepia);
-  font-family: var(--mono, monospace);
-  font-size: var(--fs-label);
-  transition: flex-grow 0.5s var(--ease-out);
-}
-.tome-seg.bound {
-  border: 1px solid var(--gold);
-  background: linear-gradient(180deg, var(--gold-soft), var(--gold-deep));
-  color: var(--void);
-  font-weight: 700;
-  box-shadow: 0 0 12px rgba(var(--brass-rgb), 0.25);
-}
-.tome-seg-count {
-  position: absolute;
-  bottom: 2px;
-  right: 4px;
-  font-size: var(--fs-label);
-  opacity: 0.8;
-}
-.tome-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-.tome-waiting {
-  margin: 12px 0 0;
-  padding-left: 18px;
-  font-size: var(--fs-label);
-  color: var(--sepia);
-}
-.tome-waiting li { margin: 3px 0; }
-.tome-waiting b { color: var(--gold-soft); font-weight: 500; }
 
 /* The voice canon — one refrain at the foot of every chapter, running-footer
    small. It replaces the scattered clinical disclaimers as the last word. */
@@ -3060,22 +2925,12 @@ button.is-live { color: var(--ion); background: rgba(var(--peri-rgb), 0.08); }
   .tarot-flip { transition: none; }
   .tarot-card.is-revealed .tarot-flip { transform: none; }
 }
-
-/* Session 25 — the Library's key import (the APK's only unlock path). */
-.lib-keyimport { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); }
 .lib-subtitle {
   font-family: var(--display);
   color: var(--gold-soft);
   margin: 0 0 4px;
   font-size: var(--fs-ui);
 }
-.key-import-field {
-  background: var(--obsidian-3);
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  color: var(--sepia);
-}
-.key-import-field:focus { border-color: var(--gold); outline: none; }
 
 /* ── Today's card (session 26) ─────────────────────────────────────────────
    The daily panel leads chapter II. It reuses .arc-drawn for the card itself
@@ -3463,19 +3318,6 @@ input.tz-suspect { border-color: var(--gold); }
   opacity: 0.6;
   pointer-events: none;
 }
-
-/* Edition O — the PDF readings shop (ProductsPanel) and its return overlay. */
-.product-includes { margin: 0 0 10px 16px; padding: 0; font-size: var(--fs-label); line-height: 1.55; opacity: 0.82; }
-.product-includes li { margin-bottom: 2px; }
-.product-form { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
-.product-form label { display: flex; flex-direction: column; gap: 3px; font-size: var(--fs-label); letter-spacing: 0.03em; opacity: 0.9; }
-.product-form input[type="text"], .product-form input:not([type]), .product-form select, .product-form textarea {
-  font: inherit; font-size: var(--fs-label); padding: 6px 8px; background: rgba(255,255,255,0.04);
-  color: inherit; border: 1px solid rgba(var(--brass-rgb), 0.35); border-radius: 4px; }
-.product-form textarea { resize: vertical; }
-.product-form .product-consent { flex-direction: row; align-items: flex-start; gap: 8px; line-height: 1.5; }
-.product-form .product-consent input { margin-top: 3px; }
-.order-modal { max-width: 460px; }
 
 /* ── Your own AI app ─────────────────────────────────────────────────────── */
 .own-ai { display: grid; gap: 10px; margin-top: 12px; padding: 12px; border: 1px solid var(--rule); border-radius: 8px; }

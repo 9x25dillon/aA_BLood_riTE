@@ -5,8 +5,8 @@ Formerly Astra Arcana. "Astra" is still the voice of the readings, and the app i
 name so installed copies update in place.
 
 A free astrology and tarot app. The backend is Python; the frontend and the
-on-device engine are TypeScript. README and docs/ still describe an older paid
-version, so trust the code over them.
+on-device engine are TypeScript. Most of docs/, TESTING.md and some code comments
+still describe an older paid version, so trust the code over them.
 
 ## Rules
 
@@ -58,6 +58,9 @@ Every target installs missing project dependencies first.
 ## Good to know
 
 - Blood is for visuals only. The chart and tarot engines never use it.
+- The Resonarium view (chapter V) is `frontend/src/components/Resonarium.tsx`, with
+  its maths, drawing and sound in `frontend/src/lib/resonarium*.ts`.
+- Don't edit files while `make e2e` runs: Vite reloads the page and tests fail.
 - Colors and sizes live in `frontend/src/tokens.css`. No text below 15px.
 - Unit tests never reach an AI model: `backend/tests/conftest.py` blanks paid
   keys and points Ollama and kgirl at a closed port.
