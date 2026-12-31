@@ -5,7 +5,6 @@ import { defineConfig, devices } from "@playwright/test";
 // the mobile project is the PR gate for the H1 PWA work.
 export default defineConfig({
   testDir: "./e2e",
-  globalSetup: "./e2e/global-setup.ts",
   timeout: 30_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,

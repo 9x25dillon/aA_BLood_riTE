@@ -5,7 +5,7 @@ Formerly Astra Arcana. "Astra" is still the voice of the readings, and the app i
 name so installed copies update in place.
 
 A free astrology and tarot app. The backend is Python; the frontend and the
-on-device engine are TypeScript. Most of docs/, TESTING.md and some code comments
+on-device engine are TypeScript. Most of docs/ and some code comments
 still describe an older paid version, so trust the code over them.
 
 ## Rules

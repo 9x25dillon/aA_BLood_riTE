@@ -445,7 +445,7 @@ export const ArcanaModal: React.FC<{
     if (!chart || courseLoading) return;
     setCourseLoading(true); setErr(null);
     try {
-      // Fable writes the curriculum over the deterministic learning path;
+      // an AI model writes the curriculum over the deterministic learning path;
       // the backend degrades to the offline compiler with honest provenance.
       //
       // STREAMED, because a course takes ~125s to compose and Cloudflare hands
@@ -499,12 +499,12 @@ export const ArcanaModal: React.FC<{
     try {
       // Reuses the Draw tab's spread/lineage/question controls; the backend
       // rebuilds the full deterministic substrate itself, so this works with
-      // or without a prior draw. Fable 5 reports can take a while — the
+      // or without a prior draw. AI-written reports can take a while — the
       // dedicated oracleLoading flag keeps the Draw button usable meanwhile.
       // Pass the local date explicitly so we can capture the EXACT session
       // context — the Personal Report must echo it for the server's seed check.
       const date = spread === "daily" ? localToday() : null;
-      // STREAMED for the reason the Course is: a Fable report can outlast
+      // STREAMED for the reason the Course is: a long report can outlast
       // Cloudflare's 100-second origin limit, and the buffered route then
       // reaches the reader as a 524 after the reading was generated and
       // billed. `done` is authoritative and replaces the partial text.
@@ -1160,13 +1160,13 @@ export const ArcanaModal: React.FC<{
                     reflection there and the star stays lit
                   </p>
 
-                  {/* ── The Course — Fable-written curriculum over this path ── */}
+                  {/* ── The Course — a curriculum over this path ── */}
                   <hr style={{ opacity: 0.2, margin: "14px 0" }} />
                   <div className="arc-course">
                     <div style={{ opacity: 0.7, fontSize: "var(--fs-label)", marginBottom: 6 }}>
-                      The Course — your path, taught. Claude Fable 5 writes a personal
-                      curriculum over these steps (works offline as a
-                      deterministic study guide).
+                      The Course — your path, taught. A personal curriculum over
+                      these steps, written by an AI model when one is set up and
+                      built from your chart when not.
                     </div>
                     <div className="arc-draw-controls">
                       <label style={{ flex: 1 }}>Focus

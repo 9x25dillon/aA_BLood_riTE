@@ -1,7 +1,7 @@
 # Documentation map
 
 Everything that isn't code lives here, organized by lifecycle. Root keeps only
-the conventional files: `README.md`, `CHANGELOG.md`, `LICENSE`, `TESTING.md`,
+the conventional files: `README.md`, `CHANGELOG.md`, `LICENSE`,
 `run.sh`.
 
 | Folder | What lives here | Lifecycle |
@@ -10,7 +10,7 @@ the conventional files: `README.md`, `CHANGELOG.md`, `LICENSE`, `TESTING.md`,
 | [`audits/`](audits/) | The audit bracket: [`AUDIT_BASELINE.md`](audits/AUDIT_BASELINE.md) (the "before"), [`AUDIT_REGRESSION.md`](audits/AUDIT_REGRESSION.md) (the "after"), [`CODEBASE_REVIEW_REPORT.md`](audits/CODEBASE_REVIEW_REPORT.md) | Point-in-time records — append new audits, don't rewrite old ones |
 | [`prompts/`](prompts/) | Canonical AI prompt specs: personal report, workflow, productivity | Living — versioned with the features they drive |
 | [`design/`](design/) | Visual contracts: [`ASTRO_ARCANA_PERSONAL_REPORT_DESIGN.md`](design/ASTRO_ARCANA_PERSONAL_REPORT_DESIGN.md) and the printable mock ([`Astro_Arcana_Report_Design_Mock.html`](design/Astro_Arcana_Report_Design_Mock.html)) the print renderer's tokens are lifted from | Living — the mock is the ground truth for `frontend/src/lib/printReport.ts` |
-| [`screenshots/`](screenshots/) | UI walkthrough captures (see root `TESTING.md`) | Regenerable |
+| [`screenshots/`](screenshots/) | UI walkthrough captures | Regenerable: `CAPTURE_SCREENSHOTS=1 npx playwright test capture-screenshots` in `frontend/` |
 | [`archive/`](archive/) | Superseded plans and closed-out handoffs, each with a banner naming its successor | **Frozen** — historical reference only |
 
 ## Conventions

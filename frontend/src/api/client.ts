@@ -633,7 +633,7 @@ export function fetchLearningPath(
   });
 }
 
-// ── Oracle Report — paid Fable 5 enriched synthesis (oracle tier only) ────────
+// ── Oracle Report — long-form reading, free to everyone ────────
 
 export interface OracleReportResponse {
   spread: SpreadType;
@@ -778,7 +778,7 @@ export function fetchOracleReportStream(
     () => fetchOracleReport(chart, question, opts), "Oracle Report", opts.signal);
 }
 
-// ── The Course — Fable-designed personal curriculum (oracle tier only) ────────
+// ── The Course — personal curriculum, free to everyone ────────
 
 export interface CourseResponse {
   course_id: string;
@@ -889,7 +889,7 @@ export async function fetchCourseStream(
   }
 }
 
-/** The premium curriculum, written by Fable 5 over the deterministic learning
+/** The curriculum, written by an AI model over the deterministic learning
  *  path. 402 below oracle tier — catch it and route to the support flow. */
 export function fetchCourse(
   chart: ChartResponse,
