@@ -362,7 +362,10 @@ jobs:
       - name: Test the effects and rebuild them
         run: make effects
       - name: The committed effects file matches its source
-        run: git diff --exit-code --stat -- frontend/src/effects/rite.wasm
+        # Compares what they draw, not their bytes: those depend on the linker.
+        run: |
+          git show HEAD:frontend/src/effects/rite.wasm > /tmp/committed.wasm
+          node effects/same_output.mjs /tmp/committed.wasm frontend/src/effects/rite.wasm
 
   secrets-scan:
     name: Gitleaks — secret scan
