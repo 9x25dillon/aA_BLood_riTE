@@ -46,6 +46,14 @@ for _paid_key in (
 ):
     os.environ[_paid_key] = ""
 
+# Local models are the other half of the same problem. ai.py probes kgirl
+# (:8000) and Ollama (:11434) on localhost by default, so on a machine running
+# either one the "offline" tests got real model text back: 8 failures, and
+# 148 s instead of 3 s. Point both at a closed port so the probe is refused.
+# Like the keys, ai.py snapshots these at import time.
+for _local_model_url in ("AAE_OLLAMA_URL", "KGIRL_URL"):
+    os.environ[_local_model_url] = "http://127.0.0.1:9"
+
 # Pin the ephemeris to the vendored seas-only dir (the drift-lock config the
 # parity vectors are generated against, and the exact file set the on-device
 # TS engine ships). Forced, not defaulted: a developer's backend/ephe or env

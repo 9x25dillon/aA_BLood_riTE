@@ -1,0 +1,3 @@
+# Reviewed false positives, one fingerprint each (commit:file:rule:line).
+# Placeholder in an old handoff document: curl -u "$KEY:" — no real key.
+6ec118f29a190748ecdc56eac2eba6b57ce113a6:docs/progress/Hand_off-2026-09-16-claude-opus.md:curl-auth-user:189
