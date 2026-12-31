@@ -9,6 +9,7 @@ const LocationPicker = React.lazy(() =>
   import("./LocationPicker").then((m) => ({ default: m.LocationPicker }))
 );
 import { ProfileManager } from "./ProfileManager";
+import { DisplaySettings } from "./Rite";
 import type { BirthInput, LayerState } from "../types";
 
 const HOUSE_SYSTEMS: Record<string, string> = {
@@ -69,7 +70,7 @@ export const Controls: React.FC<{
     <div className="panel controls">
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 4 }}>
         <h2 className="section" style={{ margin: 0 }}>Birth Data</h2>
-        <button className="ghost" style={{ fontSize: 11, padding: "3px 8px", width: "auto" }} onClick={onNewChart}>
+        <button className="ghost" style={{ fontSize: "var(--fs-label)", padding: "3px 8px", width: "auto" }} onClick={onNewChart}>
           ✦ New
         </button>
       </div>
@@ -105,14 +106,14 @@ export const Controls: React.FC<{
         <button
           className="ghost"
           onClick={() => setShowMap((v) => !v)}
-          style={{ fontSize: 12, padding: "4px 10px", width: "auto" }}
+          style={{ fontSize: "var(--fs-label)", padding: "4px 10px", width: "auto" }}
         >
           {showMap ? "▲ hide map" : "⊕ pick on map"}
         </button>
       </div>
       {showMap && (
         <div style={{ marginTop: 8 }}>
-          <React.Suspense fallback={<p className="dim" style={{ fontSize: 12 }}>summoning map…</p>}>
+          <React.Suspense fallback={<p className="dim" style={{ fontSize: "var(--fs-label)" }}>summoning map…</p>}>
             <LocationPicker
               lat={birth.lat}
               lng={birth.lng}
@@ -156,17 +157,17 @@ export const Controls: React.FC<{
 
       <div style={{ marginTop: 10, display: "flex", gap: 6, flexWrap: "wrap" }}>
         {chart && (
-          <button className="ghost" onClick={onOpenSoul} style={{ fontSize: 11, padding: "4px 9px", width: "auto" }}>
+          <button className="ghost" onClick={onOpenSoul} style={{ fontSize: "var(--fs-label)", padding: "4px 9px", width: "auto" }}>
             ☽ Soul Profile
           </button>
         )}
-        <button className="ghost" onClick={onOpenOracle} style={{ fontSize: 11, padding: "4px 9px", width: "auto" }}>
+        <button className="ghost" onClick={onOpenOracle} style={{ fontSize: "var(--fs-label)", padding: "4px 9px", width: "auto" }}>
           ⊙ Oracle
         </button>
-        <button className="ghost" onClick={onOpenGlossary} style={{ fontSize: 11, padding: "4px 9px", width: "auto" }}>
+        <button className="ghost" onClick={onOpenGlossary} style={{ fontSize: "var(--fs-label)", padding: "4px 9px", width: "auto" }}>
           ⊕ Glossary
         </button>
-        <button className="ghost" onClick={onOpenForecast} style={{ fontSize: 11, padding: "4px 9px", width: "auto" }}>
+        <button className="ghost" onClick={onOpenForecast} style={{ fontSize: "var(--fs-label)", padding: "4px 9px", width: "auto" }}>
           ☌ Forecast
         </button>
       </div>
@@ -192,6 +193,7 @@ export const Controls: React.FC<{
       )}
 
       <ProfileManager onLoad={() => {}} />
+      <DisplaySettings />
     </div>
   );
 };

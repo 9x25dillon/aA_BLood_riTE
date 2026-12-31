@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Astra — the Celestial Observatory</title>
+<title>Blood Rite: birth charts and tarot</title>
 <meta name="description" content="Natal astrology, tarot and predictive timing, computed to arc-second precision. The mathematics is free forever and runs in your browser. Your birthplace never leaves your device.">
 
 <!--
@@ -30,7 +30,7 @@
       server's full set verbatim, or the test fails.
 -->
 
-<meta property="og:title" content="Astra — the Celestial Observatory">
+<meta property="og:title" content="Blood Rite: birth charts and tarot">
 <meta property="og:description" content="A fortune-telling app that actually does the math. Everything in it is free; readings written for you are made to order.">
 <meta property="og:image" content="img/01-threshold-first-visit.png">
 <meta property="og:type" content="website">
@@ -40,9 +40,9 @@
     /* The engraved observatory's palette (frontend/src/observatory.css), so the
        door and the room match: green-black obsidian, brass rules, vitriol for
        anything computed, parchment for the reading. */
-    --bg:#080d0c; --panel:#0c1210; --gold:#c5a66b; --gold-soft:#ddc393;
-    --gold-bright:#f3dfb5; --ink:#b1ac98; --rule:#465044; --amethyst:#8bc5ad;
-    --ion:#8bc5ad; --text:#ece4d2;
+    --bg:#0c0814; --panel:#17112b; --gold:#d2ab62; --gold-soft:#e6cb95;
+    --gold-bright:#f7e6bf; --ink:#b9aec4; --rule:#4b3c7c; --amethyst:#a9a4ff;
+    --ion:#a9a4ff; --text:#f1e6d8;
     --serif: "Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
   }
   *{box-sizing:border-box}
@@ -83,7 +83,7 @@
     font-size:16px; border:1px solid var(--gold); transition:transform .12s ease;
   }
   .btn:hover{transform:translateY(-1px)}
-  .btn-primary{background:linear-gradient(180deg,var(--gold-soft),var(--gold)); color:#191400; font-weight:600}
+  .btn-primary{background:linear-gradient(180deg,#bb1f3d,#a3142f); color:#fff3ea; font-weight:600}
   .btn-ghost{color:var(--gold-soft); border-color:var(--rule)}
   .btn-sm{padding:9px 16px; font-size:14.5px; margin:4px 8px 4px 0}
   .cta-note{font-size:13.5px; color:var(--ink); margin-top:10px}
@@ -111,12 +111,11 @@
   table{width:100%; border-collapse:collapse; margin-top:20px; font-size:15.5px}
   th,td{padding:13px 12px; text-align:left; border-bottom:1px solid var(--rule); vertical-align:top}
   th{color:var(--gold); font-weight:600; font-size:13px; letter-spacing:.09em; text-transform:uppercase}
-  .price{color:var(--gold-bright); font-weight:600; white-space:nowrap}
-  .free-row td{background:#0c121055}
+  .free-row td{background:#17112b88}
 
   blockquote{
     margin:0; padding:22px 26px; border-left:2px solid var(--amethyst);
-    background:#0c121088; border-radius:0 10px 10px 0; font-style:italic;
+    background:#17112baa; border-radius:0 10px 10px 0; font-style:italic;
     color:var(--text); font-size:17.5px;
   }
   .attest{color:var(--ion); font-size:14px; margin-top:14px}
@@ -131,7 +130,7 @@
 <div class="wrap">
 
 <header>
-  <div class="mark">☿ Astra</div>
+  <div class="mark">Blood Rite</div>
   <h1>The Celestial Observatory</h1>
   <p class="tagline">Read the sky. Draw the cards. Know your timing.</p>
   <p class="lede">
@@ -141,19 +140,19 @@
   </p>
   <div class="cta">
     <a class="btn btn-primary" href="https://app.astra-arcana.com/">Open the observatory →</a>
-    <a class="btn btn-ghost" href="#pricing">What it costs</a>
+    <a class="btn btn-ghost" href="#android">Get the Android app</a>
   </div>
   <p class="cta-note">No account. No sign-up. Nothing to dismiss.</p>
 </header>
 
 <figure>
-  <img src="img/01-threshold-first-visit.png" alt="Astra on first visit: the live sky computed now, with the chart wheel, birth-data panel and detail column" width="1280" height="720">
+  <img src="img/01-threshold-first-visit.png" alt="Blood Rite on first visit: the live sky computed now, with the chart wheel, birth-data panel and detail column" width="1280" height="720">
   <figcaption>A first visit lands on the real sky above you, computed live — not a stock chart, and not a form to fill in first.</figcaption>
 </figure>
 
 <section>
-  <h2>The mathematics is free. Forever.</h2>
-  <p class="sub">Not a trial, not a teaser tier. The engine is the part we refuse to charge for.</p>
+  <h2>Everything is free</h2>
+  <p class="sub">Every chart, every spread, every reading. No account and nothing to buy.</p>
   <div class="grid">
     <div class="card">
       <span class="glyph">☉</span>
@@ -184,7 +183,7 @@
       <h2>Your birthplace never leaves your device</h2>
       <p class="sub">
         Most astrology apps send the place you were born to a geocoding service and
-        the map you're looking at to a tile CDN. Astra used to as well. It doesn't now.
+        the map you're looking at to a tile CDN. Blood Rite used to as well. It doesn't now.
       </p>
       <p>
         Searching for where you were born runs against <strong>69,577 cities stored
@@ -231,78 +230,38 @@
 </figure>
 
 <!--
-  Two names, one destination, on purpose. The Android app's PURCHASE_URL is the
-  immutable string `https://astra-arcana.com/#support`, compiled into a SIGNED
-  binary. Under the M4 layout the apex is this page, so that link lands right
-  here, just above the pricing table — which is the correct destination for a
-  reader-mode build that cannot sell anything in-app.
-
-  This anchor is now load-bearing for a shipped artifact. Deleting it, or
-  moving this page off the apex, silently breaks every installed APK's only
-  route to purchasing. See frontend/src/lib/readerMode.ts.
+  Keep both anchors. Copies of the Android app already installed (1.0.10 and
+  earlier) open https://astra-arcana.com/#support, and that address is fixed
+  inside a signed file. See frontend/src/lib/readerMode.ts.
 -->
 <span id="support" aria-hidden="true"></span>
 <section id="pricing">
-  <h2>Everything is free. Readings are made to order.</h2>
-  <p class="sub">Every chart, every spread, every written reflection in the observatory costs nothing. If you want a reading to keep, Astra will write one for your chart alone.</p>
-
-  <table>
-    <thead>
-      <tr><th>Reading</th><th>Price</th><th>What you receive</th></tr>
-    </thead>
-    <tbody>
-      <tr class="free-row">
-        <td><strong>The observatory</strong></td>
-        <td class="price">free</td>
-        <td>Everything the engine computes, every spread, the Oracle, the Course, the deck studio
-            and Astra's written reflections — no account, no subscription.</td>
-      </tr>
-      <tr>
-        <td><strong>The Celtic Cross</strong></td>
-        <td class="price">$50&nbsp;once</td>
-        <td>Ten cards drawn from your own natal signature, read position by position and as one story. A designed PDF, sent to your email.</td>
-      </tr>
-      <tr>
-        <td><strong>Natal Chart &amp; Tarot</strong></td>
-        <td class="price">$88&nbsp;once</td>
-        <td>A full reading of your birth chart, and a tarot spread of your choosing laid against it, bound as one PDF.</td>
-      </tr>
-      <tr>
-        <td><strong>The Grimoire &amp; Deck</strong></td>
-        <td class="price">$300&nbsp;once</td>
-        <td>Comprehensive tarot readings, an in-depth biography of your natal chart, and a physical 78-card deck designed by Astra from your chart and printed for you.</td>
-      </tr>
-    </tbody>
-  </table>
-
-  <!--
-    The order form lives in the app (app.astra-arcana.com): it draws from the
-    chart you cast there, and this page is static on purpose (script-src
-    'self', no third-party scripts). `#support` there deep-links straight to
-    the readings — App.tsx routes the hash.
-  -->
-  <div class="cta" style="margin-top:26px">
-    <a class="btn btn-primary" href="https://app.astra-arcana.com/#support">Order a reading →</a>
-  </div>
-
-  <p style="margin-top:22px; color:var(--ink); font-size:15px">
-    Every reading is reviewed by hand before it is sent, and arrives within seven
-    days as a download link. Payment is by card, through Stripe.
-  </p>
-  <div class="card" style="margin-top:22px">
-    <h3>Using the Android app?</h3>
-    <p>
-      The app doesn't sell anything, and doesn't need to: everything in it is
-      free. To order a written reading, cast your chart in the browser and tap
-      <strong>Order a reading</strong> above.
-    </p>
+  <h2>All of it is yours</h2>
+  <p class="sub">What used to be the paid plan is open to everyone now.</p>
+  <div class="grid">
+    <div class="card">
+      <h3>The Oracle and the Course</h3>
+      <p>Long-form readings and a personal study path, written from your own chart and cards. Have the app write them, or hand the prompt to an AI app you already use.</p>
+    </div>
+    <div class="card">
+      <h3>The Resonarium</h3>
+      <p>Watch and hear the sky move against your birth chart, on a torus turning in four dimensions.</p>
+    </div>
+    <div class="card">
+      <h3>Numbers and letters</h3>
+      <p>Life Path, gematria, planetary sigils and the Hebrew letters, all worked out on your device.</p>
+    </div>
+    <div class="card">
+      <h3>A report to keep</h3>
+      <p>Save any reading, or bind them into one designed PDF you can print at home.</p>
+    </div>
   </div>
 </section>
 
 <section>
   <div class="two">
     <figure style="margin:0; max-width:300px">
-      <img src="img/15-mobile-chart.png" alt="Astra running on a phone" width="390" height="844">
+      <img src="img/15-mobile-chart.png" alt="Blood Rite running on a phone" width="390" height="844">
     </figure>
     <div>
       <h2>It works with the network unplugged</h2>
@@ -335,7 +294,7 @@
 -->
 <section id="android">
   <h2>Take it with you</h2>
-  <p class="sub">An Android app, installed directly. No store account, no in-app purchases, nothing to sign into.</p>
+  <p class="sub">An Android app, installed directly. No store account, nothing to buy, nothing to sign into.</p>
 
   <div class="two">
     <div>
@@ -346,11 +305,8 @@
         chart with the network switched off.
       </p>
       <p>
-        <strong>It sells nothing.</strong> There is no billing code in the app at
-        all: every feature works, free, and a written reading is ordered
-        <a href="#pricing">on the web</a>. That is a deliberate
-        design choice rather than a missing feature — an app that cannot take
-        payment is an app that needs no permission from a store to exist.
+        <strong>It sells nothing.</strong> Every feature works, free, and there is
+        no billing code in the app at all.
       </p>
       <p class="attest">
         ✓ Signed, and the certificate fingerprint is published below — so you can
@@ -461,12 +417,10 @@
   <p>
     <a href="/legal/privacy.html">Privacy</a>
     <a href="/legal/terms.html">Terms</a>
-    <a href="/legal/refunds.html">Refunds</a>
-    <a href="/legal/pricing.html">Pricing</a>
     <a href="https://github.com/9x25dillon/astro_caster">Source</a>
   </p>
   <p style="margin-top:14px">
-    Astra is free software under the <strong>GNU Affero General Public Licence v3</strong> —
+    Blood Rite is free software under the <strong>GNU Affero General Public Licence v3</strong> —
     the source above is the source that runs here. Positions computed with the
     Swiss Ephemeris. Places © GeoNames (CC BY 4.0); world outline from Natural
     Earth (public domain).

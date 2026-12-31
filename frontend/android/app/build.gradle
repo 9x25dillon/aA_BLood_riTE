@@ -25,7 +25,7 @@ android {
             // test build lands BESIDE the real app instead of demanding a choice.
             applicationIdSuffix ".dev"
             versionNameSuffix "-dev"
-            resValue "string", "app_name", "Astra dev"
+            resValue "string", "app_name", "Blood Rite dev"
         }
         release {
             minifyEnabled false

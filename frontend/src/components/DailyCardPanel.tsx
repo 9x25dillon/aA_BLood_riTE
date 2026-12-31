@@ -109,7 +109,7 @@ export const DailyCardPanel: React.FC = () => {
         // once, plainly, and leave the toggle where they put it rather than
         // silently flipping it back — the preference is theirs, the permission
         // is Android's, and conflating the two is how a setting starts lying.
-        setNote("Android is blocking notifications for Astra. Turn them on in system settings, then flip this again.");
+        setNote("Android is blocking notifications for Blood Rite. Turn them on in system settings, then flip this again.");
       } else if (n > 0) {
         setNote(`Scheduled — the next ${n} mornings.`);
       } else if (!next.enabled) {
@@ -233,7 +233,7 @@ export const DailyCardPanel: React.FC = () => {
           </button>
           <p className="muted daily-notify-fine">
             The widget shows your wheel and this card. It redraws when you open
-            Astra — nothing runs in the background.
+            Blood Rite. Nothing runs in the background.
           </p>
         </div>
       )}

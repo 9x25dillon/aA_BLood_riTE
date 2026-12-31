@@ -2,6 +2,7 @@
 // Layered D3 rendering of the natal (and optional transit) chart.
 //
 // Layers, outer -> inner:
+//   0. Rose window   (twelve petals of stained glass; decoration, no data)
 //   1. Zodiac ring   (12 signs, element-tinted, glyphs)
 //   2. House ring    (12 cusps from Placidus etc., numerals, Asc/MC emphasis)
 //   3. Transit ring  (optional outer wheel of transiting bodies)
@@ -12,13 +13,14 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "../store/useStore";
 import {
-  lonToAngle, polar, SIGN_GLYPHS, SIGN_NAMES, ELEMENT_OF_SIGN_INDEX, ELEMENT_COLORS,
+  aspectInk, lonToAngle, polar, SIGN_GLYPHS, SIGN_NAMES, ELEMENT_OF_SIGN_INDEX, ELEMENT_COLORS, ELEMENT_GLASS,
   POINT_IDS, glyphText, PLANET_INFLUENCE, SIGN_INFLUENCE, SIGN_MODALITIES,
   HOUSE_INFLUENCE, ASPECT_INFLUENCE, ASPECT_SYMBOL, formatPos, ORDINAL,
 } from "../lib/astro";
 import { PLANET_METAL, SEAL_ORDER } from "../lib/alchemy";
 import { ASPECT_DEFS } from "@astra/core";
 import { ChartHologram } from "./ChartHologram";
+import { InkWater } from "./Rite";
 import { letterAtLongitude, letterForBody } from "../lib/hebrew";
 import type { Aspect, PlanetData, Selection } from "../types";
 
@@ -36,20 +38,24 @@ interface Props {
 function spreadGlyphs(
   bodies: { id: string; lon: number }[],
   ascendant: number,
-  minGap = 7
+  minGap = 10.5
 ): Record<string, number> {
   const items = bodies
     .map((b) => ({ id: b.id, a: ((180 - (((b.lon - ascendant) % 360) + 360) % 360) + 360) % 360 }))
     .sort((x, y) => x.a - y.a);
-  for (let iter = 0; iter < 24; iter++) {
+  // Angles stay unwrapped until the end. Wrapping them inside the loop let two
+  // glyphs swap places, after which their gap read as ~355° and they stayed
+  // stacked on top of each other.
+  const n = items.length;
+  for (let iter = 0; iter < 400; iter++) {
     let moved = false;
-    for (let i = 0; i < items.length; i++) {
-      const next = items[(i + 1) % items.length];
-      let gap = (next.a - items[i].a + 360) % 360;
-      if (gap < minGap) {
+    for (let i = 0; i < n && n > 1; i++) {
+      const next = items[(i + 1) % n];
+      const gap = next.a - items[i].a + (i === n - 1 ? 360 : 0);
+      if (gap < minGap - 0.01) {
         const push = (minGap - gap) / 2;
-        items[i].a = (items[i].a - push + 360) % 360;
-        next.a = (next.a + push) % 360;
+        items[i].a -= push;
+        next.a += push;
         moved = true;
       }
     }
@@ -76,13 +82,13 @@ export const ChartWheel: React.FC<Props> = ({ size = 720 }) => {
 
   const R = size / 2;
   const rZodiacOuter  = R * 0.97;
-  const rZodiacInner  = R * 0.87;  // slightly narrower zodiac band
+  const rZodiacInner  = R * 0.85;
   const rTransitOuter = rZodiacInner;
-  const rTransit      = R * 0.81;  // transit planet glyph radius (own ring)
+  const rTransit      = R * 0.80;  // transit planet glyph radius (own ring)
   const rTransitInner = R * 0.75;  // separator between transit ring and house ring
   const rHouseOuter   = rTransitInner;
   const rHouseInner   = R * 0.67;
-  const rPlanet       = R * 0.59;
+  const rPlanet       = R * 0.58;  // medallions clear the aspect disc and the house ring
   const rAspect       = R * 0.51;
 
   const asc = chart?.angles.ascendant ?? 0;
@@ -231,7 +237,7 @@ export const ChartWheel: React.FC<Props> = ({ size = 720 }) => {
     return spreadGlyphs(
       transit.transiting.map((p) => ({ id: p.id, lon: p.longitude })),
       asc,
-      6
+      7
     );
   }, [transit, asc]);
 
@@ -297,6 +303,7 @@ export const ChartWheel: React.FC<Props> = ({ size = 720 }) => {
           view={view}
         />
       )}
+      <InkWater elements={chart.elements} />
     <svg
       ref={svgRef}
       width={size}
@@ -320,15 +327,15 @@ export const ChartWheel: React.FC<Props> = ({ size = 720 }) => {
     >
       <defs>
         <radialGradient id="discGrad" cx="50%" cy="45%" r="65%">
-          <stop offset="0%" stopColor="#17171f" />
-          <stop offset="100%" stopColor="#09090d" />
+          <stop offset="0%" stopColor="#1b1238" />
+          <stop offset="100%" stopColor="#07040d" />
         </radialGradient>
 
         {/* Golden corona that bleeds just past the outer rim */}
         <radialGradient id="coronaGrad" cx="50%" cy="50%" r="50%">
           <stop offset="74%" stopColor="rgba(0,0,0,0)" />
-          <stop offset="90%" stopColor="rgba(201,168,76,0.06)" />
-          <stop offset="100%" stopColor="rgba(201,168,76,0.14)" />
+          <stop offset="90%" stopColor="rgba(var(--brass-rgb), 0.06)" />
+          <stop offset="100%" stopColor="rgba(var(--brass-rgb), 0.14)" />
         </radialGradient>
 
         {/* Planet hover / selection highlight */}
@@ -382,12 +389,41 @@ export const ChartWheel: React.FC<Props> = ({ size = 720 }) => {
       {/* Corona gradient — golden bleed at outer edge */}
       <circle r={rZodiacOuter} fill="url(#coronaGrad)" />
 
+      {/* The rose window. Twelve petals follow the signs, so the tracery turns
+          with the zodiac instead of sitting under it at random. The glass is
+          translucent: ink drifts behind it and the aspect lines stay on top. */}
+      <g className="rose-window" style={{ pointerEvents: "none" }}>
+        {Array.from({ length: 12 }).map((_, i) => {
+          const a0 = lonToAngle(i * 30, asc);
+          const mid = lonToAngle(i * 30 + 15, asc);
+          // Measured from the middle, so no petal straddles the 0/360 seam.
+          const half = Math.PI / 12;
+          const p = (r: number, a: number) => polar(r, a).map((v) => v.toFixed(1)).join(" ");
+          const lean = (side: number, t: number) => mid + side * half * (1 - t);
+          const tip = rAspect * 0.985;
+          const glass = ELEMENT_GLASS[ELEMENT_OF_SIGN_INDEX(i)];
+          const next = ELEMENT_GLASS[ELEMENT_OF_SIGN_INDEX(i + 1)];
+          const [cx, cy] = polar(rAspect * 0.93, a0);
+          return (
+            <g key={`petal-${i}`}>
+              <path
+                d={`M ${p(66, mid)} C ${p(100, lean(-1, 0.06))} ${p(tip * 0.94, lean(-1, 0.1))} ${p(tip, mid)} C ${p(tip * 0.94, lean(1, 0.1))} ${p(100, lean(1, 0.06))} ${p(66, mid)} Z`}
+                fill={glass} fillOpacity={0.5} stroke="#07040d" strokeWidth={3}
+              />
+              <circle cx={cx} cy={cy} r={9} fill={next} fillOpacity={0.7} stroke="#07040d" strokeWidth={2.5} />
+            </g>
+          );
+        })}
+        <circle r={rAspect} fill="none" stroke="var(--gold)" strokeOpacity={0.55} strokeWidth={1} />
+        <circle r={rAspect + 4} fill="none" stroke="var(--gold)" strokeOpacity={0.25} strokeWidth={0.8} />
+      </g>
+
       {/* Outer rim aurora ring — animates via CSS */}
       <circle
         className="wheel-rim-glow"
         r={rZodiacOuter}
         fill="none"
-        stroke="rgba(201,168,76,0.32)"
+        stroke="rgba(var(--brass-rgb), 0.32)"
         strokeWidth={1.5}
         filter="url(#rimGlow)"
       />
@@ -404,7 +440,7 @@ export const ChartWheel: React.FC<Props> = ({ size = 720 }) => {
             key={`axis-glow-${houseIdx}`}
             className="axis-glow"
             x1={x0} y1={y0} x2={x1} y2={y1}
-            stroke={isAsc ? "rgba(201,168,76,0.6)" : "rgba(184,115,51,0.4)"}
+            stroke={isAsc ? "rgba(var(--brass-rgb), 0.6)" : "rgba(var(--rose-rgb), 0.4)"}
             strokeWidth={isAsc ? 1.5 : 1}
             filter="url(#axisGlow)"
           />
@@ -427,9 +463,9 @@ export const ChartWheel: React.FC<Props> = ({ size = 720 }) => {
           // letter takes the inner. A letter names the whole 30° arc, so it
           // sits at the arc's MIDDLE — a glyph on a cusp reads as belonging to
           // the boundary, which is the one place in a sign it means nothing.
-          const [gx, gy] = polar(rZodiacOuter - (rZodiacOuter - rZodiacInner) * 0.32, midA);
+          const [gx, gy] = polar(rZodiacOuter - (rZodiacOuter - rZodiacInner) * 0.33, midA);
           const letter = letterAtLongitude(i * 30 + 15);
-          const [lx, ly] = polar(rZodiacInner + (rZodiacOuter - rZodiacInner) * 0.26, midA);
+          const [lx, ly] = polar(rZodiacInner + (rZodiacOuter - rZodiacInner) * 0.17, midA);
           return (
             <g
               key={`sign-${i}`}
@@ -441,10 +477,10 @@ export const ChartWheel: React.FC<Props> = ({ size = 720 }) => {
               <path
                 className="sign-ring"
                 d={`M ${x0} ${y0} A ${rZodiacOuter} ${rZodiacOuter} 0 0 0 ${x1} ${y1} L ${xi1} ${yi1} A ${rZodiacInner} ${rZodiacInner} 0 0 1 ${xi0} ${yi0} Z`}
-                fill={ELEMENT_COLORS[elem]}
-                fillOpacity={0.1}
-                stroke="var(--rule)"
-                strokeWidth={0.75}
+                fill={ELEMENT_GLASS[elem]}
+                fillOpacity={0.92}
+                stroke="#07040d"
+                strokeWidth={3}
               />
               <text
                 className="sign-glyph"
@@ -482,7 +518,7 @@ export const ChartWheel: React.FC<Props> = ({ size = 720 }) => {
               <line
                 key={`tick-${i}`}
                 x1={x0} y1={y0} x2={x1} y2={y1}
-                stroke={major ? "rgba(201,168,76,0.4)" : "rgba(201,168,76,0.16)"}
+                stroke={major ? "rgba(var(--brass-rgb), 0.4)" : "rgba(var(--brass-rgb), 0.16)"}
                 strokeWidth={major ? 1 : 0.5}
               />
             );
@@ -493,7 +529,10 @@ export const ChartWheel: React.FC<Props> = ({ size = 720 }) => {
       {/* ---- Layer 2: House ring + cusps ---- */}
       {layers.houses && (
         <>
-          <circle r={rHouseInner} fill="none" stroke="var(--rule)" strokeWidth={1} />
+          <circle r={(rHouseInner + rHouseOuter) / 2} fill="none" stroke="var(--raised)" strokeOpacity={0.85}
+                  strokeWidth={rHouseOuter - rHouseInner} style={{ pointerEvents: "none" }} />
+          <circle r={rHouseInner} fill="none" stroke="var(--gold)" strokeOpacity={0.5} strokeWidth={1} />
+          <circle r={rHouseOuter} fill="none" stroke="var(--gold)" strokeOpacity={0.5} strokeWidth={1} />
           {chart.houses.map((h, i) => {
             const a = lonToAngle(h.longitude, asc);
             const [x0, y0] = polar(rHouseInner, a);
@@ -554,12 +593,12 @@ export const ChartWheel: React.FC<Props> = ({ size = 720 }) => {
           <circle
             r={(rTransitOuter + rTransitInner) / 2}
             fill="none"
-            stroke="rgba(46,134,193,0.06)"
+            stroke="rgba(var(--peri-rgb), 0.06)"
             strokeWidth={rTransitOuter - rTransitInner}
           />
           {/* Separator ring — divides natal from transiting sky */}
-          <circle r={rTransitInner} fill="none" stroke="rgba(46,134,193,0.28)" strokeWidth={1} />
-          <circle r={rTransitOuter} fill="none" stroke="rgba(46,134,193,0.15)" strokeWidth={0.5} />
+          <circle r={rTransitInner} fill="none" stroke="rgba(var(--peri-rgb), 0.28)" strokeWidth={1} />
+          <circle r={rTransitOuter} fill="none" stroke="rgba(var(--peri-rgb), 0.15)" strokeWidth={0.5} />
         </>
       )}
 
@@ -573,11 +612,11 @@ export const ChartWheel: React.FC<Props> = ({ size = 720 }) => {
         return (
           <>
             <text x={nx} y={ny} textAnchor="middle" dominantBaseline="central"
-              fontSize={8} fill="rgba(201,168,76,0.45)" style={{ pointerEvents: "none" }}>
+              fontSize={13} fill="rgba(var(--brass-rgb), 0.8)" style={{ pointerEvents: "none" }}>
               natal
             </text>
             <text x={tx} y={ty} textAnchor="middle" dominantBaseline="central"
-              fontSize={7.5} fill="rgba(126,184,212,0.55)" style={{ pointerEvents: "none" }}>
+              fontSize={13} fill="rgba(var(--peri-rgb), 0.85)" style={{ pointerEvents: "none" }}>
               sky {transitDate}
             </text>
           </>
@@ -585,7 +624,7 @@ export const ChartWheel: React.FC<Props> = ({ size = 720 }) => {
       })()}
 
       {/* Subtle inner boundary for the aspect disc */}
-      <circle r={rAspect} fill="none" stroke="rgba(201,168,76,0.07)" strokeWidth={1.5} />
+      <circle r={rAspect} fill="none" stroke="rgba(var(--brass-rgb), 0.07)" strokeWidth={1.5} />
 
       {/* ---- Layer 5: Aspect chords ---- */}
       {layers.aspects &&
@@ -619,9 +658,9 @@ export const ChartWheel: React.FC<Props> = ({ size = 720 }) => {
                 y1={y1}
                 x2={x2}
                 y2={y2}
-                stroke={a.color}
+                stroke={aspectInk(a.color)}
                 strokeWidth={active ? 2.4 : 1 + (8 - a.orb) / 8}
-                strokeOpacity={dim ? 0.08 : active ? 0.95 : 0.5 - a.orb / 24}
+                strokeOpacity={dim ? 0.08 : active ? 0.95 : 0.8 - a.orb / 24}
                 strokeDasharray={a.harmony === "challenging" ? undefined : a.type === "Sextile" ? "4 3" : undefined}
                 filter={active ? "url(#glow)" : undefined}
               />
@@ -657,7 +696,7 @@ export const ChartWheel: React.FC<Props> = ({ size = 720 }) => {
               <line className="aspect-hit" x1={x1} y1={y1} x2={x2} y2={y2} />
               <line
                 x1={x1} y1={y1} x2={x2} y2={y2}
-                stroke={a.color}
+                stroke={aspectInk(a.color)}
                 strokeWidth={active || taHov ? 2.0 : 1.2}
                 strokeOpacity={dim ? 0.06 : active || taHov ? 0.85 : 0.45}
                 strokeDasharray="3 4"
@@ -675,7 +714,7 @@ export const ChartWheel: React.FC<Props> = ({ size = 720 }) => {
             const ringAngle = planetAngles[p.id] ?? lonToAngle(p.longitude, asc);
             const trueAngle = lonToAngle(p.longitude, asc);
             const isPoint = POINT_IDS.has(p.id) || p.id === "Ascendant" || p.id === "Midheaven";
-            const r = isPoint ? rPlanet * 1.08 : rPlanet;
+            const r = rPlanet;
             const [gx, gy] = polar(r, ringAngle);
             const [tx, ty] = polar(rHouseInner, trueAngle);
             const sel = selection?.type === "planet" && selection.id === p.id;
@@ -705,7 +744,8 @@ export const ChartWheel: React.FC<Props> = ({ size = 720 }) => {
                 <g className="planet-mark" style={{ transformOrigin: `${gx}px ${gy}px` }}>
                 {/* Generous invisible hit disc — the glyph alone is a tiny
                     touch target; with pinch-zoom this reaches 44px fast. */}
-                <circle cx={gx} cy={gy} r={16} fill="transparent" />
+                <circle cx={gx} cy={gy} r={19} fill="transparent" />
+                <circle className="planet-medal" cx={gx} cy={gy} r={17} />
                 {sel && (
                   <circle cx={gx} cy={gy} r={22} fill="var(--gold)" fillOpacity={0.22} filter="url(#glow)" />
                 )}
@@ -713,7 +753,7 @@ export const ChartWheel: React.FC<Props> = ({ size = 720 }) => {
                   <circle cx={gx} cy={gy} r={17} fill="var(--gold)" fillOpacity={0.14} filter="url(#glow)" />
                 )}
                 {p.retrograde && (
-                  <circle className="retro-ring" cx={gx} cy={gy} r={13} fill="none" stroke="var(--copper)" strokeWidth={1.2} />
+                  <circle className="retro-ring" cx={gx} cy={gy} r={20} fill="none" stroke="var(--copper)" strokeWidth={1.2} />
                 )}
                 <text
                   className="planet-glyph"
@@ -721,7 +761,7 @@ export const ChartWheel: React.FC<Props> = ({ size = 720 }) => {
                   y={gy}
                   dominantBaseline="central"
                   textAnchor="middle"
-                  fontSize={isPoint && p.glyph.length > 1 ? 11 : 17}
+                  fontSize={isPoint && p.glyph.length > 1 ? 14 : 24}
                   // Metal tint: each classical body wears its own metal's
                   // colour (inline style so it wins over the CSS default);
                   // points fall through to the parchment CSS fill.
@@ -749,19 +789,19 @@ export const ChartWheel: React.FC<Props> = ({ size = 720 }) => {
           const [tx, ty] = polar(rTransitInner, lonToAngle(p.longitude, asc));
           return (
             <g key={`t-${p.id}`} className="planet-node" opacity={0.9}>
-              <line x1={tx} y1={ty} x2={gx} y2={gy} stroke="rgba(46,134,193,0.3)" strokeWidth={0.6} />
+              <line x1={tx} y1={ty} x2={gx} y2={gy} stroke="rgba(var(--peri-rgb), 0.3)" strokeWidth={0.6} />
               <g className="planet-mark" style={{ transformOrigin: `${gx}px ${gy}px` }}>
                 {p.retrograde && (
-                  <circle cx={gx} cy={gy} r={10} fill="none"
-                    stroke="rgba(184,115,51,0.6)" strokeWidth={0.8} />
+                  <circle cx={gx} cy={gy} r={13} fill="none"
+                    stroke="rgba(var(--rose-rgb), 0.6)" strokeWidth={0.8} />
                 )}
                 <text
                   className="planet-glyph"
                   x={gx} y={gy}
                   dominantBaseline="central"
                   textAnchor="middle"
-                  fontSize={13}
-                  fill="rgba(126,184,212,0.92)"
+                  fontSize={20}
+                  fill="rgba(var(--peri-rgb), 1)"
                 >
                   {p.glyph.length > 1 ? p.glyph : glyphText(p.glyph)}
                 </text>
@@ -787,7 +827,7 @@ export const ChartWheel: React.FC<Props> = ({ size = 720 }) => {
           if (blurb) {
             const ring = planetAngles[p.id] ?? lonToAngle(p.longitude, asc);
             const isPoint = POINT_IDS.has(p.id) || p.id === "Ascendant" || p.id === "Midheaven";
-            const [ax, ay] = polar(isPoint ? rPlanet * 1.08 : rPlanet, ring);
+            const [ax, ay] = polar(rPlanet, ring);
             pop = {
               ax, ay, accent: "var(--gold)",
               glyph: p.glyph.length > 1 ? p.glyph : glyphText(p.glyph),
@@ -835,7 +875,7 @@ export const ChartWheel: React.FC<Props> = ({ size = 720 }) => {
             const [x1, y1] = polar(rAspect, lonToAngle(p1.longitude, asc));
             const [x2, y2] = polar(rAspect, lonToAngle(p2.longitude, asc));
             pop = {
-              ax: (x1 + x2) / 2, ay: (y1 + y2) / 2, accent: a.color,
+              ax: (x1 + x2) / 2, ay: (y1 + y2) / 2, accent: aspectInk(a.color),
               glyph: ASPECT_SYMBOL[a.type] ?? "∠", title: a.type,
               subtitle: `${a.p1} – ${a.p2}`,
               blurb: ASPECT_INFLUENCE[a.type] ?? "", hasPersonal: true,
@@ -852,7 +892,7 @@ export const ChartWheel: React.FC<Props> = ({ size = 720 }) => {
             const [x1, y1] = polar(rAspect, lonToAngle(natal_p.longitude, asc));
             const [x2, y2] = polar(rTransit, transitAngles[trans_p.id] ?? lonToAngle(trans_p.longitude, asc));
             pop = {
-              ax: (x1 + x2) / 2, ay: (y1 + y2) / 2, accent: a.color,
+              ax: (x1 + x2) / 2, ay: (y1 + y2) / 2, accent: aspectInk(a.color),
               glyph: ASPECT_SYMBOL[a.type] ?? "∠",
               title: `${transId} ${ASPECT_SYMBOL[a.type] ?? ""} ${a.p2}`.trim(),
               subtitle: `transiting ${transId} – natal ${a.p2}`,
@@ -863,7 +903,7 @@ export const ChartWheel: React.FC<Props> = ({ size = 720 }) => {
         }
 
         if (!pop) return null;
-        const W = 216, H = 184;
+        const W = 268, H = 230;
         // Flip to whichever side keeps the card on-canvas, then clamp vertically.
         const px = pop.ax < 0 ? pop.ax + 24 : pop.ax - W - 24;
         const py = Math.max(-R + 8, Math.min(R - H - 8, pop.ay - H / 2));
@@ -902,9 +942,9 @@ export const ChartWheel: React.FC<Props> = ({ size = 720 }) => {
             <circle className="transmute-ring transmute-ring--echo" r={8} fill="none" strokeWidth={1.2} />
           </g>
         )}
-        <circle r={58} fill="none" stroke="rgba(201,168,76,0.15)" strokeWidth={0.6} />
+        <circle r={58} fill="none" stroke="rgba(var(--brass-rgb), 0.15)" strokeWidth={0.6} />
         <g className={casting ? "seal-ring seal-casting" : "seal-ring"}>
-          <circle r={44} fill="none" stroke="rgba(201,168,76,0.28)" strokeWidth={0.7} strokeDasharray="2 5" />
+          <circle r={44} fill="none" stroke="rgba(var(--brass-rgb), 0.28)" strokeWidth={0.7} strokeDasharray="2 5" />
           {SEAL_ORDER.map((id, i) => {
             const a = (i / SEAL_ORDER.length) * Math.PI * 2 - Math.PI / 2;
             // SEAL_ORDER is the seven classical planets in descending Chaldean
@@ -924,7 +964,7 @@ export const ChartWheel: React.FC<Props> = ({ size = 720 }) => {
                   fontSize={11.5}
                   fill={PLANET_METAL[id].color}
                   opacity={0.85}
-                  style={{ filter: "drop-shadow(0 0 3px rgba(201,168,76,0.4))" }}
+                  style={{ filter: "drop-shadow(0 0 3px rgba(var(--brass-rgb), 0.4))" }}
                 >
                   {PLANET_METAL[id].sigil}
                 </text>
@@ -946,12 +986,12 @@ export const ChartWheel: React.FC<Props> = ({ size = 720 }) => {
           })}
         </g>
         <g className="seal-ring-counter">
-          <circle r={31} fill="none" stroke="rgba(142,124,195,0.22)" strokeWidth={0.7} strokeDasharray="1 6" />
+          <circle r={31} fill="none" stroke="rgba(var(--peri-rgb), 0.22)" strokeWidth={0.7} strokeDasharray="1 6" />
         </g>
       </g>
 
       {/* Cosmic heartbeat — ring of light emanating from center periodically */}
-      <circle className="heartbeat" cx={0} cy={0} fill="none" stroke="rgba(201,168,76,0.45)" strokeWidth={1.5} />
+      <circle className="heartbeat" cx={0} cy={0} fill="none" stroke="rgba(var(--brass-rgb), 0.45)" strokeWidth={1.5} />
 
       {/* Center caduceus — glows softly */}
       <text
@@ -960,7 +1000,7 @@ export const ChartWheel: React.FC<Props> = ({ size = 720 }) => {
         textAnchor="middle"
         dominantBaseline="central"
         fontSize={26}
-        fill="rgba(201,168,76,0.22)"
+        fill="rgba(var(--brass-rgb), 0.22)"
         filter="url(#centerGlow)"
         style={{ pointerEvents: "none" }}
       >
@@ -972,7 +1012,7 @@ export const ChartWheel: React.FC<Props> = ({ size = 720 }) => {
         textAnchor="middle"
         dominantBaseline="central"
         fontSize={26}
-        fill="rgba(201,168,76,0.55)"
+        fill="rgba(var(--brass-rgb), 0.55)"
         style={{ pointerEvents: "none" }}
       >
         ☤

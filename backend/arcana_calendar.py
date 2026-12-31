@@ -65,7 +65,7 @@ def _uid(date_iso: str, card_id: str, kind: str) -> str:
 def build_ics(
     days: List[Dict],
     kind: str = "ritual",
-    calendar_name: str = "Astra Arcana",
+    calendar_name: str = "Blood Rite",
     now: Optional[_dt.datetime] = None,
 ) -> str:
     """Render ArcanaDay dicts into an .ics document.

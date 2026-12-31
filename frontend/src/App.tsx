@@ -11,6 +11,7 @@ import { GlossaryPanel } from "./components/GlossaryPanel";
 import { SoulProfileModal } from "./components/SoulProfileModal";
 import { OracleModal } from "./components/OracleModal";
 import { Starfield } from "./components/Starfield";
+import { Candlelight, WaxSeal, WindowLight } from "./components/Rite";
 import { CeremonyModal } from "./components/CeremonyModal";
 import { ForecastPanel } from "./components/ForecastPanel";
 import { ArcanaModal } from "./components/ArcanaModal";
@@ -154,6 +155,9 @@ export const App: React.FC = () => {
   return (
     <>
     <Starfield />
+    {chapter === "I" && <div className="rite-backdrop"><WindowLight /></div>}
+    <Candlelight />
+    <WaxSeal />
     {ceremonyOpen && (
       <CeremonyModal
         onClose={() => {
@@ -164,9 +168,9 @@ export const App: React.FC = () => {
     )}
     <div className={`app${showThreshold ? " has-threshold" : ""}${chapter !== "I" ? " in-chapter" : ""}`}>
       <header className="masthead">
-        <h1><span aria-hidden="true">☤</span> Astra <span className="masthead-edition">Arcana</span></h1>
+        <h1>Blood Rite</h1>
         <div className="sub">
-          Natal observatory · celestial cartography · oracle
+          Birth charts, tarot and the sky above you
         </div>
         <CelestialIndex />
       </header>
@@ -324,7 +328,7 @@ export const App: React.FC = () => {
         ✦ Ask
       </button>
 
-      {(chapter === "I" || chapter === "III") && <TransitSlider />}
+      {(chapter === "I" || chapter === "III") && <TransitSlider onWatch={() => { openChapter("V"); window.scrollTo(0, 0); }} />}
     </div>
     <InstallPrompt />
     </>

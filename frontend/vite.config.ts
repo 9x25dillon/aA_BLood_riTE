@@ -70,11 +70,11 @@ export default defineConfig(({ command }) => {
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
       },
       manifest: {
-        name: "Astra — Natal Observatory",
-        short_name: "Astra",
-        description: "Your natal observatory: celestial cartography, oracle readings, and symbolic reflection.",
-        theme_color: "#0b0b0f",
-        background_color: "#0b0b0f",
+        name: "Blood Rite",
+        short_name: "Blood Rite",
+        description: "Birth charts, tarot and the sky above you.",
+        theme_color: "#0c0814",
+        background_color: "#0c0814",
         display: "standalone",
         icons: [
           // SVG scales to any launcher size; avoids shipping binary PNGs.

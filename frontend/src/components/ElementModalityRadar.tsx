@@ -50,10 +50,10 @@ const SigilMark: React.FC<{ k: string; x: number; y: number }> = ({ k, x, y }) =
   );
 };
 
-const Radar: React.FC<RadarProps> = ({ title, data, color, size = 160 }) => {
+const Radar: React.FC<RadarProps> = ({ title, data, color, size = 220 }) => {
   const keys = Object.keys(data);
   const max = Math.max(1, ...Object.values(data));
-  const R = size / 2 - 26;
+  const R = size / 2 - 46;
   const cx = size / 2;
   const cy = size / 2;
   const n = keys.length;
@@ -72,7 +72,7 @@ const Radar: React.FC<RadarProps> = ({ title, data, color, size = 160 }) => {
 
   return (
     <div style={{ textAlign: "center" }}>
-      <div style={{ fontSize: 12, color: "var(--ink)", letterSpacing: "0.08em", marginBottom: 2 }}>
+      <div style={{ fontSize: "var(--fs-label)", color: "var(--ink)", letterSpacing: "0.08em", marginBottom: 2 }}>
         {title}
       </div>
       <svg width={size} height={size}>
@@ -90,7 +90,7 @@ const Radar: React.FC<RadarProps> = ({ title, data, color, size = 160 }) => {
             <g key={k}>
               <line x1={cx} y1={cy} x2={x} y2={y} stroke="var(--rule)" strokeWidth={0.5} />
               <SigilMark k={k} x={lx} y={ly - 8} />
-              <text x={lx} y={ly + 5} fontSize={10} fill="var(--sepia)" textAnchor="middle" dominantBaseline="central">
+              <text x={lx} y={ly + 5} fontSize={15} fill="var(--sepia)" textAnchor="middle" dominantBaseline="central">
                 {k} {data[k]}
               </text>
             </g>

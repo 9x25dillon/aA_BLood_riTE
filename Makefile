@@ -1,4 +1,4 @@
-# Astra Arcana — one command per job. `make` lists them.
+# Blood Rite: one command per job. `make` lists them.
 # Every target installs what it needs first, and all are safe under `make -j`.
 
 SHELL := bash
@@ -22,7 +22,7 @@ BLOOD_VERSION := 0.0.28
 
 .PHONY: help setup dev test lint test-backend evals gazetteer test-core \
         test-frontend resonarium parity parity-vectors parity-boundary \
-        parity-property parity-ratchet e2e build apk blood clean ports-free
+        parity-property parity-ratchet e2e build apk effects blood clean ports-free
 
 help: ## List the commands
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-8s %s\n", $$1, $$2}'
@@ -114,7 +114,13 @@ apk: $(FRONT) $(CORE) ## Debug APK: make apk API_BASE=https://host/api/v1
 	@ls -lh frontend/android/app/build/outputs/apk/debug/*.apk
 
 # Not part of `test` or `build`: Blood is pre-alpha and the app does not use it.
-blood: export PATH := $(PATH):$(HOME)/.blood/bin
+blood effects: export PATH := $(PATH):$(HOME)/.blood/bin
+effects: ## Test and rebuild the app's visual effects (needs Blood 0.0.28)
+	@command -v blood >/dev/null || { echo "Blood is not installed. You only need it to change effects/; the app uses the committed build."; exit 1; }
+	@blood --version 2>&1 | grep -qF "$(BLOOD_VERSION)" || { echo "Need Blood $(BLOOD_VERSION), found: $$(blood --version 2>&1 | head -1)"; exit 1; }
+	cd effects && blood test && blood build rite.root -o ../frontend/src/effects/rite.wasm --emit cdylib --target wasm32-unknown-unknown --opt z
+	chmod 644 frontend/src/effects/rite.wasm
+
 blood: ## Test the Blood tarot prototype (needs Blood 0.0.28)
 	@command -v blood >/dev/null || { echo "Blood is not installed. This prototype needs version $(BLOOD_VERSION)."; exit 1; }
 	@blood --version 2>&1 | grep -qF "$(BLOOD_VERSION)" || { echo "Need Blood $(BLOOD_VERSION), found: $$(blood --version 2>&1 | head -1)"; exit 1; }

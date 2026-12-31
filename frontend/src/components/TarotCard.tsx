@@ -4,6 +4,7 @@
 // (`mt19937.ts` / `parity/tarot-draw.json`); nothing here touches the engine,
 // fetches anything, or changes which card is where.
 import React, { useEffect, useRef } from "react";
+import { InkReveal } from "./Rite";
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
@@ -63,7 +64,7 @@ const CardBack: React.FC<{ position: string }> = ({ position }) => (
         />
       ))}
       <circle cx="60" cy="90" r="4" fill="currentColor" opacity="0.9" />
-      <text x="60" y="94" textAnchor="middle" fontSize="10" fill="var(--bg, #0b0b12)">✦</text>
+      <text x="60" y="94" textAnchor="middle" fontSize="10" fill="var(--void)">✦</text>
     </svg>
     <span className="tarot-back-pos">{position}</span>
     <span className="tarot-back-hint">tap to turn</span>
@@ -97,6 +98,7 @@ export const TarotCard: React.FC<{
             out of the tab order while it's hidden behind the back. */}
         <div className="tarot-face tarot-face--front" inert={!revealed || undefined}>
           {children}
+          <InkReveal revealed={revealed} />
         </div>
         {/* The back stays mounted so the 3D turn can animate; once revealed
             it faces away (backface-visibility) and stops taking clicks. It IS

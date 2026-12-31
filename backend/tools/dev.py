@@ -2,24 +2,20 @@
 """
 dev.py — one entry point for the observatory's developer tools & tests.
 
-Wraps the individual tools (unlock, mint-token, smoke, parity) and the test
-suites behind a single CLI, and adds `ai set` / `ai check` to configure and
-LIVE-VERIFY the Anthropic key that powers the premium readings — the in-depth
-Oracle Report and the deluxe PDF Personal Report both read AAE_ANTHROPIC_API_KEY.
+Wraps the parity tool and the test suites behind a single CLI, and adds
+`ai set` / `ai check` to configure and LIVE-VERIFY the Anthropic key a private
+copy can use for the Oracle Report and Personal Report.
 
 Run from backend/:
 
     .venv/bin/python tools/dev.py <command> [args]
 
 Commands:
-    unlock [--url URL]          Print your personal free-access unlock link.
-    token  [--tier T] [--seed S]  Mint a browser entitlement token.
-    smoke  [--full]             Tier-matrix smoke test against a live server.
     parity [--check]            Regenerate (or --check) the golden parity vectors.
     test   [backend|core|frontend|all]   Run the test suites (default: all).
 
     ai set <key>                Store AAE_ANTHROPIC_API_KEY in backend/.env.
-    ai check [--model M] [--effort E]    Live-verify the Fable 5 premium path.
+    ai check [--model M] [--effort E]    Live-verify the report model.
     ai status                   Show the current premium-report configuration.
 
 `ai check` makes one cheap real request through the exact beta/fallbacks/effort
@@ -81,23 +77,6 @@ def _run(argv: list[str]) -> int:
 # --------------------------------------------------------------------------- #
 # Thin wrappers over the existing tools
 # --------------------------------------------------------------------------- #
-
-def cmd_unlock(args) -> int:
-    return _run([PY, "tools/unlock.py", *(["--url", args.url] if args.url else [])])
-
-
-def cmd_token(args) -> int:
-    argv = [PY, "tools/mint_test_tokens.py"]
-    if args.tier:
-        argv += ["--tier", args.tier]
-    if args.seed:
-        argv += ["--seed", args.seed]
-    return _run(argv)
-
-
-def cmd_smoke(args) -> int:
-    return _run([PY, "tools/smoke_tiers.py", *(["--full"] if args.full else [])])
-
 
 def cmd_parity(args) -> int:
     return _run([PY, "tools/gen_parity_vectors.py", *(["--check"] if args.check else [])])
@@ -209,15 +188,6 @@ def main() -> None:
     ap = argparse.ArgumentParser(prog="dev.py", description="Observatory dev tools & tests.")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    p = sub.add_parser("unlock", help="print your free-access unlock link")
-    p.add_argument("--url"); p.set_defaults(fn=cmd_unlock)
-
-    p = sub.add_parser("token", help="mint a browser entitlement token")
-    p.add_argument("--tier"); p.add_argument("--seed"); p.set_defaults(fn=cmd_token)
-
-    p = sub.add_parser("smoke", help="tier-matrix smoke test vs a live server")
-    p.add_argument("--full", action="store_true"); p.set_defaults(fn=cmd_smoke)
-
     p = sub.add_parser("parity", help="regenerate (or --check) golden vectors")
     p.add_argument("--check", action="store_true"); p.set_defaults(fn=cmd_parity)
 
@@ -231,7 +201,7 @@ def main() -> None:
     s = ai_sub.add_parser("status", help="show premium-report config"); s.set_defaults(fn=cmd_ai_status)
     s = ai_sub.add_parser("set", help="store AAE_ANTHROPIC_API_KEY in .env")
     s.add_argument("key"); s.set_defaults(fn=cmd_ai_set)
-    s = ai_sub.add_parser("check", help="live-verify the Fable 5 premium path")
+    s = ai_sub.add_parser("check", help="live-verify the report model")
     s.add_argument("--model"); s.add_argument("--effort", default="low"); s.add_argument("--key")
     s.set_defaults(fn=cmd_ai_check)
 

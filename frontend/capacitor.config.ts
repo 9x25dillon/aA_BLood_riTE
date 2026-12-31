@@ -19,7 +19,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
   appId: "com.astraarcana.observatory",
-  appName: "Astra",
+  appName: "Blood Rite",
 
   // The PWA build is the app. There is no second codebase and no second engine:
   // @astra/core already casts charts on-device, so the shell is a shell.
@@ -52,7 +52,7 @@ const config: CapacitorConfig = {
     // was already running.
     SplashScreen: {
       launchShowDuration: 600,
-      backgroundColor: "#0b0b0f",
+      backgroundColor: "#0c0814",
       showSpinner: false,
     },
   },

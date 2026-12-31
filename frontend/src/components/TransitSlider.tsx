@@ -1,4 +1,5 @@
 // components/TransitSlider.tsx — scrub a date to drive the transit overlay.
+import { aspectInk } from "../lib/astro";
 import React, { useEffect, useRef } from "react";
 import { useStore } from "../store/useStore";
 import { toDatetimeLocal } from "../lib/datetime";
@@ -6,7 +7,7 @@ import { toDatetimeLocal } from "../lib/datetime";
 // Range spans ±50 years around "now" expressed as days from epoch midpoint.
 const DAY = 86_400_000;
 
-export const TransitSlider: React.FC = () => {
+export const TransitSlider: React.FC<{ onWatch: () => void }> = ({ onWatch }) => {
   const chart = useStore((s) => s.chart);
   const transit = useStore((s) => s.transit);
   const transitIso = useStore((s) => s.transitIso);
@@ -75,6 +76,7 @@ export const TransitSlider: React.FC = () => {
         <button className="ghost" aria-label="Forward one month" onClick={() => step(30)}>mo ›</button>
         <button className="ghost" aria-label="Forward one year" onClick={() => step(365)}>yr ›</button>
       </div>
+      <button className="ghost timeline-watch" disabled={!chart} onClick={onWatch}>▶ Watch and hear it move</button>
       <input
         className="timeline-range"
         type="range"
@@ -98,7 +100,7 @@ export const TransitSlider: React.FC = () => {
         <div className="timeline-aspects">
           {transit.aspects_to_natal.slice(0, 6).map((a, i) => (
             <span key={i}>
-              <span style={{ color: a.color }}>{a.type}</span> {a.p1.replace("t:", "")}→{a.p2}{" "}
+              <span style={{ color: aspectInk(a.color) }}>{a.type}</span> {a.p1.replace("t:", "")}→{a.p2}{" "}
               <span className="muted">({a.orb}°)</span>
             </span>
           ))}

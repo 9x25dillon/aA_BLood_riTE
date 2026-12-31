@@ -52,8 +52,8 @@ export const SoulProfileModal: React.FC = () => {
             <p className="soul-tagline">"{profile.tagline}"</p>
             <p className="soul-description">{profile.description}</p>
             <div className="soul-planet-badge">
-              <span style={{ fontSize: 18, marginRight: 6 }}>{profile.dominantGlyph}</span>
-              <span style={{ fontSize: 13, color: "var(--sepia)" }}>
+              <span style={{ fontSize: "var(--fs-sub)", marginRight: 6 }}>{profile.dominantGlyph}</span>
+              <span style={{ fontSize: "var(--fs-label)", color: "var(--sepia)" }}>
                 Most aspected: <b style={{ color: "var(--parchment)" }}>{profile.dominantPlanet}</b>
               </span>
             </div>
@@ -96,7 +96,7 @@ export const SoulProfileModal: React.FC = () => {
           <>
               <p className="soul-frequency-text" style={{ marginBottom: 14 }}>{profile.manifestation}</p>
               <label className="field" style={{ marginBottom: 0 }}>
-                <span style={{ color: c1, letterSpacing: "0.06em", fontSize: 12 }}>
+                <span style={{ color: c1, letterSpacing: "0.06em", fontSize: "var(--fs-label)" }}>
                   STATE YOUR INTENTION — what future happiness are you building toward?
                 </span>
                 <textarea
@@ -104,12 +104,12 @@ export const SoulProfileModal: React.FC = () => {
                   onChange={(e) => setIntention(e.target.value)}
                   placeholder="I am becoming someone who…"
                   rows={3}
-                  style={{ resize: "vertical", lineHeight: 1.6, fontSize: 14 }}
+                  style={{ resize: "vertical", lineHeight: 1.6, fontSize: "var(--fs-ui)" }}
                 />
               </label>
               {intention && (
                 <div className="soul-intention-echo" style={{ borderColor: c1 }}>
-                  <span style={{ fontSize: 11, color: c1, display: "block", marginBottom: 4, letterSpacing: "0.06em" }}>
+                  <span style={{ fontSize: "var(--fs-label)", color: c1, display: "block", marginBottom: 4, letterSpacing: "0.06em" }}>
                     YOUR INTENTION IS WITNESSED
                   </span>
                   "{intention}"
@@ -122,7 +122,7 @@ export const SoulProfileModal: React.FC = () => {
         <div className="soul-section" style={{ marginBottom: 0 }}>
           <button
             className="ghost"
-            style={{ fontSize: 12, padding: "4px 10px", width: "auto", marginBottom: 10 }}
+            style={{ fontSize: "var(--fs-label)", padding: "4px 10px", width: "auto", marginBottom: 10 }}
             onClick={() => setShowPhilosophy((v) => !v)}
           >
             {showPhilosophy ? "▲ hide" : "▼ The Observatory Perspective"}

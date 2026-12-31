@@ -284,7 +284,7 @@ def _offline_compiled(req: PersonalReportRequest, sub: Dict) -> str:
     cover_name = req.display_name or "{{BIRTH_INFO}}"
     rel = sub["relationship"]
     p: List[str] = [
-        "# Astra Arcana — Personal Report",
+        "# Blood Rite: Personal Report",
         f"### {cover_name}",
         "{{BIRTH_INFO}}",
         "",

@@ -76,7 +76,7 @@ import {
   type AxisLine,
   type GlyphMark,
 } from "../lib/torusLayers";
-import { ELEMENT_COLORS } from "../lib/astro";
+import { aspectInk, ELEMENT_COLORS } from "../lib/astro";
 import { fetchFixedStars, type FixedStarHit } from "../api/client";
 import { getSoundtrack } from "../lib/soundtrackStore";
 
@@ -341,8 +341,8 @@ export const TorusPanel: React.FC = () => {
   const wind = useMemo(() => (traj ? windings(traj.samples) : null), [traj]);
 
   const colorOf = useMemo(() => {
-    const m = new Map(defs.map((d) => [d.name, d.color ?? "#c9a84c"]));
-    return (name: string) => m.get(name) ?? "#c9a84c";
+    const m = new Map(defs.map((d) => [d.name, aspectInk(d.color)]));
+    return (name: string) => m.get(name) ?? "#d2ab62";
   }, [defs]);
 
   // Every natal body that has a longitude — the field the transiting pair
@@ -356,10 +356,10 @@ export const TorusPanel: React.FC = () => {
   // owns the diagonals, and reusing it here would make two different kinds of
   // circle look like the same kind of fact.
   const bodyTint = useMemo(() => {
-    const pal = ["#ffd76e", "#c8e0ff", "#ff9f7a", "#9fe8c0", "#e0a8ff",
-                 "#7ec4d8", "#f0b8d0", "#b8d870", "#d8b088", "#a0b8f0"];
+    const pal = ["#f0cf8c", "#cbc8ff", "#ff8292", "#8fd6b8", "#e0a8ff",
+                 "#9d97ff", "#f0b8d0", "#b8d870", "#d8b088", "#a0b8f0"];
     const m = new Map(natalPos.map((p, i) => [p.id, pal[i % pal.length]]));
-    return (id: string) => m.get(id) ?? "#ffd76e";
+    return (id: string) => m.get(id) ?? "#f0cf8c";
   }, [natalPos]);
 
   // ── The scene ref: everything the render loop needs, without re-binding ───
@@ -573,11 +573,11 @@ export const TorusPanel: React.FC = () => {
     // structure the surface has always had, just not the statement.
     if (!ly.signs) {
       for (let g = 0; g < 360; g += 30) {
-        pushPath(circleAt(g, "theta"), "#cfd8ff", 0.7, 0.10);
-        pushPath(circleAt(g, "phi"), "#cfd8ff", 0.7, 0.07);
+        pushPath(circleAt(g, "theta"), "#8f88e0", 0.7, 0.10);
+        pushPath(circleAt(g, "phi"), "#8f88e0", 0.7, 0.07);
       }
     } else {
-      const tint = (el: string) => ELEMENT_COLORS[el] ?? "#cfd8ff";
+      const tint = (el: string) => ELEMENT_COLORS[el] ?? "#8f88e0";
       // Brighter than the anonymous wireframe they replace (0.10) by enough to
       // actually read as a statement — measured against the aspect circles,
       // which are the figure this is the ground for. θ over φ so the two axes
@@ -593,10 +593,10 @@ export const TorusPanel: React.FC = () => {
     if (ly.dignity) {
       const shadeFor = (strength: number): [string, number] =>
         strength > 0
-          ? ["#ffd76e", 0.13 + 0.34 * strength]     // dignified: warm, present
+          ? ["#f0cf8c", 0.13 + 0.34 * strength]     // dignified: warm, present
           : strength < 0
-            ? ["#5b86c4", 0.13 + 0.30 * -strength]  // debilitated: cold, sunken
-            : ["#8892a8", 0.06];                    // neutral: quiet, not absent
+            ? ["#6f68c9", 0.13 + 0.30 * -strength]  // debilitated: cold, sunken
+            : ["#8a7f9c", 0.06];                    // neutral: quiet, not absent
       for (let d = 0; d < 360; d += 4) {
         const sa = DIGNITY_STRENGTH[dignityAt(bodyA, d)] ?? 0;
         const [ca, aa] = shadeFor(sa);
@@ -609,14 +609,14 @@ export const TorusPanel: React.FC = () => {
 
     // Houses — the same construction, an unequal partition.
     if (ly.houses && ch?.houses?.length) {
-      pushAxisLines(houseLines(ch.houses, "theta", "#e0a878"), 0.8, 1.3);
-      pushAxisLines(houseLines(ch.houses, "phi", "#e0a878"), 0.6, 1.3);
+      pushAxisLines(houseLines(ch.houses, "theta", "#ff9d6b"), 0.8, 1.3);
+      pushAxisLines(houseLines(ch.houses, "phi", "#ff9d6b"), 0.6, 1.3);
     }
 
     // Fixed stars — single longitudes, so threads. Thin: a background the
     // chart moves against, not part of the chart.
     if (ly.stars && st?.length) {
-      pushAxisLines(starLines(st, "#b8cdf0"), 0.8, 0.95);
+      pushAxisLines(starLines(st, "#cbc8ff"), 0.8, 0.95);
     }
 
     // The natal field — the layer that is the same object as the SOUND.
@@ -683,7 +683,7 @@ export const TorusPanel: React.FC = () => {
         const depth = (prev.depth + cur.depth) / 2;
         segs.push({
           x1: cx + prev.x, y1: cy + prev.y, x2: cx + cur.x, y2: cy + cur.y,
-          depth, color: "#f0e6c8", width: 1.9,
+          depth, color: "#ff8292", width: 1.9,
           alpha: (0.28 + 0.6 * shade(depth)) * phase((prev.w + cur.w) / 2),
         });
         prev = cur;
@@ -746,7 +746,7 @@ export const TorusPanel: React.FC = () => {
       }
       if (t.natal) {
         const pr = P(t.natal.lonA, t.natal.lonB);
-        dots.push({ x: cx + pr.x, y: cy + pr.y, depth: pr.depth, r: 5, color: "#ffd76e", label: "✦ natal" });
+        dots.push({ x: cx + pr.x, y: cy + pr.y, depth: pr.depth, r: 5, color: "#f0cf8c", label: "✦ natal" });
       }
       const cur = t.samples[Math.max(0, Math.min(ti, t.samples.length - 1))];
       if (cur) {
@@ -773,9 +773,11 @@ export const TorusPanel: React.FC = () => {
         ctx.stroke();
       }
       if (d.label) {
-        ctx.font = `${Math.round(12 * px)}px system-ui, sans-serif`;
-        ctx.fillStyle = "#e8e2d0";
-        ctx.fillText(d.label, d.x + 9 * px, d.y - 6 * px);
+        ctx.font = `${Math.round(15 * px)}px "EB Garamond", serif`;
+        ctx.fillStyle = "#f1e6d8";
+        // On a chart cast for today the birth and date labels share a spot.
+        const clash = dots.some((o) => o !== d && o.label && o.depth <= d.depth && Math.hypot(o.x - d.x, o.y - d.y) < 24 * px);
+        ctx.fillText(d.label, d.x + 9 * px, d.y + (clash ? 16 : -6) * px);
       }
     }
     ctx.globalAlpha = 1;
@@ -849,7 +851,7 @@ export const TorusPanel: React.FC = () => {
     // shader; here it is the default, and the whole 22-glyph pass costs one
     // sort and one loop.
     if (ly.hebrew) {
-      const tint = (el: string) => ELEMENT_COLORS[el] ?? "#cfd8ff";
+      const tint = (el: string) => ELEMENT_COLORS[el] ?? "#8f88e0";
       const marks: GlyphMark[] = [
         ...signLetterMarks("theta", tint),
         ...signLetterMarks("phi", tint),
@@ -868,7 +870,7 @@ export const TorusPanel: React.FC = () => {
         // aspect circle loses its counters and stops being a letter — these
         // glyphs are read, not merely spotted, and several differ by one stroke.
         ctx.lineWidth = 3.2 * px;
-        ctx.strokeStyle = "rgba(4, 6, 16, 0.85)";
+        ctx.strokeStyle = "rgba(12, 8, 20, 0.85)";
         ctx.strokeText(m.glyph, cx + p.x, cy + p.y);
         ctx.fillStyle = m.color;
         ctx.fillText(m.glyph, cx + p.x, cy + p.y);
@@ -884,12 +886,12 @@ export const TorusPanel: React.FC = () => {
         ctx.globalAlpha = 0.95 * phase(pr.w);
         ctx.font = `${Math.round(21 * px)}px ${HEBREW_FONT}`;
         ctx.lineWidth = 3.6 * px;
-        ctx.strokeStyle = "rgba(4, 6, 16, 0.9)";
+        ctx.strokeStyle = "rgba(12, 8, 20, 0.9)";
         // BELOW the cursor: the date label already sits above it, and the two
         // were landing on each other — measured on a screenshot, not reasoned about.
         const ty = cy + pr.y + 24 * px;
         ctx.strokeText(tile.word, cx + pr.x, ty);
-        ctx.fillStyle = "#f4ecd4";
+        ctx.fillStyle = "#f7e6bf";
         ctx.fillText(tile.word, cx + pr.x, ty);
       }
       ctx.textAlign = "start";

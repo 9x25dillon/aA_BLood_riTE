@@ -98,13 +98,13 @@ export const LocationPicker: React.FC<Props> = ({ lat, lng, onChange }) => {
           onChange={(e) => { setQuery(e.target.value); setNotFound(false); }}
           onKeyDown={(e) => e.key === "Enter" && search()}
           placeholder="City or place name…"
-          style={{ fontSize: 13 }}
+          style={{ fontSize: "var(--fs-label)" }}
         />
         <button
           className="ghost"
           onClick={search}
           disabled={searching}
-          style={{ width: "auto", padding: "6px 11px", flexShrink: 0, fontSize: 13 }}
+          style={{ width: "auto", padding: "6px 11px", flexShrink: 0, fontSize: "var(--fs-label)" }}
         >
           {searching ? "…" : "Find"}
         </button>
@@ -112,7 +112,7 @@ export const LocationPicker: React.FC<Props> = ({ lat, lng, onChange }) => {
           className="ghost"
           onClick={geolocate}
           title="Use my location"
-          style={{ width: "auto", padding: "6px 10px", flexShrink: 0, fontSize: 14 }}
+          style={{ width: "auto", padding: "6px 10px", flexShrink: 0, fontSize: "var(--fs-ui)" }}
         >
           ⊕
         </button>
@@ -132,7 +132,7 @@ export const LocationPicker: React.FC<Props> = ({ lat, lng, onChange }) => {
                 onClick={() => choose(c)}
                 style={{
                   width: "100%", textAlign: "left", padding: "5px 9px",
-                  fontSize: 12, border: "none", borderRadius: 0,
+                  fontSize: "var(--fs-label)", border: "none", borderRadius: 0,
                   display: "flex", justifyContent: "space-between", gap: 8,
                 }}
               >
@@ -148,7 +148,7 @@ export const LocationPicker: React.FC<Props> = ({ lat, lng, onChange }) => {
         // Honest copy: the offline gazetteer covers cities of 5,000+, so a very
         // small birthplace genuinely may be absent. Say that, and point at the
         // path that always works, rather than implying the name was wrong.
-        <p style={{ fontSize: 11, color: "var(--danger)", margin: "0 0 6px" }}>
+        <p style={{ fontSize: "var(--fs-label)", color: "var(--danger)", margin: "0 0 6px" }}>
           Not in the offline gazetteer (it covers towns of ~5,000+). Try a nearby
           larger town, or click the map to place it directly.
         </p>
@@ -156,10 +156,10 @@ export const LocationPicker: React.FC<Props> = ({ lat, lng, onChange }) => {
 
       <WorldMap lat={lat} lng={lng} onPick={onChange} />
 
-      <p style={{ fontSize: 11, color: "var(--ink)", margin: "5px 0 0" }}>
+      <p style={{ fontSize: "var(--fs-label)", color: "var(--ink)", margin: "5px 0 0" }}>
         Click the map or search to set coordinates · ⊕ uses your device location
       </p>
-      <p style={{ fontSize: 10, color: "var(--ink)", opacity: 0.65, margin: "3px 0 0" }}>
+      <p style={{ fontSize: "var(--fs-label)", color: "var(--ink)", opacity: 0.65, margin: "3px 0 0" }}>
         Places {attribution || "© GeoNames (CC BY 4.0)"} · outline Natural Earth
         (public domain) · both stored on your device, searched offline
       </p>

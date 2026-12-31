@@ -22,8 +22,7 @@ COPY . .
 # Local-instance data (telemetry.db / receipts.db) lives here; mount a volume.
 RUN mkdir -p /app/data
 
-# Fail-closed default: development boots without a secret. Real production must
-# set AAE_ENV=production AND a strong AAE_SECRET (see DEPLOY.md) or boot refuses.
+# Real production must set AAE_ENV=production and pin AAE_CORS (see DEPLOY.md).
 ENV AAE_ENV=development
 
 EXPOSE 8787

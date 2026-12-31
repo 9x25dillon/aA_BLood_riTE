@@ -3,7 +3,7 @@
 
 The only state that lives on the server (not in the browser vault) is:
   - backend/data/*.db   — the receipts ledger + telemetry counters
-  - backend/.env        — the secrets (AAE_SECRET, dev token, API keys)
+  - backend/.env        — the secrets (dev token, API keys)
 
 Both are gathered into a single tar.gz, encrypted with AES (Fernet:
 AES-128-CBC + HMAC-SHA256 authentication), and written as one timestamped

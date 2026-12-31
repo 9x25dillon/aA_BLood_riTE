@@ -82,7 +82,7 @@ export const SavedReadings: React.FC = () => {
         <div className="shelf-header">
           <h2>❖ Saved readings</h2>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-            <button className="ghost shelf-journal-export" style={{ width: "auto", fontSize: 11, padding: "3px 10px" }}
+            <button className="ghost shelf-journal-export" style={{ width: "auto", fontSize: "var(--fs-label)", padding: "3px 10px" }}
                     title="Every reflection you've kept, as one markdown file (built locally)"
                     onClick={exportJournal}>
               ✎ Journal .md

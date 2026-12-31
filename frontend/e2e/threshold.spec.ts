@@ -149,3 +149,10 @@ test("the threshold retires once the wheel is somebody's own chart", async ({ pa
     .toBeGreaterThan(10);
   await expect(page.locator(".threshold")).toHaveCount(0);
 });
+
+test("typing over the date ends 'the sky right now'", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".threshold")).toBeVisible({ timeout: 20_000 });
+  await page.locator(".controls").getByLabel("Year").fill("1879");
+  await expect(page.locator(".threshold")).toHaveCount(0);
+});

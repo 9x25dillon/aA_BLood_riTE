@@ -82,7 +82,7 @@ export const AdminPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         <div className="adm-header">
           <h2>⊙ Observatory Stats</h2>
           <div className="adm-header-actions">
-            <button className="ghost" style={{ width: "auto", fontSize: 11, padding: "2px 8px" }}
+            <button className="ghost" style={{ width: "auto", fontSize: "var(--fs-label)", padding: "2px 8px" }}
                     onClick={load}>↻ Refresh</button>
             <button className="modal-close" onClick={onClose}>✕</button>
           </div>

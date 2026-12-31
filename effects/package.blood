@@ -1,0 +1,7 @@
+Package {
+    name: "rite",
+    src: ".",
+    entry: "rite.root",
+    caps: [],
+    ffi: Ffi { symbols: ["rite_*"] },
+}
